@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anima 照图</title>
+<style>
+:root{
+  --bg:#0d0f14; --card:#161a22; --line:#252b36; --ink:#e8ecf3; --mute:#8b94a7;
+  --accent:#7aa2ff; --accent2:#ffb86b; --ok:#58d68d; --err:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding:14px 14px 90px}
+h1{font-size:var(--fs-xl);margin:2px 0 4px;letter-spacing:.5px;padding-left:52px}
+.sub{color:var(--mute);font-size:var(--fs-sm);margin-bottom:14px;padding-left:52px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px}
+.card h2{font-size:var(--fs-sm);color:var(--mute);font-weight:600;margin:0 0 9px;letter-spacing:.5px}
+.drop{border:1px dashed #33405a;border-radius:12px;min-height:150px;display:flex;
+  align-items:center;justify-content:center;color:var(--mute);font-size:var(--fs-sm);overflow:hidden;cursor:pointer}
+.drop img{width:100%;display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:#1e2430;color:var(--ink);
+  padding:11px 15px;border-radius:11px;cursor:pointer;min-height:44px}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,#3b5fd0,#2b47a8);border-color:#4a6ee0;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:#0e1219;
+  border:1px solid var(--line);border-radius:11px;padding:10px;outline:none}
+textarea{min-height:110px;resize:vertical;line-height:1.5;font-size:var(--fs-sm)}
+label{font-size:var(--fs-sm);color:var(--mute);display:block;margin:10px 0 5px}
+.tagbox{font-size:var(--fs-sm);color:#aab4c8;background:#0e1219;border:1px solid var(--line);
+  border-radius:11px;padding:9px;max-height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid img{width:100%;border-radius:10px;display:block;border:1px solid var(--line)}
+.hint{font-size:var(--fs-xs);color:var(--mute);margin-top:6px}
+.status{font-size:var(--fs-sm);color:var(--accent2);min-height:18px;margin-top:8px}
+.err{color:var(--err)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(13,15,20,.2),#0d0f14 40%);display:flex;gap:8px}
+.foot button{flex:1}
+.m-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.m-card{position:relative;border-radius:11px;overflow:hidden;background:#0e1219;border:1.5px solid var(--line);cursor:pointer;padding:0;min-height:0;text-align:left}
+.m-card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.m-card .m-img{position:relative;width:100%;padding-top:133.33%;background:#151a24}
+.m-card .m-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.m-card .m-name{padding:5px 6px;font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+</style>
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<h1>Anima 照图</h1>
+<div class="sub">传一张参考图 → 反推成标签 → 用 Anima 出图。画师手选，不随机抽。</div>
+
+<div class="card">
+  <h2>① 参考图</h2>
+  <div class="drop" id="drop">点这里选图（png / jpg / webp）</div>
+  <input type="file" id="file" accept="image/*" style="display:none">
+  <div class="status" id="stUp"></div>
+</div>
+
+<div class="card">
+  <h2>② 反推出的标签（可改）</h2>
+  <div class="row" style="margin-bottom:9px">
+    <button id="btnPreview" disabled>反推这张图</button>
+  </div>
+  <div class="tagbox" id="tagBox">还没反推。</div>
+  <label for="tags">最终提示词（直接进模型）</label>
+  <textarea id="tags" placeholder="反推后会自动填这里，可以随手增删"></textarea>
+</div>
+
+<div class="card">
+  <h2>③ 出图设置</h2>
+  <div class="grid">
+    <div><label>张数</label>
+      <select id="count"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+    <div><label>画幅</label>
+      <select id="res">
+        <option value="832x1216" selected>竖屏 832×1216</option>
+        <option value="896x1152">竖屏 896×1152</option>
+        <option value="1216x832">横屏 1216×832</option>
+        <option value="1024x1024">方形 1024×1024</option>
+      </select></div>
+    <div><label>成人</label>
+      <select id="adult"><option value="1" selected>开</option><option value="0">关</option></select></div>
+  </div>
+  <label>底模（点击带图切换）</label>
+  <input type="hidden" id="model" value="anima-aesthetic-v1.1.safetensors">
+  <div class="m-grid" id="modelCards"></div>
+  <label for="artist">画师（手选，逗号分隔，自动补 @）</label>
+  <div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap">
+    <input id="artist" placeholder="比如 wlop, ciloranko" style="flex:1;min-width:0">
+    <button id="btnArtistLib" type="button" style="white-space:nowrap">画师串库</button>
+  </div>
+  <div class="hint">留空就是不用画师。这里填的不会被随机替换。</div>
+  <div id="artistLib" style="display:none;margin-top:10px"></div>
+</div>
+
+<div class="card">
+  <h2>④ 结果</h2>
+  <div class="grid" id="out"></div>
+  <div class="status" id="stGen"></div>
+</div>
+
+<div class="foot">
+  <button class="primary" id="btnGen" disabled>出图</button>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/artistlib.js"></script>
+<script>
+(function(){
+  var QS = location.search || '';
+  function withToken(u){ if(!QS) return u; return u + (u.indexOf('?')<0?'?':'&') + QS.replace(/^\?/,''); }
+  function $(s){ return document.querySelector(s); }
+  function api(path, opt){
+    opt = opt || {};
+    var headers = Object.assign({'X-Token': new URLSearchParams(QS).get('k') || ''}, opt.headers||{});
+    return fetch(path, Object.assign({}, opt, {headers:headers})).then(async function(r){
+      var t = await r.text(); var j;
+      try{ j = JSON.parse(t); } catch(e){ j = t; }
+      if(!r.ok) throw new Error((j && j.detail) ? j.detail : ('HTTP '+r.status));
+      return j;
+    });
+  }
+
+  var imageName = '';
+  var drop = $('#drop');
+
+  // 底模可视化带图选卡
+  var ANIMA_MODELS = [
+    { id: 'anima-aesthetic-v1.1.safetensors', label: 'Aesthetic v1.1' },
+    { id: 'anima-base-v1.0.safetensors', label: 'Base v1.0' },
+    { id: 'NovaAnimeAMV70.safetensors', label: 'Nova Anime AM v7' }
+  ];
+  (function initModelCards(){
+    var box = $('#modelCards');
+    if (!box) return;
+    ANIMA_MODELS.forEach(function(m){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'm-card' + ($('#model').value === m.id ? ' on' : '');
+      var u = withToken('/api/mj/thumb?kind=krea&name=' + encodeURIComponent(m.id));
+      b.innerHTML = '<div class="m-img"><img src="' + u + '" loading="lazy" alt=""></div><div class="m-name">' + m.label + '</div>';
+      b.onclick = function(){
+        $('#model').value = m.id;
+        box.querySelectorAll('.m-card').forEach(function(x){ x.classList.toggle('on', x === b); });
+      };
+      box.appendChild(b);
+    });
+  })();
+
+  function pick(){ $('#file').click(); }
+  drop.onclick = pick;
+  $('#file').onchange = async function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    $('#stUp').textContent = '上传中…'; $('#stUp').className = 'status';
+    try{
+      var fd = new FormData(); fd.append('file', f);
+      var r = await fetch('/api/clone/upload' + QS, {method:'POST', body: fd});
+      var j = await r.json();
+      if(!r.ok) throw new Error(j.detail || ('HTTP '+r.status));
+      imageName = j.name;
+      drop.innerHTML = '<img src="' + withToken('/api/clone/view?filename=' + encodeURIComponent(imageName)) + '">';
+      $('#stUp').textContent = '已上传：' + imageName;
+      $('#btnPreview').disabled = false;
+      $('#btnGen').disabled = false;
+    }catch(err){
+      $('#stUp').textContent = '上传失败：' + err.message;
+      $('#stUp').className = 'status err';
+    }
+  };
+
+  $('#btnPreview').onclick = async function(){
+    if(!imageName) return;
+    var b = this; b.disabled = true; b.textContent = '反推中…';
+    $('#stGen').textContent = '';
+    try{
+      var j = await api('/api/clone/preview', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({image: imageName})});
+      $('#tags').value = j.merged || '';
+      var t = j.tags || {};
+      var lines = [];
+      [['general_tags','通用'],['character_tags','角色'],['copyright_tags','作品'],
+       ['artist-style_tags','画师'],['meta_tags','元信息'],['rating_tags','分级']].forEach(function(p){
+        var v = t[p[0]];
+        if(v) lines.push('【' + p[1] + '】' + v);
+      });
+      $('#tagBox').textContent = lines.length ? lines.join('\n') : '这条没反推出东西。';
+    }catch(err){
+      $('#tagBox').textContent = '反推失败：' + err.message;
+    }finally{
+      b.disabled = false; b.textContent = '反推这张图';
+    }
+  };
+
+  // ---- 画师串库（从首页搬过来的）
+  var artistLibData = null, artistLibGroup = 0;
+  function atName(raw){
+    var t = String(raw || '').trim();
+    if(t.toLowerCase().indexOf('artist:') === 0) t = t.slice(7).trim();
+    if(!t) return '';
+    return t.charAt(0) === '@' ? t : '@' + t;
+  }
+  var _libMounted = false;
+  $('#btnArtistLib').onclick = function () {
+    var box = $('#artistLib');
+    if (box.style.display !== 'none') { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    if (_libMounted) return;
+    _libMounted = true;
+    if (window.ArtistLib) {
+      ArtistLib.mount({ boxId: 'artistLib', target: '#artist',
+        token: new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '' });
+    } else {
+      box.innerHTML = '<div class="hint">画师库组件没加载</div>';
+    }
+  };
+
+  $('#btnGen').onclick = async function(){
+    var tags = $('#tags').value.trim();
+    if(!tags){ $('#stGen').textContent = '先反推，或者自己写一段标签'; $('#stGen').className='status err'; return; }
+    this.disabled = true; this.textContent = '出图中…';
+    $('#stGen').textContent = '排队/渲染中，通常 15–60 秒';
+    $('#stGen').className = 'status';
+    try{
+      var j = await api('/api/clone/generate', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          tags: tags,
+          artist: $('#artist').value.trim(),
+          count: Number($('#count').value),
+          resolution: $('#res').value,
+          model: $('#model').value,
+          adult: $('#adult').value === '1'
+        })});
+      var imgs = j.images || [];
+      $('#out').innerHTML = imgs.map(function(im){
+        var u = withToken('/api/clone/view?filename=' + encodeURIComponent(im.filename)
+                          + '&subfolder=' + encodeURIComponent(im.subfolder || ''));
+        return '<a href="' + u + '" target="_blank"><img src="' + u + '"></a>';
+      }).join('');
+      $('#stGen').textContent = '好了，' + imgs.length + ' 张。' + (j.prompt ? '' : '');
+    }catch(err){
+      $('#stGen').textContent = '出图失败：' + err.message;
+      $('#stGen').className = 'status err';
+    }finally{
+      this.disabled = false; this.textContent = '出图';
+    }
+  };
+})();
+</script>
+</body>
+</html>

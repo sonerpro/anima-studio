@@ -1,0 +1,507 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="%230a0a0f"/><rect x="7" y="10" width="12" height="12" rx="3" fill="%23ff5c8a"/><path d="M20 14l5-3v10l-5-3z" fill="%23ff9d5c"/></svg>'>
+<title>高清视频 · Anima</title>
+<script>
+  (function () {
+    try {
+      var m = localStorage.getItem('anima_mode');
+      if (m !== 'light' && m !== 'dark') {
+        m = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', m);
+    } catch (e) { /* noop */ }
+  })();
+</script>
+<style>
+  :root {
+    --bg: #0a0a0f; --card: #15151d; --card2: #1c1c26; --line: rgba(255,255,255,.075);
+    --text: #ececf2; --muted: #8f8fa3; --accent: #ff5c8a; --accent2: #ff9d5c;
+    --radius: 18px;
+  }
+  [data-theme="light"] {
+    --bg: #f4f4f7; --card: #ffffff; --card2: #f0f0f6; --line: rgba(18,18,32,.10);
+    --text: #15151d; --muted: #6f6f86;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 0 0 calc(74px + 96px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px;
+    padding: 12px 14px calc(12px + env(safe-area-inset-top)) 14px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size:var(--fs-lg); margin: 0; font-weight: 700; letter-spacing: .5px; }
+  header .sub { font-size:var(--fs-2xs); color: var(--muted); margin-top: 2px; }
+  .spacer { flex: 1; }
+  .mode { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size:var(--fs-base); line-height: 1; }
+
+  .wrap { padding: 12px 14px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+  .card h2 { font-size:var(--fs-sm); margin: 0 0 10px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .card h2 .tag { font-size:var(--fs-2xs); font-weight: 400; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .row:last-child { margin-bottom: 0; }
+  .row .label { font-size:var(--fs-xs); color: var(--muted); width: 40px; flex: none; }
+  .chip {
+    display: inline-flex; align-items: center; justify-content: center; padding: 11px 13px; min-height: 44px;
+    border-radius: 999px; background: var(--card2); color: var(--text); font-size:var(--fs-xs);
+    border: 1px solid var(--line); cursor: pointer; font-family: inherit;
+  }
+  .chip.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; font-weight: 700; }
+  .chip:disabled { opacity: .45; }
+  .btn {
+    min-height: 44px; padding: 0 14px; border-radius: 12px; font-size:var(--fs-sm); font-family: inherit;
+    background: var(--card2); color: var(--text); border: 1px solid var(--line);
+  }
+  .btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; font-weight: 700; }
+  #stat { font-size:var(--fs-xs); color: var(--muted); margin-top: 8px; min-height: 16px; line-height: 1.5; }
+  #stat b { color: var(--text); }
+
+  #list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  #list .item {
+    flex: none; max-width: 190px; text-align: left; padding: 10px 12px; border-radius: 12px;
+    background: var(--card2); border: 1px solid var(--line); color: var(--text); font-family: inherit;
+    font-size:var(--fs-xs); line-height: 1.35;
+  }
+  #list .item.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  #list .item .n { display: block; max-width: 168px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #list .item .m { display: block; color: var(--muted); font-size:var(--fs-2xs); margin-top: 3px; }
+
+  video { width: 100%; border-radius: 12px; background: #000; display: block; }
+  .meta { font-size:var(--fs-xs); color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .bar { height: 6px; border-radius: 999px; background: var(--card2); overflow: hidden; margin-top: 10px; display: none; }
+  .bar.on { display: block; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s ease; }
+
+  #results { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  #results .r { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card2); padding: 0; position: relative; }
+  #results .r img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  #results .r .play { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(10,10,14,.62);
+    color: #fff; font-size:var(--fs-xs); line-height: 30px; text-align: center; font-style: normal;
+    pointer-events: none; }
+  #results .r.on { outline: 2px solid #ff5c8a; outline-offset: -2px; }
+  #results .r span { display: block; font-size:var(--fs-2xs); color: var(--muted); padding: 6px 8px 8px; }
+  #empty { color: var(--muted); font-size:var(--fs-sm); text-align: center; padding: 18px 0; }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 25;
+    padding: 10px 14px; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+  }
+  #go { width: 100%; height: 48px; border: 0; border-radius: 12px; font-size:var(--fs-base); font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); font-family: inherit; }
+  #go:disabled { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+  }
+  .tabbar a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-align: center;
+    text-decoration: none; color: var(--muted); font-size:var(--fs-xs); padding: 10px 0; border-radius: 12px; }
+  .tabbar a.on { color: var(--text); background: var(--card2); font-weight: 700; }
+  .tabbar a svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+<link rel="stylesheet" href="/static/gallery.css?v=20261121a">
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>高清视频</h1>
+    <div class="sub">导入片子 · ReCaVSR 4× / SeedVR2</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="mode" id="modeBtn" aria-label="切换明暗">☾</button>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <h2>源视频 <span class="tag" id="srcTag">选一条，或导入</span></h2>
+    <div class="row">
+      <button class="btn primary" id="pickBtn" type="button">导入视频</button>
+      <input type="file" id="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,video/*" style="display:none">
+      <button class="btn" id="reloadBtn" type="button">刷新</button>
+    </div>
+    <div id="list"><p id="empty">还没读到视频</p></div>
+    <div class="bar" id="upBar"><i></i></div>
+    <div id="sourceMeta" class="meta"></div>
+    <video id="srcVideo" controls playsinline preload="metadata" style="display:none;margin-top:10px"></video>
+  </div>
+
+  <div class="card">
+    <h2>放大方式</h2>
+    <div class="row" id="engines">
+      <button class="chip on" type="button" data-e="recavsr">ReCaVSR 4×</button>
+      <button class="chip" type="button" data-e="seedvr2">SeedVR2</button>
+      <button class="chip" type="button" data-e="rtx">RTX VSR</button>
+    </div>
+    <div class="meta" id="engDesc"></div>
+    <div class="row" id="recavsrOpts" style="margin-top:10px">
+      <span class="label">倍数</span>
+      <button class="chip" type="button" data-s="2">2×</button>
+      <button class="chip" type="button" data-s="3">3×</button>
+      <button class="chip on" type="button" data-s="4">4×</button>
+    </div>
+    <div class="row" id="seedvr2Opts" style="margin-top:10px;display:none">
+      <span class="label">短边</span>
+      <button class="chip" type="button" data-r="720">720p</button>
+      <button class="chip on" type="button" data-r="1080">1080p</button>
+      <button class="chip" type="button" data-r="1440">1440p</button>
+    </div>
+    <div class="row" id="fiOpts" style="margin-top:10px;display:none">
+      <span class="label">补帧</span>
+      <button class="chip on" type="button" data-f="1">不补</button>
+      <button class="chip" type="button" data-f="2">2×（48fps）</button>
+      <button class="chip" type="button" data-f="4">4×（96fps）</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="label">色彩</span>
+      <button class="chip on" type="button" data-c="none">不改</button>
+      <button class="chip" type="button" data-c="wavelet">wavelet</button>
+      <button class="chip" type="button" data-c="adain">adain</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>结果 <span class="tag" id="resTag"></span></h2>
+    <video id="outVideo" controls playsinline preload="metadata" style="display:none"></video>
+    <div class="meta" id="outMeta"></div>
+    <div class="row" id="outActions" style="margin-top:10px;display:none">
+      <a class="chip" id="dl" download>下载成片</a>
+      <button class="chip" id="again" type="button">再放一次</button>
+    </div>
+    <div id="results" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="dock">
+  <button id="go" disabled type="button">开始放大</button>
+  <div id="stat"></div>
+</div>
+
+<nav class="tabbar">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.1 5.4L19.5 11l-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1z"/></svg>Anima</a>
+  <a href="/mj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2.2-.9 2.2-2 0-1.1-.9-1.8-1.8-1.8h-.9c-.6 0-1-.4-1-1s.4-1 1-1h2.6c2.4 0 4.4-2 4.4-4.4C18.5 6 15.5 3.5 12 3.5z"/><circle cx="8.6" cy="9.4" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9.4" r="1" fill="currentColor" stroke="none"/></svg>MJ 4.5</a>
+  <a href="/upscale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.2 15.2 20 20M10.5 8.2v4.6M8.2 10.5h4.6"/></svg>放大</a>
+  <a class="on" href="/video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M16 11l5-3v8l-5-3z"/></svg>视频</a>
+  <a href="/?gallery=1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="13" height="13" rx="2.5"/><path d="M7.5 18.5h10a3 3 0 0 0 3-3v-10"/></svg>画廊</a>
+</nav>
+
+<script>
+(function () {
+  var TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  if (new URLSearchParams(location.search).get('k')) localStorage.setItem('anima_token', TOKEN);
+
+  var ENGINE_DESC = {
+    recavsr: '一步流式扩散超分，原生吃视频、音轨跟着走；4× 是它训练时的目标倍数，最快',
+    seedvr2: '逐帧重构再回封装，画质最稳、细节最干净；速度约慢 4–5 倍',
+    rtx: 'NVIDIA 显卡自带的 VSR（兔0262 那条流），Tensor Core 实时算，8 秒片十几秒就完；画质略逊于扩散法'
+  };
+  var state = { engine: 'recavsr', scale: 4, resolution: 1080, colorFix: 'none', frameGen: 2, fiTouched: false,
+                videos: [], picked: null, job: null, poll: null, jobs: [] };
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Token': TOKEN }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+  function withToken(u) {
+    if (!u) return u;
+    if (!TOKEN) return u;
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(TOKEN);
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function mb(n) { return n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function metaLine(m) {
+    if (!m) return '读不到时长/分辨率';
+    if (!m.width) {
+      var age = (Date.now() / 1000) - (m.mtime || 0);
+      return age > 8 ? '读不到时长/分辨率（可能不是标准视频）' : '解析中…（刚导入的要等一两秒）';
+    }
+    var parts = [m.width + '×' + m.height];
+    if (m.duration) parts.push(m.duration.toFixed(1) + 's');
+    if (m.fps) parts.push(Math.round(m.fps) + 'fps');
+    if (m.frame_count) parts.push(m.frame_count + '帧');
+    return parts.join(' · ');
+  }
+  function stat(html) { document.getElementById('stat').innerHTML = html || ''; }
+
+  // ---- 源视频列表 ----
+  function renderList() {
+    var box = document.getElementById('list');
+    if (!state.videos.length) { box.innerHTML = '<p id="empty">还没读到视频（导入一条，或把文件丢进 ComfyUI/input）</p>'; return; }
+    box.innerHTML = state.videos.map(function (v, i) {
+      var on = state.picked && state.picked.name === v.name ? ' on' : '';
+      return '<button class="item' + on + '" type="button" data-i="' + i + '">' +
+        '<span class="n">' + esc(v.name) + '</span>' +
+        '<span class="m">' + esc(metaLine(v)) + ' · ' + mb(v.size) + '</span></button>';
+    }).join('');
+  }
+  var deepPickName = new URLSearchParams(location.search).get('pick') || '';
+  function loadVideos() {
+    return api('/api/video/list').then(function (d) {
+      state.videos = d.videos || [];
+      renderList();
+      if (deepPickName) {
+        var hit = state.videos.filter(function (v) { return v.name === deepPickName; })[0];
+        if (hit) { pick(hit.name); deepPickName = ''; }
+      }
+    }).catch(function (e) { document.getElementById('list').innerHTML = '<p id="empty">读不到：' + esc(e.message) + '</p>'; });
+  }
+  function pick(name) {
+    var v = state.videos.filter(function (x) { return x.name === name; })[0];
+    if (!v) return;
+    state.picked = v;
+    renderList();
+    var vid = document.getElementById('srcVideo');
+    vid.style.display = 'block';
+    vid.src = withToken('/api/video/src?name=' + encodeURIComponent(v.name));
+    document.getElementById('srcTag').textContent = v.name;
+    document.getElementById('sourceMeta').textContent = metaLine(v) + ' · ' + mb(v.size);
+    syncGo();
+  }
+  function syncGo() { document.getElementById('go').disabled = !state.picked || !!state.job; }
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var b = e.target.closest('.item'); if (!b) return;
+    pick(state.videos[+b.dataset.i].name);
+  });
+
+  // ---- 导入 ----
+  document.getElementById('pickBtn').addEventListener('click', function () { document.getElementById('file').click(); });
+  document.getElementById('file').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    var bar = document.getElementById('upBar'), fill = bar.querySelector('i');
+    bar.classList.add('on'); fill.style.width = '0%';
+    stat('导入中 · <b>' + esc(f.name) + '</b> · ' + mb(f.size));
+    var LIMIT_MB = 800;
+    if (f.size > LIMIT_MB * 1024 * 1024) {
+      bar.classList.remove('on');
+      stat('导入失败：文件 ' + mb(f.size) + '，超过上限 ' + LIMIT_MB + ' MB');
+      return;
+    }
+    var fd = new FormData(); fd.append('file', f, f.name);
+    var xhr = new XMLHttpRequest();
+    var t0 = Date.now();
+    xhr.open('POST', '/api/video/upload');
+    if (TOKEN) xhr.setRequestHeader('X-Token', TOKEN);
+    xhr.timeout = 20 * 60 * 1000;
+    bar.title = '点这里取消上传';
+    bar.onclick = function () { try { xhr.abort(); } catch (e) {} };
+    var lastPaint = 0;
+    xhr.upload.onprogress = function (ev) {
+      if (!ev.lengthComputable) return;
+      var pct = Math.round(100 * ev.loaded / ev.total);
+      fill.style.width = pct + '%';
+      var now = Date.now();
+      if (now - lastPaint < 400) return;
+      lastPaint = now;
+      var secs = Math.max(0.5, (now - t0) / 1000);
+      var speed = (ev.loaded / 1048576) / secs;
+      stat('导入中 · <b>' + esc(f.name) + '</b> · ' + pct + '% · ' +
+        mb(ev.loaded) + ' / ' + mb(ev.total) + ' · ' + speed.toFixed(1) + ' MB/s');
+    };
+    xhr.onload = function () {
+      bar.classList.remove('on');
+      var ok = xhr.status >= 200 && xhr.status < 300;
+      var data = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch (e) { /* noop */ }
+      if (!ok) { stat('导入失败：' + esc(data.detail || ('HTTP ' + xhr.status))); return; }
+      stat('导入好了 · <b>' + esc(data.name) + '</b>' + (data.width ? '' : ' · 解析中…'));
+      loadVideos().then(function () { pick(data.name); });
+      if (!data.width) {
+        setTimeout(function () { loadVideos().then(function () { pick(data.name); }); }, 2500);
+      }
+    };
+    xhr.onerror = function () { bar.classList.remove('on'); stat('导入失败：网络断了'); };
+    xhr.ontimeout = function () { bar.classList.remove('on'); stat('导入超时：文件太大或网络太慢，试试局域网'); };
+    xhr.onabort = function () { bar.classList.remove('on'); stat('已取消导入'); };
+    xhr.send(fd);
+  });
+  document.getElementById('reloadBtn').addEventListener('click', function () { loadVideos(); stat('已刷新列表'); });
+
+  // ---- 选项 ----
+  function syncOpts() {
+    document.getElementById('recavsrOpts').style.display = (state.engine === 'recavsr' || state.engine === 'rtx') ? 'flex' : 'none';
+    document.getElementById('seedvr2Opts').style.display = state.engine === 'seedvr2' ? 'flex' : 'none';
+    document.getElementById('engDesc').textContent = ENGINE_DESC[state.engine] || '';
+    var fiRow = document.getElementById('fiOpts');
+    if (fiRow) fiRow.style.display = state.engine === 'rtx' ? 'flex' : 'none';
+    if (state.engine === 'rtx' && !state.fiTouched) {
+      state.frameGen = 2;   // RTX 默认 2×（48fps），手机上更顺
+    }
+    document.querySelectorAll('[data-f]').forEach(function (x) {
+      x.classList.toggle('on', Number(x.dataset.f) === state.frameGen);
+    });
+  }
+  document.getElementById('engines').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-e]'); if (!b) return;
+    state.engine = b.dataset.e;
+    Array.prototype.forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); });
+    syncOpts();
+  });
+  document.querySelectorAll('[data-s]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.scale = Number(b.dataset.s);
+      document.querySelectorAll('[data-s]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  document.querySelectorAll('[data-r]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.resolution = Number(b.dataset.r);
+      document.querySelectorAll('[data-r]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  document.querySelectorAll('[data-f]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.frameGen = Number(b.dataset.f) || 1;
+      state.fiTouched = true;
+      document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+  document.querySelectorAll('[data-c]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.colorFix = b.dataset.c;
+      document.querySelectorAll('[data-c]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+  });
+
+  // ---- 提交 + 轮询 ----
+  document.getElementById('go').addEventListener('click', function () {
+    if (!state.picked) return;
+    var btn = this;
+    btn.disabled = true; btn.textContent = '提交中…';
+    stat('提交中…');
+    api('/api/video/upscale', { method: 'POST', body: JSON.stringify({
+      video: state.picked.name, engine: state.engine,
+      factor: state.scale, resolution: state.resolution, color_fix: state.colorFix,
+      frame_gen: (state.engine === 'rtx' ? (state.frameGen || 1) : 1)
+    }) }).then(function (job) {
+      state.job = job;
+      btn.textContent = '放大中…';
+      stat('排队中 · ' + esc(job.model_label || ''));
+      document.getElementById('outVideo').style.display = 'none';
+      document.getElementById('outActions').style.display = 'none';
+      if (state.poll) clearInterval(state.poll);
+      state.poll = setInterval(function () {
+        api('/api/job/' + job.id).then(function (j) {
+          if (j.status === 'done') {
+            clearInterval(state.poll); state.poll = null; state.job = null;
+            btn.textContent = '开始放大'; syncGo();
+            showResult(j); stat('完成 · <b>' + Math.round(j.elapsed || 0) + ' 秒</b>');
+            loadJobs();
+          } else if (j.status === 'error') {
+            clearInterval(state.poll); state.poll = null; state.job = null;
+            btn.textContent = '开始放大'; syncGo();
+            stat('失败：' + esc(j.error || ''));
+          } else {
+            stat(esc(j.stage || '放大中…') + (j.elapsed ? ' · ' + Math.round(j.elapsed) + 's' : ''));
+          }
+        }).catch(function () { /* 网络抖一下，继续轮询 */ });
+      }, 3000);
+    }).catch(function (e) {
+      btn.textContent = '开始放大'; syncGo();
+      stat('提交失败：' + esc(e.message));
+    });
+  });
+
+  function showResult(job) {
+    var im = (job.images || [])[0];
+    if (!im) return;
+    var vid = document.getElementById('outVideo');
+    vid.style.display = 'block';
+    vid.src = withToken(im.full);
+    var m = im.meta || {};
+    var part = [];
+    if (m.width) part.push(m.width + '×' + m.height);
+    if (m.duration) part.push(m.duration.toFixed(1) + 's');
+    if (m.fps) part.push(Math.round(m.fps) + 'fps');
+    document.getElementById('outMeta').textContent = (job.model_label || '') + (part.length ? ' · ' + part.join(' · ') : '');
+    var dl = document.getElementById('dl');
+    dl.href = withToken(im.full + (im.full.indexOf('?') >= 0 ? '&' : '?') + 'filename=1');
+    dl.setAttribute('download', im.filename || 'video.mp4');
+    document.getElementById('outActions').style.display = 'flex';
+    document.getElementById('again').onclick = function () {
+      if (state.picked) { /* 用当前选的源再放一次 */ }
+      document.getElementById('go').click();
+    };
+    document.getElementById('resTag').textContent = job.prompt || '';
+  }
+
+  // ---- 历史结果 ----
+  function loadJobs() {
+    return api('/api/video/jobs?limit=40').then(function (d) {
+      state.jobs = (d.jobs || []).filter(function (j) { return j.status === 'done'; });
+      var box = document.getElementById('results');
+      if (!state.jobs.length) { box.innerHTML = '<p id="empty">还没有放大过的视频</p>'; return; }
+      box.innerHTML = state.jobs.map(function (j, i) {
+        var im = (j.images || [])[0]; if (!im) return '';
+        var m = im.meta || {};
+        return '<button class="r' + (i === 0 ? ' on' : '') + '" type="button" data-i="' + i + '">' +
+          '<img loading="lazy" alt="" src="' + esc(withToken(im.thumb)) + '">' +
+          '<i class="play">▶</i>' +
+          '<span>' + esc(j.model_label || '') + (m.width ? ' · ' + m.width + '×' + m.height : '') + '</span></button>';
+      }).join('');
+      // 最新一条直接载入播放器
+      if (state.jobs.length) {
+        var top = state.jobs[0];
+        try {
+          showResult(top);
+          var tag = document.getElementById('resTag');
+          if (tag) tag.textContent = top.prompt || '';
+        } catch (e) { /* noop */ }
+      }
+    }).catch(function () { /* 忽略 */ });
+  }
+  document.getElementById('results').addEventListener('click', function (e) {
+    var b = e.target.closest('.r'); if (!b) return;
+    var j = state.jobs[+b.dataset.i]; if (!j) return;
+    showResult(j);
+    document.getElementById('resTag').textContent = j.prompt || '';
+    stat('已载入一条历史结果');
+  });
+
+  // 明暗切换
+  (function () {
+    var btn = document.getElementById('modeBtn');
+    function sync() {
+      btn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☾' : '☀';
+    }
+    sync();
+    btn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('anima_mode', next); } catch (e) { /* noop */ }
+      sync();
+    });
+  })();
+
+  syncOpts();
+  loadVideos();
+  loadJobs();
+})();
+</script>
+<script src="/static/gallery.js?v=20261123c"></script>
+<script src="/static/nav.js"></script>
+</body>
+</html>

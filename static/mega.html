@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>巨构巨物</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --card2:#1e2229; --line:#272c35;
+    --text:#e9edf3; --dim:#8b94a3; --accent:#9fb6c9; --accent2:#5c7287;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       padding:0 0 24px}
+  header{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 16px 10px 62px;
+         background:rgba(15,17,21,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:var(--fs-lg);letter-spacing:.5px}
+  header p{margin:3px 0 0;font-size:var(--fs-xs);color:var(--dim)}
+  main{padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:var(--fs-md);color:var(--dim);font-weight:600;letter-spacing:.4px}
+  textarea{width:100%;min-height:170px;resize:vertical;background:var(--card2);color:var(--text);
+           border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.6 inherit}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:0;background:transparent;color:var(--dim);padding:10px 14px;font-size:var(--fs-sm);font-weight:600}
+  .seg button.on{background:var(--accent);color:#0b1218}
+  .hint{font-size:var(--fs-xs);color:var(--dim)}
+  #go{width:100%;margin-top:4px;border:0;border-radius:14px;padding:15px;font-size:var(--fs-lg);font-weight:700;
+      color:#0b1218;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  #go:disabled{opacity:.55}
+  #status{margin-top:10px;font-size:var(--fs-sm);color:var(--dim);min-height:19px}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  .grid img{width:100%;border-radius:14px;display:block;background:#000}
+  .meta{font-size:var(--fs-xs);color:var(--dim);margin-top:6px}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);
+         padding:10px 16px;border-radius:999px;background:#22262e;color:#fff;font-size:var(--fs-sm);
+         opacity:0;pointer-events:none;transition:.18s}
+  .toast.show{opacity:1}
+</style>
+<link rel="stylesheet" href="/static/gallery.css?v=20261121a">
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<header>
+  <h1>巨构巨物</h1>
+  <p>一采 MOSS 8 步（不挂真人增强）→ 二采 Yogi 12 步 / CFG 1.5</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>提示词</h2>
+    <textarea id="prompt" placeholder="描述巨构：体量、材质、尺度参照、三种色族、光线"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="resetPrompt" type="button" style="background:var(--card2);border:1px solid var(--line);
+        color:var(--dim);border-radius:10px;padding:8px 12px;font-size:var(--fs-xs)">恢复巨构默认提示词</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>画幅 / 张数</h2>
+    <div class="row seg" id="ratios"></div>
+    <div class="row" style="margin-top:12px">
+      <span class="hint">张数</span>
+      <div class="seg" id="counts">
+        <button data-n="1" class="on" type="button">1</button>
+        <button data-n="2" type="button">2</button>
+      </div>
+      <span class="hint">单张约 50 秒（含 Yogi 二采）</span>
+    </div>
+  </section>
+
+  <button id="go" type="button">生成</button>
+  <div id="status"></div>
+
+  <section class="card" id="resultCard" style="display:none;margin-top:12px">
+    <h2>结果</h2>
+    <div class="grid" id="result"></div>
+    <p class="meta" id="resultMeta"></p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="/static/gallery.js?v=20261123c"></script>
+<script src="/static/nav.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var K = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  if (K) localStorage.setItem('anima_token', K);
+
+  var MEGA_PROMPT = "巨构建筑摄影：一个巨大到超出画面的黑色三角楔形体，斜边从画面右上切向左下，只看到它的一段斜面与底部接地线，看不到顶部；"
+    + "表面深灰近黑的清水混凝土，有浇筑缝、水渍、细微风化与积尘，底部有一道约一人高的检修门缝和几处小开口。"
+    + "前景是辽阔的绿色草甸，草叶细节清晰，地面有缓坡与土路；画面左下角有一个很小的黑色人影，投出细长影子。"
+    + "低角度侧光从左上斜射，构筑物在草地上投下巨大笔直的阴影，阴影里草色压暗，受光处草绿明亮；远处是淡青灰色丘陵与薄雾，天空占画面上缘一小条。"
+    + "仅三种色族：淡青灰天空远山、草绿地面、近黑构筑物与阴影。超广角，低机位仰拍，竖幅，主体占画面 2/3 以上，"
+    + "近景草-中景巨构-远景山脊分层；真实摄影，中画幅，细颗粒，无镜头光晕，无多余文字";
+
+  var RATIOS = [['9:16', '9:16'], ['3:4', '3:4'], ['2:3', '2:3'], ['16:9', '16:9'], ['1:1', '1:1']];
+  var ratio = localStorage.getItem('mega_ratio') || '9:16';
+  var count = Number(localStorage.getItem('mega_count') || 1);
+  var timer = null;
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Token': K }, opts.headers || {});
+    return fetch(path + (path.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(K), opts)
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+          return j;
+        });
+      });
+  }
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  var ratioBox = $('ratios');
+  RATIOS.forEach(function (r) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = r[1]; b.dataset.r = r[0];
+    b.className = (r[0] === ratio) ? 'on' : '';
+    b.onclick = function () {
+      ratio = r[0]; localStorage.setItem('mega_ratio', ratio);
+      Array.prototype.forEach.call(ratioBox.children, function (x) { x.classList.toggle('on', x === b); });
+    };
+    ratioBox.appendChild(b);
+  });
+  Array.prototype.forEach.call($('counts').children, function (b) {
+    b.onclick = function () {
+      count = Number(b.dataset.n); localStorage.setItem('mega_count', String(count));
+      Array.prototype.forEach.call($('counts').children, function (x) { x.classList.toggle('on', x === b); });
+    };
+  });
+  if (count === 2) $('counts').querySelector('[data-n="2"]').click();
+
+  var promptEl = $('prompt');
+  promptEl.value = localStorage.getItem('mega_prompt') || MEGA_PROMPT;
+  promptEl.addEventListener('input', function () { localStorage.setItem('mega_prompt', promptEl.value); });
+  $('resetPrompt').onclick = function () {
+    promptEl.value = MEGA_PROMPT; localStorage.setItem('mega_prompt', MEGA_PROMPT); toast('已恢复默认提示词');
+  };
+
+  function paint(job) {
+    var box = $('result'); box.innerHTML = '';
+    (job.images || []).forEach(function (im) {
+      var img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = '/api/job/' + job.id + '/view/' + im.index + '?w=1400&k=' + encodeURIComponent(K);
+      img.onclick = function () {
+        location.href = '/api/job/' + job.id + '/img/' + im.index + '?dl=1&k=' + encodeURIComponent(K);
+      };
+      box.appendChild(img);
+    });
+    $('resultCard').style.display = (job.images || []).length ? '' : 'none';
+    $('resultMeta').textContent = (job.images || []).length ? '点图可保存原图' : '';
+  }
+
+  function poll(id) {
+    clearInterval(timer);
+    timer = setInterval(function () {
+      api('/api/job/' + id).then(function (job) {
+        $('status').textContent = job.stage || job.status || '';
+        if ((job.images || []).length) paint(job);
+        if (job.status === 'done' || job.status === 'error') {
+          clearInterval(timer);
+          $('go').disabled = false; $('go').textContent = '生成';
+          if (job.status === 'error') toast('失败：' + (job.error || '未知错误'));
+        }
+      }).catch(function (e) {
+        clearInterval(timer);
+        $('go').disabled = false; $('go').textContent = '生成';
+        toast('查询失败：' + e.message);
+      });
+    }, 2000);
+  }
+
+  $('go').onclick = function () {
+    var text = promptEl.value.trim();
+    if (!text) { toast('先写提示词'); promptEl.focus(); return; }
+    $('go').disabled = true; $('go').textContent = '生成中…';
+    $('resultCard').style.display = 'none';
+    $('status').textContent = '提交中…';
+    api('/api/mj/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: text, count: count, ratio: ratio, flow: 'mega',
+        mp: 1.5, upscale_on: true, upscale_mode: 'pixel', upscale_scale: 1.5
+      })
+    }).then(function (job) {
+      $('status').textContent = '排队中…';
+      poll(job.id);
+    }).catch(function (e) {
+      $('go').disabled = false; $('go').textContent = '生成';
+      $('status').textContent = '';
+      toast('提交失败：' + e.message);
+    });
+  };
+})();
+</script>
+</body>
+</html>

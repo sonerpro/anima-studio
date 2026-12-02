@@ -1,0 +1,69 @@
+{
+ "source_prompt_id": "8f84e007-2140-454a-ae3d-51f03030b0d5",
+ "nodes": 53,
+ "branches": [
+  {
+   "seed": 20,
+   "wild_a": 24,
+   "wild_b": 60,
+   "switch": 64,
+   "concat": 28,
+   "llm": 32,
+   "encode": 36,
+   "ksampler": 44,
+   "decode": 48,
+   "save": 52,
+   "show": 56
+  },
+  {
+   "seed": 21,
+   "wild_a": 25,
+   "wild_b": 61,
+   "switch": 65,
+   "concat": 29,
+   "llm": 33,
+   "encode": 37,
+   "ksampler": 45,
+   "decode": 49,
+   "save": 53,
+   "show": 57
+  },
+  {
+   "seed": 22,
+   "wild_a": 26,
+   "wild_b": 62,
+   "switch": 66,
+   "concat": 30,
+   "llm": 34,
+   "encode": 38,
+   "ksampler": 46,
+   "decode": 50,
+   "save": 54,
+   "show": 58
+  },
+  {
+   "seed": 23,
+   "wild_a": 27,
+   "wild_b": 63,
+   "switch": 67,
+   "concat": 31,
+   "llm": 35,
+   "encode": 39,
+   "ksampler": 47,
+   "decode": 51,
+   "save": 55,
+   "show": 59
+  }
+ ],
+ "shared": {
+  "unet": 10,
+  "lora": 11,
+  "clip": 12,
+  "vae": 13,
+  "negative": 14,
+  "theme": 16,
+  "adult": 18,
+  "latent": 40,
+  "resolution": 41
+ }
+}

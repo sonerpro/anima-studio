@@ -1,0 +1,660 @@
+{
+ "Anima 画师": [
+  {
+   "row": 10,
+   "artist": "quasarcake",
+   "base": "anima_aestheticV11",
+   "prompt": "(surtr arknights),@quasarcake,swimsuit,looking at the viewer,on chair,outdoors,adjusting glasses,ice_cream",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours/01_quasarcake.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/01_quasarcake.jpg"
+  },
+  {
+   "row": 23,
+   "artist": "carnelian",
+   "base": "anima_aestheticV11",
+   "prompt": "(amiya arknights),,1girllong_hair,  scarf, cityscape, camera, gloves, sky, wind, cloud, city, fingerless_gloves,  from_side,  jacket, holding, floating_hair, building, upper_body,sunset,rabbit ears,looking at the viewer,@carnelian",
+   "thumb": "/static/krea2-styles/An_023.jpg",
+   "our": "/static/krea2-styles/ours/02_carnelian.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_023.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/02_carnelian.jpg"
+  },
+  {
+   "row": 36,
+   "artist": "ramchi",
+   "base": "anima_aestheticV11",
+   "prompt": "(mon3tr arknights),@ramchi,wharf,1girl, solitary, pensive,\nleaning on railing, leaning on fence, railing, fence,\npier, dock, harbor, waterfront, sea, ocean,\ngloomy sky, overcast, cloudy sky, dim lighting, twilight, dusk,\ndark atmosphere, moody lighting, depth of field, wind, blowing hair",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours/03_ramchi.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/03_ramchi.jpg"
+  },
+  {
+   "row": 48,
+   "artist": "piromizu",
+   "base": "anima_aestheticV11",
+   "prompt": "(astesia arknights),,1girl,@piromizu,,relaxed posture,kneeling_on_mat,\nindoor, room, wooden floor,\nnature outside window,\nsummer,green leaves, trees,\nmorning, morning light, early morning,\nlens flare,soft light rays,\nwarm lighting, soft lighting, peaceful, atmosphere，white thighhighs,mat,cowboy_shot",
+   "thumb": "/static/krea2-styles/An_048.jpg",
+   "our": "/static/krea2-styles/ours/04_piromizu.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_048.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/04_piromizu.jpg"
+  },
+  {
+   "row": 60,
+   "artist": "rella",
+   "base": "anima_aestheticV11",
+   "prompt": "(mon3tr_(arknights):1),1girl, breasts, solo, looking at viewer, kneeling, bangs,sidelocks, white dress, barefoot, dress, mole, hair ornament, sideboob, medium breasts, see-through, mole under eye, indoors, nightgown, bare shoulders, blush, bare arms, sleeveless, high ponytail, choker, frills, thighs，tail,black hair,@rella",
+   "thumb": "/static/krea2-styles/An_060.jpg",
+   "our": "/static/krea2-styles/ours/07_rella.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_060.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/07_rella.jpg"
+  },
+  {
+   "row": 72,
+   "artist": "gomzi",
+   "base": "anima_aestheticV11",
+   "prompt": "2girls, myrtle \\(arknights\\), pozyomka \\(arknights\\), arknights,\ncheeks pressed together, cheek-to-cheek, nuzzling,\ntouching cheek, cheek pinching, hugging from behind, intimate, snuggling,\npout, pouting, blush, smile,\nclose-up, looking at viewer,\nsoft lighting, vibrant colors, simple background, pastel background,@gomzi,closed eyes",
+   "thumb": "/static/krea2-styles/An_072.jpg",
+   "our": "/static/krea2-styles/ours/06_gomzi.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_072.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/06_gomzi.jpg"
+  },
+  {
+   "row": 84,
+   "artist": "rella",
+   "base": "anima_aestheticV11",
+   "prompt": "@Ani2rel,blurry,depth of field,(shu arknights),working in the field,wind flowing,wide shot,distant shot,warm light,wheat field,smile,@rella,landscape focus",
+   "thumb": "/static/krea2-styles/An_084.jpg",
+   "our": "/static/krea2-styles/ours/07_rella.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_084.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/07_rella.jpg"
+  },
+  {
+   "row": 96,
+   "artist": "",
+   "base": "anima_aestheticV11",
+   "prompt": "myrtle arknights,many hair accessories, hair clips, hair ribbons, hair bows,\nadhesive bandage, band-aid on knee,\nholding plushie, stuffed rabbit,\ngrid background, stickers, white border, pop background,looking at the viewer",
+   "thumb": ""
+  },
+  {
+   "row": 107,
+   "artist": "remsrar",
+   "base": "anima_aestheticV11",
+   "prompt": "vulpisfoglia_(arknights),(((girl))),POV, hand holding a photo, holding a polaroid picture, photo frame, blood splatters on photo, (photo of 1girl:1.2), assassin target,cold smile, (sketchy lineart, ink sketch, rough lines:1.2), painterly, dark background, dynamic lighting, gothic dark aesthetic, high contrast,@remsrar，",
+   "thumb": "/static/krea2-styles/An_107.jpg",
+   "our": "/static/krea2-styles/ours/09_remsrar.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_107.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/09_remsrar.jpg"
+  },
+  {
+   "row": 118,
+   "artist": "sakuraba yuuki",
+   "base": "anima_aestheticV11",
+   "prompt": "(ling arknights),,@sakuraba yuuki,1girl, solitary, \nlounging, sitting on railing, reclining, leaning back,\ndrinking,drinking from gourd, holding gourd,\npavilion,chinese pavilion,gazebo, wooden railing,night,night sky,\nfireworks, distant fireworks, colorful sky,\nfirework lighting, dramatic lighting,solo focus",
+   "thumb": "/static/krea2-styles/An_118.jpg",
+   "our": "/static/krea2-styles/ours/10_sakuraba_yuuki.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_118.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/10_sakuraba_yuuki.jpg"
+  },
+  {
+   "row": 129,
+   "artist": "melanbread",
+   "base": "anima_aestheticV11",
+   "prompt": "1girl,rosmontis_(arknights),((solo)),outdoors,,v,smile,kneeling，@melanbread",
+   "thumb": "/static/krea2-styles/An_129.png",
+   "our": "/static/krea2-styles/ours/11_melanbread.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_129.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/11_melanbread.jpg"
+  },
+  {
+   "row": 140,
+   "artist": "kankan33333",
+   "base": "anima_aestheticV11",
+   "prompt": "warfarin_(arknights) ,1girl,solo,@kankan33333,4koma",
+   "thumb": "/static/krea2-styles/An_140.png",
+   "our": "/static/krea2-styles/ours/12_kankan33333.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_140.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/12_kankan33333.jpg"
+  },
+  {
+   "row": 151,
+   "artist": "cutesexyrobutts",
+   "base": "anima_aestheticV11",
+   "prompt": "eyjafjalla_(arknights) ,1girl,((solo)),outdoors,@cutesexyrobutts,v,smile,((kneeling)),sweather,from side",
+   "thumb": "/static/krea2-styles/An_151.png",
+   "our": "/static/krea2-styles/ours/13_cutesexyrobutts.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_151.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/13_cutesexyrobutts.jpg"
+  },
+  {
+   "row": 162,
+   "artist": "takayaki",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality:1.2), official art, ultra-detailed, (semi-painterly, soft shading:1.2), beautiful lighting, \n(horn \\(arknights\\):1.3), 1girl, solo, looking at viewer, (headband, white flower hair ornament, leaf hair ornament:1.3), (choker, earrings:1.2),\nwhite dress, white robe, (halterneck, criss-cross:1.2), large cross ornament, rope belt, bare shoulders, wide sleeves, (thigh straps:1.2), \n(holding normal sword:1.4), (standard longsword, detailed crossguard, leather-wrapped hilt:1.3), (rusted blade, old metal:1.3), (white flowers growing on sword, vines wrapped around blade, moss on sword:1.4), \n(standing in water, waist-deep in water:1.4), (water ripples, water reflection:1.3), water lilies, white lotus, \nforest, lush foliage, vines, tree trunks, \n**(dappled sunlight shining on water, light rays on face and shoulders:1.3)**, cinematic lighting, depth of field, ethereal, melancholic atmosphere,\n@takayaki",
+   "thumb": "/static/krea2-styles/An_162.jpg",
+   "our": "/static/krea2-styles/ours/14_takayaki.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_162.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/14_takayaki.jpg"
+  },
+  {
+   "row": 173,
+   "artist": "",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality, very aesthetic, ultra detailed),\namiya (arknights),  1girl, solo,gentle smile, looking at viewer, shoulder bag, sitting, leaning against wall, one knee up,sit on bench,full body, cliff, hillside, wild grass, lake, distant mountains, clear sky, sunny,\n@s1w00p2, photo background, detailed background, location, shadow, natural lighting, realistic background, depth of field",
+   "thumb": ""
+  },
+  {
+   "row": 184,
+   "artist": "",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "masterpiece,best quality,ultra quality,very aesthetic, @hu45h11w,\ngreenhouse, glass ceiling, glasshouse, sunroom, indoor hallway, potted plants, blue flowers, vines, leaves, reflective floor, wet floor, \nbacklighting, god rays, light rays, sunbeam, volumetric lighting, lens flare, bloom, glare, dappled sunlight, floating particles, teal theme, cyan tint, cinematic lighting",
+   "thumb": ""
+  },
+  {
+   "row": 195,
+   "artist": "goto_p",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality:1.2), official art, ultra-detailed, highly detailed, vivid colors, highres, illustration, \n(firefly \\(honkai: star rail\\):1.3), 1girl, solo, blush, playful smile, (eating cherry, holding cherry stem in mouth:1.3), looking at viewer, red nail polish, \nwhite blouse, frilled shirt, short sleeves, off-shoulder, pearl necklace, butterfly necklace, bracelets, (teal high-waisted skirt:1.2), ruffled skirt, crossbody bag, mint green bag, butterfly bag accessory, gold chain, \nsitting, hands up, hand near face, hand near chest, \noutdoors, seaside cafe, ocean in background, tropical plants, palm trees, blue chairs, wooden table, daytime, summer, \nfruit parfait, glass cup, flowers on food, (vintage lantern:1.1), (smartphone on table:1.1), (iced coffee:1.2), \n(dappled sunlight:1.3), sparkling light, light particles, lens flare, rainbow light particles, crystal clear, beautiful lighting, cinematic lighting, depth of field,\n@goto_p",
+   "thumb": "/static/krea2-styles/An_195.jpg",
+   "our": "/static/krea2-styles/ours/17_goto_p.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_195.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/17_goto_p.jpg"
+  },
+  {
+   "row": 206,
+   "artist": "ke-ta",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality, very aesthetic, ultra detailed),\nsi (arknights: endfield), arknights: endfield, arknights, 1girl, solo, green hair, very long hair, blunt bangs, green horns, curved horns, pointy ears, blue eyes, gentle smile, light green dress, detached sleeves, dark gloves, yellow ribbons, teal socks, black shoes, sitting on log, leaning back, butterfly on finger, blue butterfly, feet in water, dipping feet in water, water splash, flooded forest, pond, rain, light rain, water ripples, lily pads, mossy tree branch, floating leaves, reflection on water, green theme, ethereal, tranquil, cinematic lighting, highly detailed background,\n@ke-ta",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours/18_ke-ta.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/18_ke-ta.jpg"
+  },
+  {
+   "row": 217,
+   "artist": "genyaky",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality:1.2), (rough sketch, sketchy lines, loose brushstrokes:1.5), (unfinished, messy:1.2), \n(texas \\(arknights\\):1.3), 1girl, solo, \ngrey hair, long hair, (wolf ears:1.2), (amber eyes, red eyes:1.2), (intense gaze, fierce expression:1.3), looking at viewer, \n(biting glove, glove in mouth:1.4), black vest, black clothes, black gloves, white shirt underneath, \n(dynamic pose, fighting stance:1.3), floating hair, (dark shadow, heavy shading:1.2), \n(simple background, white background:1.3), (blue petals, blue debris, color splash:1.4), (black smoke, dark foreground blur, abstract brushstrokes:1.3), \nhigh contrast, monochrome with blue accents, dramatic lighting, cool atmosphere,\n@genyaky",
+   "thumb": "/static/krea2-styles/An_217.jpg",
+   "our": "/static/krea2-styles/ours/19_genyaky.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/An_217.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/19_genyaky.jpg"
+  },
+  {
+   "row": 228,
+   "artist": "",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality:1.2),@k144d, official art, ultra-detailed, \nskadi \\(arknights\\), 1girl, solo, \nwhite hair, very long hair, red eyes, slightly open mouth, \n(gentle smile, soft smile, relaxed expression:1.3), (looking at viewer, eye contact:1.2), \nresting chin on hand, hand on cheek,table,leaning forward, (detailed hand:1.2), \nblack dress, red coat, bare shoulders, thigh strap, \n(close-up, upper body, portrait:1.2), \n(simple background, blurred background:1.2), light particles, depth of field, aesthetic",
+   "thumb": ""
+  },
+  {
+   "row": 239,
+   "artist": "mitsumi_misato",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality, very aesthetic, ultra detailed),\n ,1girl,la pluma (arknights),outdoors,looking at the viewer,full body,lean against the wall,\n@mitsumi_misato",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours/21_mitsumi_misato.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/21_mitsumi_misato.jpg"
+  },
+  {
+   "row": 250,
+   "artist": "mignon",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality, very aesthetic, ultra detailed),\n1girl, solo, short hair, bob cut, dark purple hair, turquoise streaks, teal highlights, purple eyes, expressionless, blank stare, looking at viewer, side profile, turning head, peace sign, v, \nmaid, maid uniform, black dress, white shirt, collared shirt, ruffled apron, \nspeech bubble, number 2, minimalist, simple background, white background, colored border, teal frame, sketch, rough lines, doodle,@mignon",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours/22_mignon.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/22_mignon.jpg"
+  },
+  {
+   "row": 261,
+   "artist": "kazutake_hazano",
+   "base": "oneObsessionAnima_v40",
+   "prompt": "(masterpiece, best quality, very aesthetic, ultra detailed),\n ,1girl,short hair,blonde hair,outdoors,looking at the viewer,full body,sunshine,blue sky,\n@kazutake_hazano",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours/23_kazutake_hazano.jpg",
+   "our_sm": "/static/krea2-styles/ours/sm/23_kazutake_hazano.jpg"
+  }
+ ],
+ "光辉系画师": [
+  {
+   "row": 10,
+   "artist": "artist:gomzi",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,artist:gomzi,((v)),teeth,Kneeling posture, smiling",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/26_artistgomzi.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/26_atgomzi.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/26_artistgomzi.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/26_atgomzi.jpg"
+  },
+  {
+   "row": 23,
+   "artist": "artist:torino aqua",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,artist:torino aqua,((v)),teeth,Kneeling posture, smiling",
+   "thumb": "/static/krea2-styles/光辉_023.png",
+   "our": "/static/krea2-styles/ours-gh/02_artisttorinoaqua.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/02_attorinoaqua.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_023.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/02_artisttorinoaqua.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/02_attorinoaqua.jpg"
+  },
+  {
+   "row": 36,
+   "artist": "artist:gomzi,artist:torino,artist:rella",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),1girl, breasts, solo, looking at viewer, kneeling, bangs,sidelocks, white dress, barefoot, dress, mole, hair ornament, sideboob, medium breasts, see-through, mole under eye, indoors, nightgown, bare shoulders, blush, bare arms, sleeveless, high ponytail, choker, frills, thighs，artist:gomzi,artist:torino,artist:rella",
+   "thumb": "/static/krea2-styles/光辉_036.png",
+   "our": "/static/krea2-styles/ours-gh/03_artistgomziartisttorinoartist.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/03_atgomziattorinoatrella.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_036.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/03_artistgomziartisttorinoartist.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/03_atgomziattorinoatrella.jpg"
+  },
+  {
+   "row": 48,
+   "artist": "artist:akakura",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,artist:akakura,((v)),teeth,Kneeling posture,smiling",
+   "thumb": "/static/krea2-styles/光辉_048.png",
+   "our": "/static/krea2-styles/ours-gh/04_artistakakura.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/04_atakakura.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_048.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/04_artistakakura.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/04_atakakura.jpg"
+  },
+  {
+   "row": 60,
+   "artist": "",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,((v)),teeth,Kneeling posture,smiling, <lora:TRT:1.0>,TRT",
+   "thumb": "/static/krea2-styles/光辉_060.png",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_060.jpg"
+  },
+  {
+   "row": 72,
+   "artist": "artist:gomzi",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "myrtle arknights,artist:gomzi,smile,summer,details,flowers,wind,teeth,four fingers,railing,Lie down, tilt your head,<lora:TRT:1.0>,TRT",
+   "thumb": "/static/krea2-styles/光辉_072.png",
+   "our": "/static/krea2-styles/ours-gh/26_artistgomzi.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/26_atgomzi.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_072.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/26_artistgomzi.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/26_atgomzi.jpg"
+  },
+  {
+   "row": 84,
+   "artist": "（这个lora出图不太稳定 但其他lora我很难再复现这种感觉）",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "1girl,(myrtle_(arknights):1),shorts,smile,looking at the viewer,outdoors,sea,wind,dusk,wharf,railing,eyes shining,natural light,four fingers,Tilt forward towards the viewer, ,<lora:konyakarasuefornoob-000186:0.8>",
+   "thumb": "/static/krea2-styles/光辉_084.png",
+   "our": "/static/krea2-styles/ours-gh/07_这个lora出图不太稳定但其他lora我很难再复现这种感觉.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/07_这个lora出图不太稳定但其他lora我很难再复现这种感觉.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_084.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/07_这个lora出图不太稳定但其他lora我很难再复现这种感觉.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/07_这个lora出图不太稳定但其他lora我很难再复现这种感觉.jpg"
+  },
+  {
+   "row": 96,
+   "artist": "",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,((v)),teeth,Kneeling posture,smiling, ,<lora:748cm:1.0>,748cmstyle",
+   "thumb": "/static/krea2-styles/光辉_096.png",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_096.jpg"
+  },
+  {
+   "row": 107,
+   "artist": "",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,((v)),teeth,Kneeling posture,smiling, ,<lora:qiandaiyiyu:1.0>,hanjian skin,el3gyqian",
+   "thumb": "/static/krea2-styles/光辉_107.png",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_107.jpg"
+  },
+  {
+   "row": 118,
+   "artist": "",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,((v)),teeth,Kneeling posture,smiling, ,<lora:TRT:1.0>,TRT ,<lora:748cm:1.0>,748cmstyle",
+   "thumb": "/static/krea2-styles/光辉_118.png",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_118.jpg"
+  },
+  {
+   "row": 129,
+   "artist": "artist:rurudo",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,artist:rurudo,((v)),teeth,Kneeling posture,smiling",
+   "thumb": "/static/krea2-styles/光辉_129.png",
+   "our": "/static/krea2-styles/ours-gh/11_artistrurudo.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/11_atrurudo.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_129.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/11_artistrurudo.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/11_atrurudo.jpg"
+  },
+  {
+   "row": 140,
+   "artist": "artist:reia",
+   "base": "noobaiXLNAIXL_vPred10Version",
+   "prompt": "(myrtle_(arknights):1),white shorts,artist:reia,((v)),teeth,Kneeling posture,smiling",
+   "thumb": "/static/krea2-styles/光辉_140.png",
+   "our": "/static/krea2-styles/ours-gh/12_artistreia.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/12_atreia.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_140.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/12_artistreia.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/12_atreia.jpg"
+  },
+  {
+   "row": 151,
+   "artist": "artist:isshiki (ffmania7),artist:akakura,artist:Mochizuki Kei",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "(eyjafjalla_the_hvit_aska_(arknights):1),1girl,solo,long_hair,looking_at_viewer,smile,open_mouth,shirt,skirt,brown_hair,long_sleeves,thighhighs,animal_ears,very_long_hair,jacket,ahoge,:d,horns,shoes,black_thighhighs,pink_eyes,chibi,side_ponytail,white_jacket,white_footwear,purple_dress,white_coat,brown skin goat,purple_shirt,riding,rainbow,sheep_horns,sheep,sheep_ears,sheep_girl,artist:isshiki (ffmania7),artist:akakura,artist:Mochizuki Kei,tilt forward,",
+   "thumb": "/static/krea2-styles/光辉_151.jpg",
+   "our": "/static/krea2-styles/ours-gh/13_artistisshikiffmania7artistak.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/13_atisshikiffmania7atakakuraatMoch.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_151.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/13_artistisshikiffmania7artistak.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/13_atisshikiffmania7atakakuraatMoch.jpg"
+  },
+  {
+   "row": 162,
+   "artist": "artist:infukun,artist:gawako",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "(warfarin_(arknights):1),<lora:deadpuritySDXLvpred10-step00002300:0.7>,Deadpuritystyle,simple background,looking at viewer,pale skin,v,standing,hand_on_own_hip,pale skin,shirts,smile,artist:infukun,artist:gawako",
+   "thumb": "/static/krea2-styles/光辉_162.jpg",
+   "our": "/static/krea2-styles/ours-gh/14_artistinfukunartistgawako.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/14_atinfukunatgawako.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_162.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/14_artistinfukunartistgawako.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/14_atinfukunatgawako.jpg"
+  },
+  {
+   "row": 173,
+   "artist": "artist:nuu (nu-nyu)",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "1girl,solo,(virtuosa_(arknights):1),solo,long_hair,animal_ears,closed_mouth,tail,sidelocks,lying,wings,cat_ears,blunt_bangs,mole,chibi,black_eyes,halo,mole_under_eye,:3,on_stomach,extra_ears,black_wings,kemonomimi_mode,hime_cut,detached_wings,energy_wings,black_halo,broken_halo,dark_halo,(((chibi_only))),artist:nuu (nu-nyu)",
+   "thumb": "/static/krea2-styles/光辉_173.jpg",
+   "our": "/static/krea2-styles/ours-gh/15_artistnuunu-nyu.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/15_atnuunu-nyu.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_173.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/15_artistnuunu-nyu.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/15_atnuunu-nyu.jpg"
+  },
+  {
+   "row": 184,
+   "artist": "artist:gomzi,artist:rella",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "suzuran arknights,artist:gomzi,artist:rella,hoodie,short sleeves,white thighhigh,standing,smile,viewfinder,tilt forward,waiting for hug,<lora:748cmSDXLvpred75S:1>,748cmstyle,",
+   "thumb": "/static/krea2-styles/光辉_184.jpg",
+   "our": "/static/krea2-styles/ours-gh/16_artistgomziartistrella.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/16_atgomziatrella.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_184.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/16_artistgomziartistrella.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/16_atgomziatrella.jpg"
+  },
+  {
+   "row": 195,
+   "artist": "artist:betabeet",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "st. louis (luxurious_wheels) (cosplay),fern_\\(sousou_no_frieren\\),purple hair,sunglasses,holding glasses,artist:betabeet",
+   "thumb": "/static/krea2-styles/光辉_195.jpg",
+   "our": "/static/krea2-styles/ours-gh/17_artistbetabeet.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/17_atbetabeet.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_195.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/17_artistbetabeet.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/17_atbetabeet.jpg"
+  },
+  {
+   "row": 206,
+   "artist": "(wlop:0.6), artist:wanke, artist:quasarcake, artist:betabeet",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "(kasugano_sora:1),brown eyes,1girl,beautiful face,white shirt,(wlop:0.6), artist:wanke, artist:quasarcake, artist:betabeet,long hair,tilting head,disdain,white pantyhose,dutch_angle,graffiti,pattern,relaxed_pose,from side,walking,looking at the viewer,street,?,viewfinder,blue sky,from above",
+   "thumb": "/static/krea2-styles/光辉_206.jpg",
+   "our": "/static/krea2-styles/ours-gh/18_wlop06artistwankeartistquasar.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/18_wlop06atwankeatquasarcakeatbetab.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_206.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/18_wlop06artistwankeartistquasar.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/18_wlop06atwankeatquasarcakeatbetab.jpg"
+  },
+  {
+   "row": 217,
+   "artist": "artist:cocoballking",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "jessica arknights,artist:cocoballking,v,",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/19_artistcocoballking.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/19_atcocoballking.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/19_artistcocoballking.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/19_atcocoballking.jpg"
+  },
+  {
+   "row": 228,
+   "artist": "artist:tianliang_duohe_fangdongye,artist:ciloranko",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "suzuran arknights,indoors,night,artist:tianliang_duohe_fangdongye,artist:ciloranko",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/20_artisttianliang_duohe_fangdon.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/20_attianliang_duohe_fangdongyeatc.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/20_artisttianliang_duohe_fangdon.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/20_attianliang_duohe_fangdongyeatc.jpg"
+  },
+  {
+   "row": 239,
+   "artist": "artist:quasarcake",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "1girl,myrtle arknights, glasses, long hair, hair bun, side hair, layered hair, thick bangs, parted bangs, hair between eyes, straight hair, loose hair, hair ornament, intricate hairstyle, half updo, hair pulled back, hair strands, artist:quasarcake",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/21_artistquasarcake.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/21_atquasarcake.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/21_artistquasarcake.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/21_atquasarcake.jpg"
+  },
+  {
+   "row": 250,
+   "artist": "artist:tinker bell",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "jessica arknights,artist:tinker bell,v,smile,blush",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/22_artisttinkerbell.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/22_attinkerbell.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/22_artisttinkerbell.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/22_attinkerbell.jpg"
+  },
+  {
+   "row": 261,
+   "artist": "artist:ree (re-19)",
+   "base": "waiNSFWIllustrious_v140",
+   "prompt": "kipfel,artist:ree (re-19),v",
+   "thumb": "/static/krea2-styles/光辉_261.jpg",
+   "our": "/static/krea2-styles/ours-gh/23_artistreere-19.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/23_atreere-19.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_261.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/23_artistreere-19.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/23_atreere-19.jpg"
+  },
+  {
+   "row": 272,
+   "artist": "(wlop:0.6),(wanke:1.2),artist:betabeet,artist:kase_daiki,artist:quasarcake",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "<lora:Dramatic Lighting Slider:5>,shadow,(wlop:0.6),(wanke:1.2),artist:betabeet,artist:kase_daiki,artist:quasarcake,skadi_the_corrupting_heart_(arknights),1girl,red eyes,solo, underwater,barefoot, fish, bare shoulders, bubble, bare legs, air bubble, no headwear, thighs,sunlight, parted lips, from side,  tropical fish,breasts, water, hair between eyes,profile, closed mouth,floating,(((in the air))),  ,((falling)),drowning,coral reef,single arm up,single hand up,on_back,",
+   "thumb": "/static/krea2-styles/光辉_272.jpg",
+   "our": "/static/krea2-styles/ours-gh/24_wlop06wanke12artistbetabeetar.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/24_wlop06wanke12atbetabeetatkase_d.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_272.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/24_wlop06wanke12artistbetabeetar.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/24_wlop06wanke12atbetabeetatkase_d.jpg"
+  },
+  {
+   "row": 283,
+   "artist": "(wlop:0.6),artist:wanke,artist:quasarcake,artist:kase_daiki",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "1girl, ,park bench,sit, breasts, looking_at_viewer,shirt, long_sleeves, hair_ornament, thighhighs, holding, navel, closed_mouth, cleavage, bare_shoulders,  bare collarbone, white_shirt, thighs, outdoors,  frills, shorts, black_thighhighs, midriff, stomach, off_shoulder, mole, crop_top, strapless,  short_shorts, , denim, blue_shorts, denim_shorts, off-shoulder_shirt, frilled_shirt, tube_top, ,<lora:Dramatic Lighting Slider:4.5>,exposed_pocket,tree,Sunlight filtering through the gaps,street,trees alongside road,store,under tree,shadow,people,drinking,((((arm on bench back)))), (wlop:0.6),artist:wanke,artist:quasarcake,artist:kase_daiki,surtr arknights,purple eyes,",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/25_wlop06artistwankeartistquasar.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/25_wlop06atwankeatquasarcakeatkase_.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/25_wlop06artistwankeartistquasar.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/25_wlop06atwankeatquasarcakeatkase_.jpg"
+  },
+  {
+   "row": 294,
+   "artist": "artist:gomzi",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "(exusiai_(arknights):1), 1girl,long hair,closed eyes,solo, smile, open_mouth,   hair_between_eyes, , :d, outdoors,((standing)), city,street,building,trees,bush,sunlight,shadow,soft_lighting,warm color,urban,sky, day, cloud,  blue_sky, single hand_up,artist:gomzi,<lora:748cm:1.0>,,waving hands,full body,road, lamppost,knee_up,((leaning_on_lamp)),looking_to_the_side,parted_lips,waving hand,from side,leaning_to_the_side,,leaning_against lamp,(((leaning against pole)))),looking at the viewer,((five fingers)),backlighting,<lora:Dramatic Lighting Slider:5.0>,bare leg,thigh,white shirt",
+   "thumb": "/static/krea2-styles/光辉_294.jpg",
+   "our": "/static/krea2-styles/ours-gh/26_artistgomzi.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/26_atgomzi.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_294.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/26_artistgomzi.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/26_atgomzi.jpg"
+  },
+  {
+   "row": 305,
+   "artist": "(gomzi:0.6),artist:rella,artist:torino",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "buildings,detailed face,detailed eyes,1girl,solo,long_hair,looking_at_viewer,smile,shirt,skirt,brown_hair,long_sleeves,closed_mouth,sitting,purple_eyes,white_shirt,pantyhose,hairband,black_pantyhose,feet_out_of_frame,relaxed pose,<lora:Dramatic Lighting Slider:5>,shadow,outdoors,dusk,sunshine,wharf,viewfinder,detailed hands,<lora:Robertlu1021_priestess_arknights_v2.0:1>,<lora:748:1>,748cmstyle,(gomzi:0.6),artist:rella,artist:torino",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/27_gomzi06artistrellaartisttorin.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/27_gomzi06atrellaattorino.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/27_gomzi06artistrellaartisttorin.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/27_gomzi06atrellaattorino.jpg"
+  },
+  {
+   "row": 316,
+   "artist": "(wlop:0.6),artist:wanke,artist:quasarcake,artist:betabeet",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "<lora:Dramatic Lighting Slider:5>,shadow,(texas_the_omertosa_(arknights):1),1girl,(((solo))),(wlop:0.6),artist:wanke,artist:quasarcake,artist:betabeet,(adjusting_clothes),indoors,shaded clothes,fur-trimmed cloak,winter,tuxedo,sitting,thinking,,black pantyhose,chair,table,head rest",
+   "thumb": "/static/krea2-styles/光辉_316.jpg",
+   "our": "/static/krea2-styles/ours-gh/28_wlop06artistwankeartistquasar.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/28_wlop06atwankeatquasarcakeatbetab.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_316.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/28_wlop06artistwankeartistquasar.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/28_wlop06atwankeatquasarcakeatbetab.jpg"
+  },
+  {
+   "row": 327,
+   "artist": "(wlop:0.6), artist:gomzi, artist:rella, artist:betabeet",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "indoors, dark room,no humans,  library, 1 bookshelf, huge glass windows, autumn forest outside, glowing red leaves, sunset, sunlight, reflective floor, water reflection, flying butterflies, glowing particles, light rays, cinematic lighting, anime style, scenery,<lora:Dramatic Lighting Slider:5.0>,(wlop:0.6), artist:gomzi, artist:rella, artist:betabeet",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/29_wlop06artistgomziartistrellaa.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/29_wlop06atgomziatrellaatbetabeet.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/29_wlop06artistgomziartistrellaa.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/29_wlop06atgomziatrellaatbetabeet.jpg"
+  },
+  {
+   "row": 338,
+   "artist": "artist:tiv",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "1girl, <lora:chisa_stryIXL:1>,strychsa, kneehighs, black socks, loafers, black footwear,hime cut, black hair, very long hair, multicolored eyes, red eyes, blue pupils, white pupils, mole under eye, medium breasts, cropped jacket, black pantyhose,torn pantyhose,navel, hairband, skirt, looking at viewer, midriff, purple background,  crop top, signature, breasts, stomach, shadow, cowboy shot, belt, simple background, hair between eyes,full body,artist:tiv",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/30_artisttiv.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/30_attiv.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/30_artisttiv.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/30_attiv.jpg"
+  },
+  {
+   "row": 349,
+   "artist": "artist:cierra (ra-bit)",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "1girl, <lora:chisa_stryIXL:1>,strychsa, kneehighs, black socks, loafers, black footwear,hime cut, black hair, very long hair, multicolored eyes, red eyes, blue pupils, white pupils, mole under eye, medium breasts, cropped jacket, black pantyhose,torn pantyhose,navel, hairband, skirt, looking at viewer, midriff, purple background,  crop top, signature, breasts, stomach, shadow, cowboy shot, belt, simple background, hair between eyes,full body,artist:cierra (ra-bit)",
+   "thumb": "/static/krea2-styles/光辉_349.jpg",
+   "our": "/static/krea2-styles/ours-gh/31_artistcierrara-bit.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/31_atcierrara-bit.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_349.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/31_artistcierrara-bit.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/31_atcierrara-bit.jpg"
+  },
+  {
+   "row": 360,
+   "artist": "artist:nero augustus",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:nero augustus,1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_360.jpg",
+   "our": "/static/krea2-styles/ours-gh/32_artistneroaugustus.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/32_atneroaugustus.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_360.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/32_artistneroaugustus.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/32_atneroaugustus.jpg"
+  },
+  {
+   "row": 371,
+   "artist": "artist:jaku sono",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:jaku sono,1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_371.jpg",
+   "our": "/static/krea2-styles/ours-gh/33_artistjakusono.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/33_atjakusono.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_371.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/33_artistjakusono.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/33_atjakusono.jpg"
+  },
+  {
+   "row": 382,
+   "artist": "artist:maruma (maruma gic)",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:maruma (maruma gic),1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_382.jpg",
+   "our": "/static/krea2-styles/ours-gh/34_artistmarumamarumagic.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/34_atmarumamarumagic.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_382.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/34_artistmarumamarumagic.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/34_atmarumamarumagic.jpg"
+  },
+  {
+   "row": 393,
+   "artist": "artist:rangu",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:rangu,1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "",
+   "our": "/static/krea2-styles/ours-gh/35_artistrangu.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/35_atrangu.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/35_artistrangu.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/35_atrangu.jpg"
+  },
+  {
+   "row": 404,
+   "artist": "artist:vivo (vivo sun 0222)",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:vivo (vivo sun 0222),1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_404.jpg",
+   "our": "/static/krea2-styles/ours-gh/36_artistvivovivosun0222.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/36_atvivovivosun0222.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_404.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/36_artistvivovivosun0222.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/36_atvivovivosun0222.jpg"
+  },
+  {
+   "row": 415,
+   "artist": "artist:aikei ake",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:aikei ake,1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_415.jpg",
+   "our": "/static/krea2-styles/ours-gh/37_artistaikeiake.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/37_ataikeiake.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_415.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/37_artistaikeiake.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/37_ataikeiake.jpg"
+  },
+  {
+   "row": 426,
+   "artist": "artist:ken (shutenndouji1)",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:ken (shutenndouji1),1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_426.jpg",
+   "our": "/static/krea2-styles/ours-gh/38_artistkenshutenndouji1.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/38_atkenshutenndouji1.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_426.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/38_artistkenshutenndouji1.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/38_atkenshutenndouji1.jpg"
+  },
+  {
+   "row": 437,
+   "artist": "artist:oyu udon",
+   "base": "waiIllustriousSDXL_v160.safetensors",
+   "prompt": "elaina_(majo_no_tabitabi),artist:oyu udon,1girl, solo, hat, witch hat, tongue out, tongue, long hair, blue eyes, shirt, black headwear, white background, ribbon, braid, :p, grey hair, long sleeves, neck ribbon, hair between eyes, collared shirt, simple background, upper body, looking at viewer, white shirt, yellow ribbon, robe, hand on headwear, black robe, white hair, blush, bow, witch, smile, open robe",
+   "thumb": "/static/krea2-styles/光辉_437.jpg",
+   "our": "/static/krea2-styles/ours-gh/39_artistoyuudon.jpg",
+   "our_at": "/static/krea2-styles/ours-gh-at/39_atoyuudon.jpg",
+   "thumb_sm": "/static/krea2-styles/sm/光辉_437.jpg",
+   "our_sm": "/static/krea2-styles/ours-gh/sm/39_artistoyuudon.jpg",
+   "our_at_sm": "/static/krea2-styles/ours-gh-at/sm/39_atoyuudon.jpg"
+  }
+ ]
+}

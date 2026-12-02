@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>图片放大 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .ref-slot {
+    width: 48px; height: 60px; flex: none; border-radius: 11px; overflow: hidden;
+    border: 1.5px dashed var(--line-strong); background: var(--card2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; color: var(--muted);
+  }
+  .ref-slot.has-img { border-style: solid; border-color: var(--accent-line); }
+  .ref-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>图片放大 <span class="st-badge" id="headBadge">SeedVR 2x</span></h1>
+    <p class="st-sub">从画廊一键接力或点左下角选图 · 支持 SeedVR 与像素超分</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有放大作品</h3>
+    <p>点击左下角「选图」从画廊挑一张原图，或从画廊直接点「送去放大」</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多</button>
+  </div>
+</main>
+
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillPick">🖼️ 未选待放大图片</button>
+      <button type="button" class="st-pill active" id="pillFactor">🔍 2 倍</button>
+      <button type="button" class="st-pill active" id="pillMethod">✨ SeedVR</button>
+    </div>
+    <div class="st-compose">
+      <button type="button" class="ref-slot" id="refSlot" title="从近期作品里选图">
+        <span id="refPlus">+</span>
+        <img id="refImg" alt="" style="display:none">
+      </button>
+      <div style="flex:1;min-width:0;padding:8px 10px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:13px;color:var(--muted)" id="pickInfo">
+        点击左侧「+」从近期作品里挑一张图
+      </div>
+      <div class="st-actions">
+        <button type="button" class="st-go-btn" id="btnGo">开始放大</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 选图后点「开始放大」</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 选图抽屉 -->
+<div class="st-sheet-mask" id="pickMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <b style="font-size:15px;flex:1">从近期作品选一张待放大</b>
+      <button type="button" class="st-icon-btn" id="pickClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <div class="st-style-grid" id="pickGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var factor = 2, method = 'h3', picked = null;
+  var METHODS = [
+    { key: 'h3',      pill: '🎬 H3 语义高清', badge: 'H3 语义高清 ' },
+    { key: 'seedvr2', pill: '✨ SeedVR2',     badge: 'SeedVR2 ' },
+    { key: 'esrgan',  pill: '🔍 ESRGAN',      badge: 'ESRGAN ' },
+    { key: 'bicubic', pill: '⚡ 快速放大',     badge: '双三次 ' }
+  ];
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var refSlot = document.getElementById('refSlot');
+  var refImg = document.getElementById('refImg');
+  var refPlus = document.getElementById('refPlus');
+  var pickInfo = document.getElementById('pickInfo');
+  var btnGo = document.getElementById('btnGo');
+
+  var galleryItems = [], galleryOffset = 0, galleryHasMore = false, galleryTotal = 0;
+  var lb = S.createLightbox({
+    getItems: function () { return galleryItems; },
+    onNotify: function (m) { statText.textContent = m; }
+  });
+
+  function syncPills() {
+    var m = METHODS.find(function (x) { return x.key === method; }) || METHODS[0];
+    document.getElementById('pillFactor').textContent = method === 'h3'
+      ? ('🔍 ' + (factor >= 3 ? '4096px' : '3072px'))
+      : ('🔍 ' + factor + ' 倍');
+    document.getElementById('pillMethod').textContent = m.pill;
+    document.getElementById('headBadge').textContent = method === 'h3'
+      ? ('H3 ' + (factor >= 3 ? '4K' : '3K') + ' 分块')
+      : (m.badge + factor + 'x');
+  }
+  document.getElementById('pillFactor').onclick = function () { factor = factor === 2 ? 4 : 2; syncPills(); };
+  document.getElementById('pillMethod').onclick = function () {
+    var idx = METHODS.findIndex(function (x) { return x.key === method; });
+    method = METHODS[(idx + 1) % METHODS.length].key;
+    syncPills();
+  };
+
+  function setPicked(jobId, idx, thumbUrl, label) {
+    picked = { job_id: jobId, index: Number(idx) };
+    refImg.src = S.withToken(thumbUrl);
+    refImg.style.display = 'block';
+    refPlus.style.display = 'none';
+    refSlot.classList.add('has-img');
+    document.getElementById('pillPick').textContent = '🖼️ 已选：' + (label || jobId).slice(0, 14);
+    pickInfo.textContent = '已选原图：' + (label || jobId) + '（#' + idx + '）';
+  }
+
+  // 支持从画廊/工作台一键接力 ?job=...&idx=...
+  (function autoRelay() {
+    var q = new URLSearchParams(location.search);
+    var job = q.get('job'), idx = q.get('idx');
+    if (!job || idx == null) return;
+    setPicked(job, idx, '/api/job/' + encodeURIComponent(job) + '/thumb/' + encodeURIComponent(idx), q.get('fn') || job);
+    statText.textContent = '已接力载入原图，直接点「开始放大」即可';
+  })();
+
+  // 选图抽屉
+  var pickMask = document.getElementById('pickMask');
+  function openPicker() {
+    pickMask.classList.add('on');
+    S.api('/api/recent?limit=40&offset=0').then(function (d) {
+      var list = (d && d.items) || [];
+      var box = document.getElementById('pickGrid');
+      box.innerHTML = list.map(function (it, i) {
+        return '<div class="st-style-item" data-pi="' + i + '"><img src="' + S.withToken(it.thumb) + '" loading="lazy">'
+          + '<div class="st-style-name">' + (it.label || it.time || '') + '</div></div>';
+      }).join('');
+      box.querySelectorAll('[data-pi]').forEach(function (el) {
+        el.onclick = function () {
+          var it = list[Number(el.dataset.pi)];
+          if (it) setPicked(it.job_id, it.index, it.thumb, it.label || it.filename);
+          pickMask.classList.remove('on');
+        };
+      });
+    }).catch(function () {});
+  }
+  refSlot.onclick = openPicker;
+  document.getElementById('pillPick').onclick = openPicker;
+  document.getElementById('pickClose').onclick = function () { pickMask.classList.remove('on'); };
+  pickMask.addEventListener('click', function (e) { if (e.target === pickMask) pickMask.classList.remove('on'); });
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < galleryItems.length; i++) {
+      (function (it, idx) {
+        var div = document.createElement('div');
+        div.className = 'st-card';
+        div.innerHTML = '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-card-meta"><b>' + (it.label || '放大') + ' · ' + (it.time || '') + '</b></div>';
+        div.onclick = function () { lb.open(idx); };
+        frag.appendChild(div);
+      })(galleryItems[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (galleryItems.length || pendingNodes.length) ? 'none' : '';
+    moreWrap.style.display = galleryHasMore ? '' : 'none';
+    countText.textContent = galleryTotal ? ('共 ' + galleryTotal + ' 张作品') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : galleryOffset;
+    var startIdx = reset ? 0 : galleryItems.length;
+    return S.api('/api/recent?kinds=upscale&limit=36&offset=' + off).then(function (d) {
+      var list = (d && d.items) || [];
+      galleryItems = reset ? list : galleryItems.concat(list);
+      galleryOffset = galleryItems.length;
+      galleryHasMore = !!(d && d.has_more);
+      galleryTotal = (d && d.total) || galleryItems.length;
+      renderGallery(startIdx);
+    }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+
+  function trackUpscale(jobId, labelText) {
+    btnGo.disabled = true;
+    var card = gridEl.querySelector('.st-card.pending[data-jid="' + jobId + '"]');
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.dataset.jid = jobId;
+      card.innerHTML = '<div class="st-spin"></div><span>' + (labelText || '放大处理中…') + '</span>';
+      emptyEl.style.display = 'none';
+      gridEl.insertBefore(card, gridEl.firstChild);
+    }
+    var timer = setInterval(function () {
+      S.api('/api/job/' + jobId).then(function (j) {
+        if (j.status === 'done') {
+          clearInterval(timer); card.remove(); btnGo.disabled = false;
+          statText.textContent = '放大完成！用时 ' + Math.round(j.elapsed || 0) + ' 秒';
+          S.toast('图片放大完成 ✓');
+          loadGallery(true);
+        } else if (j.status === 'error' || j.status === 'cancelled') {
+          clearInterval(timer); card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + (j.error || '放大失败') + '</span>';
+          btnGo.disabled = false;
+        }
+      }).catch(function () {});
+    }, 2000);
+  }
+
+  btnGo.onclick = function () {
+    if (!picked) { openPicker(); return; }
+    btnGo.disabled = true;
+    statText.textContent = '提交放大任务中…';
+    S.api('/api/upscale', {
+      method: 'POST',
+      body: JSON.stringify({ job_id: picked.job_id, index: picked.index, factor: factor, method: method })
+    }).then(function (job) {
+      trackUpscale(job.id, '正在 ' + factor + 'x 放大…');
+    }).catch(function (e) {
+      btnGo.disabled = false;
+      statText.textContent = '提交失败：' + e.message;
+    });
+  };
+
+  syncPills();
+  loadGallery(true).then(function () {
+    S.api('/api/jobs?limit=1&kind=upscale').then(function (r) {
+      var j = (r && r.jobs && r.jobs[0]) || null;
+      if (j && (j.status === 'running' || j.status === 'queued')) {
+        trackUpscale(j.id, '恢复放大任务进度…');
+      }
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

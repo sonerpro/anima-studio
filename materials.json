@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "hosiery",
+      "name": "袜类"
+    },
+    {
+      "id": "leather",
+      "name": "皮革 / 乳胶"
+    },
+    {
+      "id": "fabric",
+      "name": "织物"
+    },
+    {
+      "id": "metal",
+      "name": "配饰 / 其他"
+    },
+    {
+      "id": "系列·莫奈花园",
+      "name": "系列·莫奈花园"
+    },
+    {
+      "id": "系列·热恋",
+      "name": "系列·热恋"
+    },
+    {
+      "id": "系列·格调",
+      "name": "系列·格调"
+    },
+    {
+      "id": "系列·晕染",
+      "name": "系列·晕染"
+    },
+    {
+      "id": "系列·巴洛克",
+      "name": "系列·巴洛克"
+    },
+    {
+      "id": "系列·吊带袜",
+      "name": "系列·吊带袜"
+    },
+    {
+      "id": "系列·千针",
+      "name": "系列·千针"
+    },
+    {
+      "id": "系列·袜",
+      "name": "袜"
+    },
+    {
+      "id": "系列·80D无缝",
+      "name": "80D无缝"
+    },
+    {
+      "id": "系列·月白",
+      "name": "月白"
+    },
+    {
+      "id": "系列·肌のイト",
+      "name": "肌のイト"
+    },
+    {
+      "id": "系列·后提花",
+      "name": "后提花"
+    },
+    {
+      "id": "系列·80D哑光",
+      "name": "80D哑光"
+    },
+    {
+      "id": "系列·大腿袜",
+      "name": "大腿袜"
+    }
+  ],
+  "items": [
+    {
+      "id": "nylon_black",
+      "name": "薄透黑丝",
+      "group": "hosiery",
+      "text": "黑色 15D 薄透连裤袜：织纹细密可见，表面是哑光丝光而不是塑料高光，透出腿部肤色形成从大腿到脚踝的渐变透明度；膝盖与脚踝处颜色略深，袜口有一圈窄松紧带压出的浅痕，脚踝与膝盖处有自然褶皱",
+      "neg": "plastic legs, painted-on tights, latex legs, blurred fabric, shiny plastic legs, flat texture",
+      "note": "织纹要靠步数与像素：关极速（28 步）+ 放大 1.5× 才看得出来",
+      "image": "materials/nylon_black.png"
+    },
+    {
+      "id": "nylon_white",
+      "name": "白丝",
+      "group": "hosiery",
+      "text": "白色 8D 薄透连裤袜：布面细腻、微微透出腿部肤色，光下呈柔和的乳白色丝光，袜口有窄松紧带浅痕",
+      "neg": "grey tights, opaque white stockings, plastic legs, shiny plastic",
+      "note": "白丝比黑丝更吃光，冷光下容易发灰，建议加暖金高光"
+    },
+    {
+      "id": "fishnet",
+      "name": "渔网袜",
+      "group": "hosiery",
+      "text": "黑色渔网袜：网眼约 8mm 见方，能透出腿部皮肤，网格线条略有拉伸与错位，袜口有松紧带",
+      "neg": "solid tights, opaque fabric, blurred mesh, printed mesh",
+      "note": ""
+    },
+    {
+      "id": "lace",
+      "name": "蕾丝",
+      "group": "fabric",
+      "text": "蕾丝：花纹为缠枝花，边缘呈波浪形，线迹清晰可见，底下透出皮肤，蕾丝线本身是哑光",
+      "neg": "printed lace, blurry lace, flat pattern, sticker",
+      "note": "",
+      "image": "materials/lace.png"
+    },
+    {
+      "id": "latex",
+      "name": "漆皮 / 乳胶",
+      "group": "leather",
+      "text": "漆皮／乳胶：表面强反光，高光边缘锐利清晰，可见布料折痕与压痕，反光处能看出光源形状",
+      "neg": "matte leather, cloth texture, dull surface, fabric",
+      "note": "",
+      "image": "materials/latex.png"
+    },
+    {
+      "id": "leather",
+      "name": "哑光皮",
+      "group": "leather",
+      "text": "哑光牛皮：表面有细密纹理与轻微褶皱，高光柔和分散，边缘有厚度",
+      "neg": "glossy, latex, plastic",
+      "note": ""
+    },
+    {
+      "id": "silk",
+      "name": "真丝",
+      "group": "fabric",
+      "text": "真丝：表面有柔和高光带，褶皱细密自然，垂坠感强，颜色随光角度变浅变深",
+      "neg": "polyester, stiff fabric, flat sheen",
+      "note": ""
+    },
+    {
+      "id": "velvet",
+      "name": "天鹅绒",
+      "group": "fabric",
+      "text": "天鹅绒：表面有细密绒毛，光下呈现深浅两种色调（绒面与压向），边缘有绒毛感",
+      "neg": "smooth, glossy, flat",
+      "note": "",
+      "image": "materials/velvet.png"
+    },
+    {
+      "id": "wool",
+      "name": "羊毛呢",
+      "group": "fabric",
+      "text": "羊毛呢：表面有细密短绒毛与轻微起球，质地厚实，边缘有厚度",
+      "neg": "shiny, thin fabric, silk",
+      "note": "",
+      "image": "materials/wool.png"
+    },
+    {
+      "id": "denim",
+      "name": "牛仔",
+      "group": "fabric",
+      "text": "牛仔布：斜纹织法可见，接缝处有双道明线，水洗有褪色过渡",
+      "neg": "smooth, plain, silk",
+      "note": "",
+      "image": "materials/denim.png"
+    },
+    {
+      "id": "cotton",
+      "name": "纯棉针织",
+      "group": "fabric",
+      "text": "纯棉针织：表面有细微针织纹理，褶皱自然，吸光不反光",
+      "neg": "synthetic sheen, silk, latex",
+      "note": ""
+    },
+    {
+      "id": "mesh",
+      "name": "网纱 / 薄纱",
+      "group": "fabric",
+      "text": "网纱／薄纱：半透明，孔眼细密，边缘有卷边，叠层处颜色加深",
+      "neg": "opaque, plastic sheet",
+      "note": ""
+    },
+    {
+      "id": "wet",
+      "name": "湿衣",
+      "group": "fabric",
+      "text": "湿布料：贴身、颜色加深、局部镜面反光，布料被水压出细褶",
+      "neg": "dry, matte, fluffy",
+      "note": ""
+    },
+    {
+      "id": "metal",
+      "name": "抛光金属",
+      "group": "metal",
+      "text": "抛光金属：反射环境，高光锐利，边缘干净，表面能看到附近物体的倒影",
+      "neg": "plastic, painted, matte grey",
+      "note": ""
+    },
+    {
+      "id": "u_75dcd499",
+      "name": "千针·砂",
+      "group": "系列·千针",
+      "image": "materials/u_75dcd499.png",
+      "text": "极细密针点织纹，哑光丝光，纯色无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_aa381a4f",
+      "name": "千针·灰",
+      "group": "系列·千针",
+      "image": "materials/u_aa381a4f.png",
+      "text": "极细密针点织纹，哑光丝光，纯色无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_7ed861d4",
+      "name": "千针·黑",
+      "group": "系列·千针",
+      "image": "materials/u_7ed861d4.png",
+      "text": "极细密针点织纹，哑光丝光，纯色无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_92ed95c3",
+      "name": "千针·咖",
+      "group": "系列·千针",
+      "image": "materials/u_92ed95c3.png",
+      "text": "极细密针点织纹，哑光丝光，纯色无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_2c92d2af",
+      "name": "莫奈花园·砂",
+      "group": "系列·莫奈花园",
+      "image": "materials/u_2c92d2af.png",
+      "text": "宽蕾丝袜口（缠枝花、波浪边）+ 薄透袜身；0.01 丝滑款",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_b8ddd0ac",
+      "name": "巴洛克·白",
+      "group": "系列·巴洛克",
+      "image": "materials/u_b8ddd0ac.png",
+      "text": "通身巴洛克蕾丝花纹（卷草 + 花心），花纹清晰、底下透肉；T裆开裆",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_7b45fb13",
+      "name": "巴洛克·裸粉",
+      "group": "系列·巴洛克",
+      "image": "materials/u_7b45fb13.png",
+      "text": "通身巴洛克蕾丝花纹（卷草 + 花心），花纹清晰、底下透肉；T裆开裆",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_cb1ae9f5",
+      "name": "格调·摩卡棕",
+      "group": "系列·格调",
+      "image": "materials/u_cb1ae9f5.png",
+      "text": "菱形/斜向交叉格纹织纹，哑光丝光，半透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_bbc69333",
+      "name": "格调·芭蕾白",
+      "group": "系列·格调",
+      "image": "materials/u_bbc69333.png",
+      "text": "菱形/斜向交叉格纹织纹，哑光丝光，半透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_8e0bf4d5",
+      "name": "吊带袜·黑",
+      "group": "系列·吊带袜",
+      "image": "materials/u_8e0bf4d5.png",
+      "text": "蕾丝吊带 + 薄透袜身，大腿围松紧带；吊带款",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_5f6fa4a8",
+      "name": "吊带袜·肉桂粉",
+      "group": "系列·吊带袜",
+      "image": "materials/u_5f6fa4a8.png",
+      "text": "蕾丝吊带 + 薄透袜身，大腿围松紧带；吊带款",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_732e25dc",
+      "name": "晕染·余晖黑",
+      "group": "系列·晕染",
+      "image": "materials/u_732e25dc.png",
+      "text": "渐变晕染网纱，色块由深到透明过渡",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_7f91efc9",
+      "name": "晕染·朝霞粉",
+      "group": "系列·晕染",
+      "image": "materials/u_7f91efc9.png",
+      "text": "渐变晕染网纱，色块由深到透明过渡",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_88ec49f4",
+      "name": "晕染·海潮青",
+      "group": "系列·晕染",
+      "image": "materials/u_88ec49f4.png",
+      "text": "渐变晕染网纱，色块由深到透明过渡",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_3cee5845",
+      "name": "热恋·砂 120D",
+      "group": "系列·热恋",
+      "image": "materials/u_3cee5845.png",
+      "text": "纯色细密织纹，哑光丝光，无花纹；120D",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_8bce08bc",
+      "name": "热恋·黑 120D",
+      "group": "系列·热恋",
+      "image": "materials/u_8bce08bc.png",
+      "text": "纯色细密织纹，哑光丝光，无花纹；120D",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_173a9300",
+      "name": "热恋·酒红 180D",
+      "group": "系列·热恋",
+      "image": "materials/u_173a9300.png",
+      "text": "纯色细密织纹，哑光丝光，无花纹；180D · 哑光不透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_ab708eca",
+      "name": "热恋·深灰 180D",
+      "group": "系列·热恋",
+      "image": "materials/u_ab708eca.png",
+      "text": "纯色细密织纹，哑光丝光，无花纹；180D · 哑光不透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_a82e52f0",
+      "name": "热恋·砂 180D",
+      "group": "系列·热恋",
+      "image": "materials/u_a82e52f0.png",
+      "text": "纯色细密织纹，哑光丝光，无花纹；180D · 哑光不透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_64153091",
+      "name": "月白·黑",
+      "group": "系列·月白",
+      "image": "materials/u_64153091.png",
+      "text": "超薄纱彩连裤袜，黑色，哑光丝光、均匀透肤，无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_4423edfb",
+      "name": "月白·肤",
+      "group": "系列·月白",
+      "image": "materials/u_4423edfb.png",
+      "text": "超薄纱彩连裤袜，肤色，透亮、哑光丝光，无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_8f030db0",
+      "name": "月白·白",
+      "group": "系列·月白",
+      "image": "materials/u_8f030db0.png",
+      "text": "超薄纱彩连裤袜，白色半透，哑光丝光，无花纹",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_0d817bdd",
+      "name": "肌のイト·黑",
+      "group": "系列·肌のイト",
+      "image": "materials/u_0d817bdd.png",
+      "text": "极薄丝滑连裤袜，黑色；捏起可见细密织纹，透肤",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_337b67b7",
+      "name": "肌のイト·肤",
+      "group": "系列·肌のイト",
+      "image": "materials/u_337b67b7.png",
+      "text": "极薄丝滑连裤袜，肤色；捏起可见细密织纹，透肤",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_554e2a97",
+      "name": "肌のイト·白",
+      "group": "系列·肌のイト",
+      "image": "materials/u_554e2a97.png",
+      "text": "极薄丝滑连裤袜，纯白；捏起可见细密织纹，半透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_f051c8e5",
+      "name": "80D无缝·黑",
+      "group": "系列·80D无缝",
+      "image": "materials/u_f051c8e5.png",
+      "text": "80D 无缝连裤袜，黑色，厚实哑光不透，无痕腰头",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_d670a00b",
+      "name": "80D无缝·深肤",
+      "group": "系列·80D无缝",
+      "image": "materials/u_d670a00b.png",
+      "text": "80D 无缝连裤袜，深肤色，厚实哑光、几乎不透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_5cd2fb05",
+      "name": "80D无缝·白皙肤",
+      "group": "系列·80D无缝",
+      "image": "materials/u_5cd2fb05.png",
+      "text": "80D 无缝连裤袜，白皙肤，厚实哑光、几乎不透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_515e5114",
+      "name": "80D无缝·自然肤",
+      "group": "系列·80D无缝",
+      "image": "materials/u_515e5114.png",
+      "text": "80D 无缝连裤袜，自然肤，厚实哑光、几乎不透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_058b8231",
+      "name": "80D无缝·奶灰",
+      "group": "系列·80D无缝",
+      "image": "materials/u_058b8231.png",
+      "text": "80D 无缝连裤袜，奶灰，厚实哑光、微透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_e3b26157",
+      "name": "80D无缝·奶咖",
+      "group": "系列·80D无缝",
+      "image": "materials/u_e3b26157.png",
+      "text": "80D 无缝连裤袜，奶咖，厚实哑光、微透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_f25d1038",
+      "name": "80D哑光·摩登黑",
+      "group": "系列·80D哑光",
+      "image": "materials/u_f25d1038.png",
+      "text": "80D 哑光天鹅绒连裤袜，摩登黑，厚实不透、高弹防掉档",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_b3cc3d73",
+      "name": "80D哑光·摩登咖",
+      "group": "系列·80D哑光",
+      "image": "materials/u_b3cc3d73.png",
+      "text": "80D 哑光天鹅绒连裤袜，摩登咖，厚实不透、高弹防掉档",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_5500f730",
+      "name": "80D哑光·自然肤",
+      "group": "系列·80D哑光",
+      "image": "materials/u_5500f730.png",
+      "text": "80D 哑光天鹅绒连裤袜，自然肤，哑光、微透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_40982616",
+      "name": "80D哑光·浅灰",
+      "group": "系列·80D哑光",
+      "image": "materials/u_40982616.png",
+      "text": "80D 哑光天鹅绒连裤袜，浅灰，厚实哑光、微透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_22f53981",
+      "name": "80D哑光·智感灰",
+      "group": "系列·80D哑光",
+      "image": "materials/u_22f53981.png",
+      "text": "80D 哑光天鹅绒连裤袜，智感灰，厚实哑光、微透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_9432a10f",
+      "name": "80D哑光·藏蓝",
+      "group": "系列·80D哑光",
+      "image": "materials/u_9432a10f.png",
+      "text": "80D 哑光天鹅绒连裤袜，藏蓝，厚实不透、高弹防掉档",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_97e3b3b5",
+      "name": "80D哑光·浆果红",
+      "group": "系列·80D哑光",
+      "image": "materials/u_97e3b3b5.png",
+      "text": "80D 哑光天鹅绒连裤袜，浆果红，厚实不透、高弹防掉档",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_43ab90fb",
+      "name": "大腿袜·白",
+      "group": "系列·大腿袜",
+      "image": "materials/u_43ab90fb.png",
+      "text": "蕾丝花边大腿袜，白色，薄透；袜口带金线花边",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_8c5e5f07",
+      "name": "大腿袜·肤",
+      "group": "系列·大腿袜",
+      "image": "materials/u_8c5e5f07.png",
+      "text": "蕾丝花边大腿袜，肤色，薄透；袜口带金线花边",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_d8cde20f",
+      "name": "大腿袜·黑",
+      "group": "系列·大腿袜",
+      "image": "materials/u_d8cde20f.png",
+      "text": "蕾丝花边大腿袜，黑色，薄透；袜口宽蕾丝",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_1e43bc53",
+      "name": "后提花·肤",
+      "group": "系列·后提花",
+      "image": "materials/u_1e43bc53.png",
+      "text": "后提花连裤袜，肤色，脚踝菱形提花，薄透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_6c96c574",
+      "name": "后提花·灰",
+      "group": "系列·后提花",
+      "image": "materials/u_6c96c574.png",
+      "text": "后提花连裤袜，灰色，脚踝菱形提花，薄透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_e123686b",
+      "name": "后提花·浅黑",
+      "group": "系列·后提花",
+      "image": "materials/u_e123686b.png",
+      "text": "后提花连裤袜，浅黑，脚踝菱形提花，薄透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_41faa62c",
+      "name": "莫奈花园·黑",
+      "group": "系列·莫奈花园",
+      "image": "materials/u_41faa62c.png",
+      "text": "宽蕾丝袜口 + 薄透袜身，黑色；蕾丝缠枝花纹、波浪边",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_46d58d69",
+      "name": "莫奈花园·白",
+      "group": "系列·莫奈花园",
+      "image": "materials/u_46d58d69.png",
+      "text": "宽蕾丝袜口 + 薄透袜身，白色；蕾丝缠枝花纹、波浪边",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_f0dd5e8b",
+      "name": "巴洛克·浅黑",
+      "group": "系列·巴洛克",
+      "image": "materials/u_f0dd5e8b.png",
+      "text": "通身巴洛克蕾丝花纹，浅黑；卷草+花心、底下透肉",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_f7847ce0",
+      "name": "格调·灰",
+      "group": "系列·格调",
+      "image": "materials/u_f7847ce0.png",
+      "text": "菱形/斜向交叉格纹织纹，灰色，哑光丝光、半透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_7d6ec977",
+      "name": "格调·黑",
+      "group": "系列·格调",
+      "image": "materials/u_7d6ec977.png",
+      "text": "菱形/斜向交叉格纹织纹，黑色，哑光丝光、半透",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    },
+    {
+      "id": "u_ff01b1bd",
+      "name": "吊带袜·白",
+      "group": "系列·吊带袜",
+      "image": "materials/u_ff01b1bd.png",
+      "text": "蕾丝吊带 + 薄透袜身，白色；大腿围松紧带",
+      "neg": "plastic legs, painted-on tights, blurred fabric, shiny plastic legs",
+      "note": "淘宝实拍（个人参考）"
+    }
+  ]
+}

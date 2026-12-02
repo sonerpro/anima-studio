@@ -1,0 +1,942 @@
+{
+  "16": {
+    "inputs": {
+      "seed": 169419185263536,
+      "steps": [
+        "356",
+        0
+      ],
+      "cfg": [
+        "357",
+        0
+      ],
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": [
+        "429",
+        0
+      ],
+      "model": [
+        "474",
+        0
+      ],
+      "positive": [
+        "475",
+        0
+      ],
+      "negative": [
+        "476",
+        0
+      ],
+      "latent_image": [
+        "424",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "K采样器",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "19": {
+    "inputs": {
+      "aspect_ratio": "9:16 (Portrait Widescreen)",
+      "megapixels": 2.0,
+      "multiple": 8
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "分辨率选择器",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "22": {
+    "inputs": {
+      "width": [
+        "19",
+        0
+      ],
+      "height": [
+        "19",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "空Latent图像",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "23": {
+    "inputs": {
+      "samples": [
+        "16",
+        0
+      ],
+      "vae": [
+        "27",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "25": {
+    "inputs": {
+      "text": [
+        "76",
+        0
+      ],
+      "clip": [
+        "29",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP文本编码",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "26": {
+    "inputs": {
+      "text": "2D anime, cel shading, cartoon face, oversized anime eyes, thick outlines, flat shading, exaggerated facial proportions, mature woman, sharp jawline, prominent cheekbones, heavy makeup, doll-like plastic skin, waxy skin, rigid hair clumps, artificial hair strands, excessive sharpness, harsh contrast, oversaturated colors, flat lighting, cluttered background, multiple characters, text, watermark, penis, futanari, dickgirl, intersex, newhalf, shemale, male genitalia, phallus, wet skin, oily skin, sweaty skin, water droplets, water stains, glossy skin, plastic sheen, specular streaks, shiny forehead, damp hair",
+      "clip": [
+        "29",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP文本编码",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "27": {
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "28": {
+    "inputs": {
+      "unet_name": "moss_image_sft_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNet加载器",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "29": {
+    "inputs": {
+      "clip_name": "qwen3.5_9b_bf16.safetensors",
+      "type": "moss_image",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "加载CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "66": {
+    "inputs": {
+      "conditioning": [
+        "75",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "条件零化",
+      "cnr_id": "comfy-core",
+      "ver": "0.9.2"
+    }
+  },
+  "75": {
+    "inputs": {
+      "text": [
+        "76",
+        0
+      ],
+      "clip": [
+        "270",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP文本编码",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "76": {
+    "inputs": {
+      "value": "一名银白色极长双马尾少女正面站立、双手举过头顶叉在脑后、胯部微向前顶。银白色超长直发扎成高双马尾，两条马尾向画面两侧与下方大幅垂落、发量极大、发尾拖过腰臀以下，发丝有独立走向与体积感，受光面呈亮银白色、背光面偏蓝灰。蓝色瞳孔，双颊微红，嘴角微翘带温柔笑意。脸型偏小偏圆，下颌柔和，眉毛细淡。\n\n上体穿一件白色短款长袖衬衫，衣摆在肋骨下方（脐上方约三厘米处）截断，前襟敞开呈 V 形、露出下乳与部分上腹。衬衫面料轻薄、有柔软垂坠与褶皱，袖口宽松。胸部轮廓从侧面可见、下乳被衣摆露出、乳头不可见。\n\n下体穿一条银色镂空花纹丁字裤，极窄、仅有一条细带从两侧髋部经胯下绕过臀后（正面仅可见一条细带）。丁字裤正面中央有一枚大型银色翼形镂空花纹装饰、镶嵌一颗蓝色水滴形宝石，花纹向两侧延展如展开的翅膀、有对称卷曲纹样与数颗小蓝宝石点缀。丁字裤带极细、呈银灰色金属质感。\n\n身体：下腹完全可见、光滑、有脐。胯部与髋极宽、腰极窄，沙漏比例明显——髋宽约为肩宽的一点五倍。大腿内侧从耻骨区域至大腿中段可见（双腿微分）。皮肤为自然暖粉色调、光滑、有次表面暖感。大腿与下腹有数颗小水珠或汗珠、每颗有独立高光点。\n\n双手举过头顶、十指交叉或搭在脑后、手臂上举、腋下不可见。胯部微向前顶、正面朝向镜头。\n\n背景为哥特式教堂石墙与一扇大型尖拱窗（圆形玫瑰窗或尖拱花窗），窗格为深色石框。冷蓝色月光或冷光从窗格中透出、在画面中形成蓝色光晕与放射状光条。石墙为深灰至近黑色、有石块纹理。整体为昏暗哥特室内、冷蓝主调。\n\n光线：主光为冷蓝色逆光从背后窗格透出、在她发丝边缘、肩线、手臂外侧形成蓝色轮廓光与边缘辉光。正面有柔和补光（偏暖粉）照亮面部、胸腹与胯部正面、使皮肤呈暖粉色与蓝色逆光的冷暖对比。胯部与大腿正面最亮、背部与发尾暗部被蓝色逆光勾边。整体对比度中高、暗部压深、亮部有层次。"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "字符串（多行）",
+      "cnr_id": "comfy-core",
+      "ver": "0.16.3"
+    }
+  },
+  "77": {
+    "inputs": {
+      "pixels": [
+        "23",
+        0
+      ],
+      "vae": [
+        "271",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE编码",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.0"
+    }
+  },
+  "85": {
+    "inputs": {
+      "anything": [
+        "277",
+        0
+      ]
+    },
+    "class_type": "easy cleanGpuUsed",
+    "_meta": {
+      "title": "清理显存占用",
+      "aux_id": "yolain/ComfyUI-Easy-Use",
+      "ver": "b0b47ca1372117fce575d9e744655344ebff6bef"
+    }
+  },
+  "269": {
+    "inputs": {
+      "unet_name": "krea-2-turbo.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNet加载器",
+      "cnr_id": "comfy-core",
+      "ver": "0.9.2"
+    }
+  },
+  "270": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "加载CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.9.2"
+    }
+  },
+  "271": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.9.2"
+    }
+  },
+  "275": {
+    "inputs": {
+      "upscale_method": "bicubic",
+      "scale_by": [
+        "355",
+        0
+      ],
+      "samples": [
+        "77",
+        0
+      ]
+    },
+    "class_type": "LatentUpscaleBy",
+    "_meta": {
+      "title": "缩放Latent（比例）",
+      "cnr_id": "comfy-core",
+      "ver": "0.12.3"
+    }
+  },
+  "276": {
+    "inputs": {
+      "add_noise": "enable",
+      "noise_seed": 591666936396357,
+      "steps": [
+        "358",
+        0
+      ],
+      "cfg": [
+        "360",
+        0
+      ],
+      "sampler_name": "er_sde",
+      "scheduler": "beta",
+      "start_at_step": 5,
+      "end_at_step": 99,
+      "return_with_leftover_noise": "disable",
+      "model": [
+        "902",
+        0
+      ],
+      "positive": [
+        "75",
+        0
+      ],
+      "negative": [
+        "66",
+        0
+      ],
+      "latent_image": [
+        "461",
+        0
+      ]
+    },
+    "class_type": "KSamplerAdvanced",
+    "_meta": {
+      "title": "K采样器（高级）",
+      "cnr_id": "comfy-core",
+      "ver": "0.12.3"
+    }
+  },
+  "277": {
+    "inputs": {
+      "samples": [
+        "276",
+        0
+      ],
+      "vae": [
+        "271",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码",
+      "cnr_id": "comfy-core",
+      "ver": "0.12.3"
+    }
+  },
+  "355": {
+    "inputs": {
+      "value": 1.5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "浮点数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "356": {
+    "inputs": {
+      "value": 35
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "整数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "357": {
+    "inputs": {
+      "value": 2.5
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "浮点数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "358": {
+    "inputs": {
+      "value": 8
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "整数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "360": {
+    "inputs": {
+      "value": 1.0
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "浮点数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "394": {
+    "inputs": {
+      "lora_name": "杂项\\feverdream-epoch-07.safetensors",
+      "strength_model": 0.5,
+      "model": [
+        "396",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "395": {
+    "inputs": {
+      "lora_name": "MOSS-风格\\TJFilmMoss_V1.safetensors",
+      "strength_model": 0.7000000000000002,
+      "model": [
+        "394",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "396": {
+    "inputs": {
+      "preset": "Balanced",
+      "strength": 1.0,
+      "merge_info": "Balanced | strength 1.00\nvideo_embedder=0.20  text_proj=0.20  text_blocks=0.16/0.16\ntime_embedding=0.24  shared_modulation=0.20\nlayers: L00=0.15 L01=0.15 L02=0.15 L03=0.15 L04=0.15 L05=0.15 L06=0.15 L07=0.15 L08=0.20 L09=0.20 L10=0.20 L11=0.20 L12=0.20 L13=0.20 L14=0.30 L15=0.30 L16=0.30 L17=0.30 L18=0.30 L19=0.30 L20=0.30 L21=0.30 L22=0.45 L23=0.45 L24=0.45 L25=0.45 L26=0.45 L27=0.45 L28=0.45 L29=0.45 L30=0.60 L31=0.60 L32=0.60 L33=0.60 L34=0.60 L35=0.60 L36=0.72 L37=0.72 L38=0.72 L39=0.72 L40=0.72 L41=0.72\nfinal_norm=0.20  final_linear=0.35  video_head=0.20",
+      "m_video_embedder": 0.2,
+      "m_text_proj": 0.2,
+      "m_text_block0": 0.16,
+      "m_text_block1": 0.16,
+      "m_time": 0.24,
+      "m_shared": 0.2,
+      "m_L00": 0.15,
+      "m_L01": 0.15,
+      "m_L02": 0.15,
+      "m_L03": 0.15,
+      "m_L04": 0.15,
+      "m_L05": 0.15,
+      "m_L06": 0.15,
+      "m_L07": 0.15,
+      "m_L08": 0.2,
+      "m_L09": 0.2,
+      "m_L10": 0.2,
+      "m_L11": 0.2,
+      "m_L12": 0.2,
+      "m_L13": 0.2,
+      "m_L14": 0.3,
+      "m_L15": 0.3,
+      "m_L16": 0.3,
+      "m_L17": 0.3,
+      "m_L18": 0.3,
+      "m_L19": 0.3,
+      "m_L20": 0.3,
+      "m_L21": 0.3,
+      "m_L22": 0.45,
+      "m_L23": 0.45,
+      "m_L24": 0.45,
+      "m_L25": 0.45,
+      "m_L26": 0.45,
+      "m_L27": 0.45,
+      "m_L28": 0.45,
+      "m_L29": 0.45,
+      "m_L30": 0.6,
+      "m_L31": 0.6,
+      "m_L32": 0.6,
+      "m_L33": 0.6,
+      "m_L34": 0.6,
+      "m_L35": 0.6,
+      "m_L36": 0.72,
+      "m_L37": 0.72,
+      "m_L38": 0.72,
+      "m_L39": 0.72,
+      "m_L40": 0.72,
+      "m_L41": 0.72,
+      "m_final_norm": 0.2,
+      "m_final_linear": 0.35,
+      "m_head": 0.2,
+      "base_model": [
+        "397",
+        0
+      ],
+      "sft_model": [
+        "28",
+        0
+      ]
+    },
+    "class_type": "MOSSMergePreset",
+    "_meta": {
+      "title": "MOSS Base+SFT Merge Preset",
+      "aux_id": "slmonker/ComfyUI-MOSS-Merge-Presets",
+      "ver": "5dd3f00bde3d8eeab0ea57569b62ec390b22bbf6"
+    }
+  },
+  "397": {
+    "inputs": {
+      "unet_name": "moss_image_base_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "UNet加载器",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "407": {
+    "inputs": {
+      "filename_prefix": "MODE02_MOSS_Krea2_20261116214800",
+      "images": [
+        "277",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "保存图像",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "408": {
+    "inputs": {
+      "rgthree_comparer": {
+        "images": [
+          {
+            "name": "A",
+            "selected": true,
+            "url": "/api/view?filename=rgthree.compare._temp_ojixv_00001_.png&type=temp&subfolder=&rand=0.6274848517039415"
+          },
+          {
+            "name": "B",
+            "selected": true,
+            "url": "/api/view?filename=rgthree.compare._temp_ojixv_00002_.png&type=temp&subfolder=&rand=0.5337870844375344"
+          }
+        ]
+      },
+      "image_a": [
+        "23",
+        0
+      ],
+      "image_b": [
+        "85",
+        0
+      ]
+    },
+    "class_type": "Image Comparer (rgthree)",
+    "_meta": {
+      "title": "图像对比",
+      "aux_id": "rgthree/rgthree-comfy",
+      "ver": "d7297b42f0fa78bec1c0411478f887423c249502"
+    }
+  },
+  "415": {
+    "inputs": {
+      "value": false
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "布尔值",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.4"
+    }
+  },
+  "417": {
+    "inputs": {
+      "value": 0.8
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "浮点数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "419": {
+    "inputs": {
+      "image": "b2f237e5b118b5c348e17aae2c127d520f784ac62ed005238b5a9d2128a84433.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "加载图像",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.4"
+    }
+  },
+  "420": {
+    "inputs": {
+      "aspect_ratio": "original",
+      "proportional_width": 1,
+      "proportional_height": 1,
+      "fit": "letterbox",
+      "method": "lanczos",
+      "round_to_multiple": "8",
+      "scale_to_side": "longest",
+      "scale_to_length": 2048,
+      "background_color": "#000000",
+      "image": [
+        "419",
+        0
+      ]
+    },
+    "class_type": "LayerUtility: ImageScaleByAspectRatio V2",
+    "_meta": {
+      "title": "图层工具：按宽高比缩放 V2",
+      "cnr_id": "comfyui_layerstyle",
+      "aux_id": "chflame163/ComfyUI_LayerStyle",
+      "ver": "51977b27869af9369e3d11a75d6fe8eb706f9821"
+    }
+  },
+  "421": {
+    "inputs": {
+      "pixels": [
+        "420",
+        0
+      ],
+      "vae": [
+        "27",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE编码",
+      "cnr_id": "comfy-core",
+      "ver": "0.43.1"
+    }
+  },
+  "424": {
+    "inputs": {
+      "switch": [
+        "415",
+        0
+      ],
+      "on_false": [
+        "22",
+        0
+      ],
+      "on_true": [
+        "421",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "切换",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.5"
+    }
+  },
+  "427": {
+    "inputs": {
+      "value": 1.0
+    },
+    "class_type": "PrimitiveFloat",
+    "_meta": {
+      "title": "浮点数",
+      "cnr_id": "comfy-core",
+      "ver": "0.41.0"
+    }
+  },
+  "429": {
+    "inputs": {
+      "switch": [
+        "415",
+        0
+      ],
+      "on_false": [
+        "427",
+        0
+      ],
+      "on_true": [
+        "417",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "切换",
+      "cnr_id": "comfy-core",
+      "ver": "0.42.5"
+    }
+  },
+  "433": {
+    "inputs": {
+      "lora_name": "Krea2-电影感\\KR2-电影胶片2-TJFilmStyleKrea2_V2.safetensors",
+      "strength_model": 0.9000000000000001,
+      "model": [
+        "269",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "435": {
+    "inputs": {
+      "lora_name": "Krea2-电影感\\krea2-Cc-MJ-影视柔光.safetensors",
+      "strength_model": 0.55,
+      "model": [
+        "433",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "436": {
+    "inputs": {
+      "lora_name": "Krea2-电影感\\krea2-Cc-MJ-风格滤镜.safetensors",
+      "strength_model": 0.8,
+      "model": [
+        "435",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "LoRA加载器（仅模型）",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.0"
+    }
+  },
+  "437": {
+    "inputs": {
+      "filename_prefix": "MODE01_MOSS_SFT_20261116214800",
+      "images": [
+        "23",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "保存图像",
+      "cnr_id": "comfy-core",
+      "ver": "0.14.1"
+    }
+  },
+  "460": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "放大开关"
+    }
+  },
+  "461": {
+    "inputs": {
+      "switch": [
+        "460",
+        0
+      ],
+      "on_false": [
+        "77",
+        0
+      ],
+      "on_true": [
+        "275",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "放大 开/关"
+    }
+  },
+  "470": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "anima_src_example.png"
+    },
+    "_meta": {
+      "title": "① 参考图（重绘/锁姿态用）"
+    }
+  },
+  "471": {
+    "class_type": "DepthAnythingV2Preprocessor",
+    "inputs": {
+      "image": [
+        "470",
+        0
+      ],
+      "ckpt_name": "depth_anything_v2_vitl.pth",
+      "resolution": 1024
+    },
+    "_meta": {
+      "title": "深度图"
+    }
+  },
+  "472": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "lora_name": "MOSS-风格\\moss-control.safetensors",
+      "strength_model": 1.0,
+      "model": [
+        "395",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "moss-control 适配器"
+    }
+  },
+  "473": {
+    "class_type": "MOSSImageControl",
+    "inputs": {
+      "positive": [
+        "25",
+        0
+      ],
+      "negative": [
+        "26",
+        0
+      ],
+      "vae": [
+        "27",
+        0
+      ],
+      "strength": 0.85,
+      "start_percent": 0.0,
+      "end_percent": 0.85,
+      "color_map": [
+        "470",
+        0
+      ],
+      "depth_map": [
+        "471",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "锁姿态 · color+depth"
+    }
+  },
+  "474": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "477",
+        0
+      ],
+      "on_false": [
+        "395",
+        0
+      ],
+      "on_true": [
+        "472",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "模型：控制适配器 / 原始"
+    }
+  },
+  "475": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "477",
+        0
+      ],
+      "on_false": [
+        "25",
+        0
+      ],
+      "on_true": [
+        "473",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "正向条件：锁姿态 / 原始"
+    }
+  },
+  "476": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "477",
+        0
+      ],
+      "on_false": [
+        "26",
+        0
+      ],
+      "on_true": [
+        "473",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "负向条件：锁姿态 / 原始"
+    }
+  },
+  "477": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": false
+    },
+    "_meta": {
+      "title": "② 锁姿态 开/关"
+    }
+  },
+  "902": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "lora_name": "Krea2-电影感\\Krea2-RefusalReduction-v1.safetensors",
+      "strength_model": 1.0,
+      "model": [
+        "436",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "拒答削弱 LoRA · v1 @1.0"
+    }
+  }
+}

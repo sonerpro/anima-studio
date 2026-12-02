@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>创意词库 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .vc-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .vc-search {
+    flex: 1; min-width: 170px; min-height: 38px !important; padding: 6px 13px !important;
+    border-radius: 999px !important; font-size: 13px !important;
+  }
+  .vc-list { display: flex; flex-direction: column; gap: 16px; }
+  .vc-rec {
+    border-radius: 22px; padding: 14px;
+    background: var(--card); background-image: var(--card-grad);
+    border: 1px solid var(--line); box-shadow: var(--card-shadow);
+  }
+  .vc-rec-top {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line);
+  }
+  .vc-src-thumb {
+    position: relative; flex: none; width: 72px; height: 96px; border-radius: 13px; overflow: hidden;
+    border: 1.5px solid var(--line-strong); background: var(--card2); cursor: pointer;
+  }
+  .vc-src-thumb:hover { border-color: var(--accent); }
+  .vc-src-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vc-src-ph {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 11px; text-align: center; padding: 6px;
+  }
+  .vc-src-badge {
+    position: absolute; left: 5px; bottom: 5px;
+    padding: 1.5px 6px; border-radius: 999px;
+    background: rgba(10, 12, 20, .78); color: #fff; font-size: 10px; font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, .2);
+  }
+  .vc-rec-meta { flex: 1; min-width: 0; }
+  .vc-rec-title {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 5px;
+  }
+  .vc-rec-sub { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; word-break: break-word; }
+  .vc-rec-acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .vc-rec-acts .chip { min-height: 30px !important; padding: 0 10px !important; font-size: 11.5px !important; }
+  .vc-items { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 860px) { .vc-items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .vc-items .st-var-card { margin-bottom: 0; display: flex; flex-direction: column; }
+  .vc-items .st-var-prompt { flex: 1; }
+  .vc-img-strip-hd {
+    font-size: 11px; font-weight: 650; color: var(--muted);
+    margin: 9px 0 6px; padding-top: 8px; border-top: 1px dashed var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .vc-items .st-var-imgs { margin-top: 0; padding-top: 0; border-top: 0; }
+  .vc-items .st-var-img-item { width: 76px; height: 102px; }
+  .vc-items .st-var-img-pending { min-width: 76px; height: 102px; }
+  .vc-del-item {
+    min-height: 24px !important; padding: 0 7px !important; border-radius: 999px !important;
+    border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 11px;
+  }
+  .vc-del-item:hover { border-color: rgba(255, 107, 107, .5); color: #ff6b6b; }
+</style>
+</head>
+<body class="st-body st-no-dock">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>创意词库 <span class="st-badge" id="vcTotal">加载中</span></h1>
+    <p class="st-sub" id="vcSub">保存每次看图反推与创意变体提示词 · 每条词下直接查看它生成的创意图</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新列表">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-filter-bar" id="modeBar">
+    <button type="button" class="chip on" data-m="">全部模式</button>
+    <button type="button" class="chip" data-m="v6">Anima V6</button>
+    <button type="button" class="chip" data-m="anime">Krea2 动漫</button>
+    <button type="button" class="chip" data-m="anima">Anima 抽卡</button>
+    <button type="button" class="chip" data-m="mj">MJ 4.5</button>
+    <button type="button" class="chip" data-m="k2real">漫转真</button>
+  </div>
+
+  <div class="vc-toolbar">
+    <input id="inpSearch" class="vc-search" type="search" placeholder="搜索方向、中文说明、提示词或原图标签…">
+    <button type="button" class="chip" id="btnHasImg">🖼️ 仅看已出图</button>
+  </div>
+
+  <div class="vc-list" id="vcList"></div>
+
+  <div class="st-empty" id="vcEmpty" style="display:none">
+    <h3>还没有保存的创意提示词</h3>
+    <p>在任意作品页（Anima V6 / Krea2 / MJ / 画廊）点开一张图，点击底栏「✨ AI 反推变体」生成后，就会自动保存在这里。</p>
+  </div>
+
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多</button>
+  </div>
+</main>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+  var esc = S.escHtml;
+
+  var FOCUS_LABEL = {
+    all: '默认三方向', pose: '机位与姿势', lighting: '光影与时间',
+    scene: '场景环境', outfit: '穿搭造型', mood: '情绪氛围'
+  };
+
+  var curMode = '', curQ = '', hasImages = false;
+  var records = [], offset = 0, hasMore = false, total = 0;
+  var pollTimer = null;
+
+  var listEl = document.getElementById('vcList');
+  var emptyEl = document.getElementById('vcEmpty');
+  var moreWrap = document.getElementById('moreWrap');
+  var totalEl = document.getElementById('vcTotal');
+  var subEl = document.getElementById('vcSub');
+
+  function schedulePoll() {
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+    var hasPend = records.some(function (r) { return (r.pending_count || 0) > 0; });
+    if (hasPend) {
+      pollTimer = setTimeout(function () { load(true, true); }, 4000);
+    }
+  }
+
+  function buildSourcePreviewItem(rec) {
+    var src = rec.source || {};
+    if (!src.exists || (!src.view && !src.thumb)) return null;
+    return {
+      job_id: src.job_id || '',
+      index: src.index != null ? src.index : 1,
+      label: '原图 · ' + (src.label || (S.MODE_LABEL[rec.mode] || '')),
+      time: rec.time || '',
+      prompt: '',
+      thumb: src.thumb,
+      view: src.view || src.thumb,
+      img: src.img || src.view || src.thumb,
+      filename: src.filename || '',
+      subfolder: src.subfolder || ''
+    };
+  }
+
+  function render() {
+    if (!records.length) {
+      listEl.innerHTML = '';
+      emptyEl.style.display = '';
+      moreWrap.style.display = 'none';
+      totalEl.textContent = '0 组';
+      return;
+    }
+    emptyEl.style.display = 'none';
+    totalEl.textContent = '共 ' + total + ' 组';
+    moreWrap.style.display = hasMore ? '' : 'none';
+
+    var html = records.map(function (rec, rIdx) {
+      var src = rec.source || {};
+      var mLabel = S.MODE_LABEL[rec.mode] || rec.mode;
+      var fLabel = FOCUS_LABEL[rec.focus] || rec.focus || '默认三方向';
+      var srcThumb = (src.exists && src.thumb)
+        ? '<img src="' + S.withToken(src.thumb) + '" loading="lazy" alt="">'
+        : '<div class="vc-src-ph">原图已移出</div>';
+      var dCnt = Number(rec.derived_count || 0);
+      var pCnt = Number(rec.pending_count || 0);
+      var statBadge = dCnt
+        ? '<span class="st-badge">已生 ' + dCnt + ' 图' + (pCnt ? (' · ' + pCnt + '进行中') : '') + '</span>'
+        : (pCnt ? '<span class="st-badge">⚡ ' + pCnt + ' 张生成中</span>' : '');
+
+      var itemsHtml = (rec.items || []).map(function (it, iIdx) {
+        var imgs = it.images || [];
+        var pend = Number(it.pending_count || 0);
+        var imgsBlock = '';
+        if (imgs.length || pend > 0) {
+          var thumbs = '';
+          for (var p = 0; p < pend; p++) {
+            thumbs += '<div class="st-var-img-pending"><div class="st-spin" style="width:18px;height:18px;border-width:2px"></div><span>生成中…</span></div>';
+          }
+          imgs.forEach(function (im, imIdx) {
+            thumbs += '<div class="st-var-img-item" data-pv-r="' + rIdx + '" data-pv-i="' + iIdx + '" data-pv-k="' + imIdx + '">'
+              + '<img src="' + S.withToken(im.thumb) + '" loading="lazy" alt=""></div>';
+          });
+          imgsBlock = '<div class="vc-img-strip-hd"><span>🖼️ 本词生成作品（' + imgs.length + (pend ? (' · +' + pend + '进行中') : '') + '）</span><span>点图对比原图</span></div>'
+            + '<div class="st-var-imgs">' + thumbs + '</div>';
+        }
+        return '<div class="st-var-card">'
+          + '<div class="st-var-head">'
+          + '<span class="st-var-tag">' + (it.kind === 'reverse' ? '🎯 ' : '🎨 ') + esc(it.direction || '创意变体') + '</span>'
+          + '<button type="button" class="vc-del-item" data-del-item-r="' + rIdx + '" data-del-item-i="' + iIdx + '" title="删除此条提示词">✕</button>'
+          + '</div>'
+          + (it.summary ? ('<div class="st-var-sum">' + esc(it.summary) + '</div>') : '')
+          + '<div class="st-var-prompt">' + esc(it.prompt || '') + '</div>'
+          + '<div class="st-row">'
+          + '<button type="button" class="chip on" data-run-r="' + rIdx + '" data-run-i="' + iIdx + '">⚡ 立即生图</button>'
+          + '<button type="button" class="chip" data-go-r="' + rIdx + '" data-go-i="' + iIdx + '">📝 去 ' + esc(mLabel) + '</button>'
+          + '<button type="button" class="chip" data-cp-r="' + rIdx + '" data-cp-i="' + iIdx + '">复制</button>'
+          + '</div>'
+          + imgsBlock
+          + '</div>';
+      }).join('');
+
+      return '<section class="vc-rec">'
+        + '<div class="vc-rec-top">'
+        + '<div class="vc-src-thumb" data-src-r="' + rIdx + '">' + srcThumb + '<span class="vc-src-badge">原图</span></div>'
+        + '<div class="vc-rec-meta">'
+        + '<div class="vc-rec-title">'
+        + '<span class="st-badge">' + esc(mLabel) + '</span>'
+        + '<span>' + esc(src.label || '参考原图') + '</span>'
+        + statBadge
+        + '</div>'
+        + '<div class="vc-rec-sub">'
+        + esc(rec.time || '') + ' · 方向：' + esc(fLabel)
+        + (rec.model ? (' · ' + esc(rec.model)) : '')
+        + (rec.instruction ? ('<br>补充要求：' + esc(rec.instruction)) : '')
+        + '</div>'
+        + '<div class="vc-rec-acts">'
+        + (src.job_id ? ('<button type="button" class="chip on" data-more-var="' + rIdx + '">✨ 给此原图追加变体</button>') : '')
+        + (dCnt ? ('<button type="button" class="chip" data-cmp-all="' + rIdx + '">👀 原图 + ' + dCnt + '张创意图</button>') : '')
+        + '<button type="button" class="chip" data-del-rec="' + rIdx + '" style="color:#ff8a8a;border-color:rgba(255,107,107,.35)">删除整组</button>'
+        + '</div>'
+        + '</div>'
+        + '</div>'
+        + '<div class="vc-items">' + itemsHtml + '</div>'
+        + '</section>';
+    }).join('');
+
+    listEl.innerHTML = html;
+
+    // 绑定事件
+    listEl.querySelectorAll('[data-src-r]').forEach(function (el) {
+      el.onclick = function () {
+        var rec = records[Number(el.dataset.srcR)];
+        if (!rec) return;
+        var arr = [];
+        var sp = buildSourcePreviewItem(rec);
+        if (sp) arr.push(sp);
+        (rec.derived_images || []).forEach(function (im) { arr.push(im); });
+        if (arr.length) S.openQuickPreview(arr, 0);
+      };
+    });
+
+    listEl.querySelectorAll('[data-cmp-all]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.cmpAll)];
+        if (!rec) return;
+        var arr = [];
+        var sp = buildSourcePreviewItem(rec);
+        if (sp) arr.push(sp);
+        (rec.derived_images || []).forEach(function (im) { arr.push(im); });
+        if (arr.length) S.openQuickPreview(arr, sp ? 1 : 0);
+      };
+    });
+
+    listEl.querySelectorAll('[data-more-var]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.moreVar)];
+        var src = rec && rec.source;
+        if (!src || !src.job_id) return;
+        S.openAiVariantsSheet({
+          job_id: src.job_id,
+          index: src.index != null ? src.index : 1,
+          label: src.label || '',
+          filename: src.filename || '',
+          subfolder: src.subfolder || ''
+        }, {
+          aiMode: rec.mode,
+          onUpdated: function () { load(true, true); }
+        });
+      };
+    });
+
+    listEl.querySelectorAll('[data-del-rec]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.delRec)];
+        if (!rec || !confirm('确认删除这组创意提示词？（已生成的图片仍保留在画廊）')) return;
+        S.api('/api/variants/' + encodeURIComponent(rec.id), { method: 'DELETE' })
+          .then(function () { S.toast('已删除'); load(true); })
+          .catch(function (e) { S.toast('删除失败：' + e.message); });
+      };
+    });
+
+    listEl.querySelectorAll('[data-del-item-r]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.delItemR)];
+        var it = rec && rec.items && rec.items[Number(b.dataset.delItemI)];
+        if (!rec || !it || !confirm('删除这条创意提示词？')) return;
+        S.api('/api/variants/' + encodeURIComponent(rec.id) + '/items/' + encodeURIComponent(it.id), { method: 'DELETE' })
+          .then(function () { S.toast('已删除条目'); load(true); })
+          .catch(function (e) { S.toast('删除失败：' + e.message); });
+      };
+    });
+
+    listEl.querySelectorAll('[data-run-r]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.runR)];
+        var it = rec && rec.items && rec.items[Number(b.dataset.runI)];
+        if (!rec || !it) return;
+        b.disabled = true;
+        b.textContent = '提交中…';
+        S.generateFromVariant(rec, it).then(function () {
+          S.toast('已提交生成，完成后自动显示在此提示词下方 ✓');
+          load(true, true);
+        }).catch(function (e) {
+          b.disabled = false;
+          b.textContent = '⚡ 立即生图';
+          S.toast('提交失败：' + e.message);
+        });
+      };
+    });
+
+    listEl.querySelectorAll('[data-go-r]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.goR)];
+        var it = rec && rec.items && rec.items[Number(b.dataset.goI)];
+        if (!rec || !it) return;
+        S.relayVariantToPage(rec.mode, {
+          prompt: it.prompt || '',
+          direction: it.direction || '',
+          variant_id: rec.id,
+          item_id: it.id,
+          source: rec.source || {}
+        });
+      };
+    });
+
+    listEl.querySelectorAll('[data-cp-r]').forEach(function (b) {
+      b.onclick = function () {
+        var rec = records[Number(b.dataset.cpR)];
+        var it = rec && rec.items && rec.items[Number(b.dataset.cpI)];
+        if (!it) return;
+        S.copyText(it.prompt || '').then(function (ok) {
+          if (ok) { b.textContent = '已复制 ✓'; S.toast('已复制提示词 ✓'); }
+        });
+      };
+    });
+
+    listEl.querySelectorAll('[data-pv-r]').forEach(function (elImg) {
+      elImg.onclick = function () {
+        var rec = records[Number(elImg.dataset.pvR)];
+        var it = rec && rec.items && rec.items[Number(elImg.dataset.pvI)];
+        var kIdx = Number(elImg.dataset.pvK) || 0;
+        if (!rec || !it || !it.images || !it.images.length) return;
+        var arr = [];
+        var sp = buildSourcePreviewItem(rec);
+        if (sp) arr.push(sp);
+        it.images.forEach(function (im) { arr.push(im); });
+        S.openQuickPreview(arr, sp ? (kIdx + 1) : kIdx);
+      };
+    });
+  }
+
+  function load(reset, silent) {
+    var off = reset ? 0 : offset;
+    var q = '/api/variants?limit=24&offset=' + off
+      + (curMode ? '&mode=' + encodeURIComponent(curMode) : '')
+      + (curQ ? '&q=' + encodeURIComponent(curQ) : '')
+      + (hasImages ? '&has_images=1' : '');
+    return S.api(q).then(function (d) {
+      var list = (d && d.records) || [];
+      records = reset ? list : records.concat(list);
+      offset = records.length;
+      hasMore = !!(d && d.has_more);
+      total = (d && d.total) || records.length;
+      render();
+      schedulePoll();
+    }).catch(function (e) {
+      if (!silent) subEl.textContent = '加载失败：' + e.message;
+    });
+  }
+
+  document.getElementById('modeBar').onclick = function (e) {
+    var b = e.target.closest('[data-m]');
+    if (!b) return;
+    curMode = b.dataset.m;
+    this.querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    load(true);
+  };
+  document.getElementById('btnHasImg').onclick = function () {
+    hasImages = !hasImages;
+    this.classList.toggle('on', hasImages);
+    load(true);
+  };
+  var sTimer = null;
+  document.getElementById('inpSearch').addEventListener('input', function (e) {
+    curQ = e.target.value.trim();
+    clearTimeout(sTimer);
+    sTimer = setTimeout(function () { load(true); }, 260);
+  });
+  document.getElementById('btnMore').onclick = function () { load(false); };
+  document.getElementById('btnRefresh').onclick = function () { load(true); S.toast('已刷新创意词库'); };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return load(false); });
+
+  load(true);
+})();
+</script>
+</body>
+</html>

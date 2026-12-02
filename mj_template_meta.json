@@ -1,0 +1,17 @@
+{
+ "source_prompt_id": "c2ac07e1-a1b3-403d-a1bd-3d3e7be07014",
+ "nodes": 43,
+ "patch": {
+  "prompt": "76",
+  "resolution": "19",
+  "latent": "22",
+  "seed_moss": "16",
+  "seed_krea": "276",
+  "save_final": "407",
+  "save_draft": "437",
+  "img2img": "415",
+  "img2img_denoise": "417",
+  "img2img_image": "419",
+  "upscale": "355"
+ }
+}

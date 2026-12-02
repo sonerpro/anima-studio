@@ -1,0 +1,26 @@
+# Secrets & user config (never commit!)
+config.json
+*.key
+*.pem
+.env
+
+# Runtime data, job histories, caches & backups
+data/
+logs/
+_bak_*/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+
+# Generated thumbnails & media
+static/mj-thumbs/
+static/moss-thumbs/
+static/krea2-lora-thumbs/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mov
+*.gif

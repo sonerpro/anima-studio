@@ -1,0 +1,37 @@
+{
+  "token": "change_me_token",
+  "require_token": false,
+  "port": 8765,
+  "host": "0.0.0.0",
+  "comfy": "http://127.0.0.1:8188",
+  "comfyui_dir": "C:/path/to/ComfyUI",
+  "output_dir": "C:/path/to/ComfyUI/output",
+  "default_theme": "白发",
+  "default_adult": false,
+  "default_count": 4,
+  "default_resolution": "832x1216",
+  "max_jobs_kept": 3000,
+  "gemini": {
+    "enabled": false,
+    "api_key": "YOUR_GEMINI_API_KEY",
+    "model": "gemini-3-flash-preview",
+    "temperature": 0.85,
+    "note": "Optional: enables cloud prompt polishing, portrait photography engine, vision reverse-prompting & H3 video director."
+  },
+  "local_llm": {
+    "enabled": false,
+    "port": 8090,
+    "python": "python",
+    "model": "",
+    "n_ctx": 4096
+  },
+  "local_vl_27b": {
+    "enabled": false,
+    "port": 8091,
+    "python": "python",
+    "model": "",
+    "mmproj": "",
+    "n_ctx": 8192,
+    "n_gpu_layers": -1
+  }
+}

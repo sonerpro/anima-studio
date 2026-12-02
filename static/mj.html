@@ -1,0 +1,970 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MJ 4.5 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .mj-prog-bar { width: 80%; height: 5px; border-radius: 999px; background: var(--line-strong); overflow: hidden; margin-top: 4px; }
+  .mj-prog-fill { height: 100%; width: 12%; background: var(--grad); transition: width .35s ease; }
+  .mj-cancel-btn {
+    min-height: 30px !important; padding: 0 12px !important; border-radius: 999px !important;
+    border: 1px solid rgba(255,107,107,.45); background: rgba(255,107,107,.12);
+    color: #ff8080; font-size: 11px; font-weight: 600; margin-top: 4px;
+  }
+  /* 可视化底模 / LoRA 选卡样式（与 MOSS 收官流一致） */
+  .mj-cur-card {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+    background: var(--card2); border: 1px solid var(--line-strong); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mj-cur-card:active { opacity: .88; }
+  .mj-cur-th {
+    width: 44px; height: 58px; flex: none; border-radius: 8px; overflow: hidden;
+    background: #10141f; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--muted);
+  }
+  .mj-cur-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mj-cur-info { flex: 1; min-width: 0; }
+  .mj-cur-info b { display: block; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mj-cur-info span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mj-vp-mask {
+    position: fixed; inset: 0; z-index: 145; background: rgba(4,6,12,.72);
+    opacity: 0; pointer-events: none; transition: opacity .18s ease;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .mj-vp-mask.on { opacity: 1; pointer-events: auto; }
+  .mj-vp-sheet {
+    width: 100%; max-width: 780px; height: 86dvh; max-height: 86dvh;
+    background: var(--card); border-top: 1px solid var(--line-strong); border-radius: 20px 20px 0 0;
+    display: flex; flex-direction: column; transform: translateY(102%); transition: transform .22s ease;
+  }
+  .mj-vp-mask.on .mj-vp-sheet { transform: none; }
+  .mj-vp-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  .mj-vp-bar { flex: 0 0 auto; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  .mj-vp-search {
+    width: 100%; box-sizing: border-box; padding: 7px 11px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--card2); color: var(--text); font-size: 13px; outline: none;
+  }
+  .mj-vp-cats {
+    display: none; gap: 6px; overflow-x: auto; flex-wrap: nowrap; margin-top: 8px; padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .mj-vp-cats::-webkit-scrollbar { display: none; }
+  .mj-vp-cats .chip { flex: 0 0 auto; white-space: nowrap; font-size: 11.5px; padding: 4px 10px; }
+  .mj-vp-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px calc(24px + env(safe-area-inset-bottom)); }
+  .mj-vp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  @media (min-width: 560px) { .mj-vp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .mj-vp-card {
+    position: relative; border-radius: 12px; overflow: hidden; background: var(--card2);
+    border: 1.5px solid var(--line); cursor: pointer; display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mj-vp-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .mj-vp-img { position: relative; width: 100%; padding-top: 133.33%; background: linear-gradient(145deg, #1b2234, #10141f); overflow: hidden; }
+  .mj-vp-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mj-vp-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; text-align: center; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+  .mj-vp-badge {
+    position: absolute; top: 6px; right: 6px; z-index: 2; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent); color: #08101e; font-size: 10.5px; font-weight: 700; display: none;
+  }
+  .mj-vp-card.on .mj-vp-badge { display: block; }
+  .mj-vp-meta { padding: 7px 8px; }
+  .mj-vp-meta b { display: block; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mj-vp-meta span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mj-lora-th { width: 34px; height: 44px; flex: none; border-radius: 6px; overflow: hidden; background: #10141f; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); }
+  .mj-lora-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>MJ 4.5 <span class="st-badge" id="headBadge">美颜</span></h1>
+    <p class="st-sub" id="headSub">一采 + Krea2 二采 · 点击作品可直接接力漫转真 / H3 视频</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有 MJ 4.5 作品</h3>
+    <p>在下方点「抽词」或输入提示词，然后点击「生成」</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多作品</button>
+  </div>
+</main>
+
+<!-- 底部悬浮 Prompt 工作栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillRatio">📐 3:4</button>
+      <button type="button" class="st-pill active" id="pillCount">1 张</button>
+      <button type="button" class="st-pill active" id="pillLook">✨ 美颜</button>
+      <button type="button" class="st-pill" id="pillAdult">🔞 18+ 关</button>
+      <button type="button" class="st-pill" id="pillEngine">🧠 自动扩写</button>
+      <button type="button" class="st-pill" id="pillVision">📷 识图迁移</button>
+      <button type="button" class="st-pill" id="pillPreset">🎯 6套组合</button>
+      <button type="button" class="st-pill" id="pillKreaLora">🎨 二采LoRA</button>
+      <button type="button" class="st-pill" id="pillInspire">💡 AI 灵感</button>
+    </div>
+    <input type="file" id="mjVisFile" accept="image/*" style="display:none">
+    <div class="st-pills" id="inspireBar" style="display:none;padding-bottom:6px"></div>
+    <div class="st-compose">
+      <textarea id="promptInput" class="st-input" rows="1" placeholder="输入画面提示词，或点「抽词 / 识图」自动生成…"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnPolish" title="AI 润色为写实摄影提示词">🪄<span>润色</span></button>
+        <button type="button" class="st-act-btn" id="btnRoll" title="随机抽卡并扩写">🎲<span>抽词</span></button>
+        <button type="button" class="st-act-btn" id="btnSettings" title="展开画幅 / 底模 / 速度设置">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">生成</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 可填主题后抽词，或直接写提示词生成</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 滑出设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <div class="st-tabs">
+        <button type="button" class="st-tab on" data-tab="basic">基础</button>
+        <button type="button" class="st-tab" data-tab="model">模型与画质</button>
+        <button type="button" class="st-tab" data-tab="preset">预设</button>
+      </div>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <!-- Tab 1: 基础 -->
+      <div class="st-pane on" id="pane-basic">
+        <div class="st-field">
+          <span class="st-field-label">抽词主题（可选）</span>
+          <input id="inpTheme" type="text" placeholder="例如：海边黄昏 / 黑色礼服 / 雨夜街头" style="width:100%">
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">画幅比例</span>
+          <div class="st-row" id="ratioChips">
+            <button type="button" class="chip on" data-r="3:4">3:4 竖图</button>
+            <button type="button" class="chip" data-r="9:16">9:16 手机屏</button>
+            <button type="button" class="chip" data-r="1:1">1:1 方图</button>
+            <button type="button" class="chip" data-r="4:3">4:3 横图</button>
+            <button type="button" class="chip" data-r="16:9">16:9 宽屏</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">张数</span>
+          <div class="st-row" id="cntChips">
+            <button type="button" class="chip on" data-c="1">1 张</button>
+            <button type="button" class="chip" data-c="2">2 张</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">质感倾向</span>
+          <div class="st-row" id="lookChips">
+            <button type="button" class="chip on" data-l="beauty">美颜（皮肤光洁精致）</button>
+            <button type="button" class="chip" data-l="real">真实（胶片颗粒随手感）</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">扩写线路</span>
+          <div class="st-row" id="engChips">
+            <button type="button" class="chip on" data-e="auto">自动</button>
+            <button type="button" class="chip" data-e="local">仅本地</button>
+            <button type="button" class="chip" data-e="deepseek">DeepSeek</button>
+            <button type="button" class="chip" data-e="off">不改写</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkAdult">
+            <span>允许 18+ 本地词库抽签</span>
+          </label>
+        </div>
+        <div class="st-field" style="border-top:1px solid var(--line);padding-top:12px">
+          <div class="st-row">
+            <button type="button" class="chip" id="btnDrawOnly">只抽草稿</button>
+            <button type="button" class="chip" id="btnExpandOnly">仅扩写当前词</button>
+            <button type="button" class="chip" id="btnClearPrompt">清空输入框</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 模型与画质 -->
+      <div class="st-pane" id="pane-model">
+        <div class="st-field">
+          <span class="st-field-label">一采底模（MOSS · 点击带图切换）</span>
+          <div class="mj-cur-card" id="btnPickMoss">
+            <div class="mj-cur-th" id="mossCurTh">MOSS</div>
+            <div class="mj-cur-info">
+              <b id="mossCurName">加载中…</b>
+              <span id="modelDesc"></span>
+            </div>
+            <button type="button" class="chip on" style="flex:none">换模型</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">二采底模（Krea2 · 点击带图切换）</span>
+          <div class="mj-cur-card" id="btnPickKrea">
+            <div class="mj-cur-th" id="kreaCurTh">K2</div>
+            <div class="mj-cur-info">
+              <b id="kreaCurName">加载中…</b>
+              <span id="kreaDesc"></span>
+            </div>
+            <button type="button" class="chip on" style="flex:none">换模型</button>
+          </div>
+        </div>
+        <div class="st-field" style="border-top:1px solid var(--line);padding-top:12px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <span class="st-field-label" style="margin:0">二采额外 LoRA（写实 / 电影 / 人像，可叠加调强度）</span>
+            <button type="button" class="chip on" id="btnPickKreaLora" style="flex:none">🎨 带图挑选</button>
+          </div>
+          <div id="kreaLoraList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">放大方式</span>
+          <div class="st-row" id="upChips">
+            <button type="button" class="chip on" data-u="none">不放大</button>
+            <button type="button" class="chip" data-u="pixel">像素放大</button>
+            <button type="button" class="chip" data-u="seedvr2">SeedVR 2x</button>
+            <button type="button" class="chip" data-u="seedvr4">SeedVR 4x</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkFast" checked>
+            <span>快速模式（1.5MP，更快更省显存）</span>
+          </label>
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkRefusal" checked>
+            <span>启用 Krea2 拒答削弱 LoRA</span>
+          </label>
+          <div class="st-row" style="margin-top:6px">
+            <span class="hint">强度</span>
+            <input id="rngRefusal" type="range" min="0" max="1.5" step="0.1" value="1.0" style="flex:1">
+            <b id="refusalVal" style="font-size:12px;color:var(--accent-text)">1.0</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 预设 -->
+      <div class="st-pane" id="pane-preset">
+        <div class="st-field">
+          <span class="st-field-label">王炸模型组合（一键切换一采 × 二采 + 自动参数）</span>
+          <div id="comboPresetList" style="display:flex;flex-direction:column;gap:8px"></div>
+          <p class="hint" style="margin:8px 0 0">后台已自动按底模匹配步数 / CFG / 二采 start_at_step，并保护自带 Turbo 模型不叠 DMD。</p>
+        </div>
+        <div class="st-field" style="border-top:1px solid var(--line);padding-top:12px">
+          <span class="st-field-label">场景提示词快捷预设</span>
+          <div class="st-row">
+            <button type="button" class="chip" id="btnMegaPreset">套用巨构巨物提示词（9:16）</button>
+          </div>
+          <p class="hint" style="margin:8px 0 0">一键填入巨构摄影提示词并将画幅设为 9:16。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 可视化带图选卡抽屉（一采底模 / 二采底模 / 二采 LoRA 共用） -->
+<div class="mj-vp-mask" id="vpMask">
+  <div class="mj-vp-sheet">
+    <div class="mj-vp-head">
+      <b style="font-size:15px;flex:1" id="vpTitle">选择模型</b>
+      <button type="button" class="st-icon-btn" id="vpClose">✕</button>
+    </div>
+    <div class="mj-vp-bar">
+      <input type="search" id="vpSearch" class="mj-vp-search" placeholder="搜索名称 / 风格关键词…">
+      <div class="mj-vp-cats" id="vpCats"></div>
+    </div>
+    <div class="mj-vp-scroll">
+      <div class="mj-vp-grid" id="vpGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var STORE_KEY = 'anima_mj_studio_v1';
+  var state = {
+    theme: localStorage.getItem('mj_theme') || '',
+    ratio: '3:4',
+    count: 1,
+    look: localStorage.getItem('mj_look') || 'beauty',
+    engine: localStorage.getItem('mj_engine') || 'auto',
+    adult: false,
+    model: localStorage.getItem('mj_model') || '',
+    krea: localStorage.getItem('mj_krea') || '',
+    upMode: 'none',
+    fast: true,
+    refusal: true,
+    refusalW: 1.0
+  };
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object') state = Object.assign(state, saved);
+  } catch (e) {}
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var promptInput = document.getElementById('promptInput');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var headBadge = document.getElementById('headBadge');
+  var btnGo = document.getElementById('btnGo');
+  var btnRoll = document.getElementById('btnRoll');
+
+  var savedPrompt = localStorage.getItem('mj_prompt') || '';
+  if (!/\?{3,}/.test(savedPrompt)) promptInput.value = savedPrompt;
+  function autoResize() {
+    promptInput.style.height = 'auto';
+    promptInput.style.height = Math.min(132, Math.max(44, promptInput.scrollHeight)) + 'px';
+  }
+  promptInput.addEventListener('input', function () {
+    autoResize();
+    try { localStorage.setItem('mj_prompt', promptInput.value); } catch (e) {}
+  });
+  promptInput.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); startGenerate(); }
+  });
+  autoResize();
+
+  // 元数据加载（一采/二采底模）
+  var modelItems = [], kreaItems = [], kreaLoraCatalog = [];
+  if (!Array.isArray(state.kreaLoras)) state.kreaLoras = [];
+
+  function setCurThumb(elId, url, fallbackTxt) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    if (url) el.innerHTML = '<img src="' + S.withToken(url) + '" loading="lazy" alt="">';
+    else el.textContent = fallbackTxt || '';
+  }
+
+  function fmtMossParam(m) {
+    if (!m || !m.steps) return '';
+    return m.is_turbo
+      ? ('自带Turbo ' + m.steps + '步 · CFG ' + m.cfg + '（自动免叠DMD）')
+      : (m.steps + '步 · CFG ' + m.cfg);
+  }
+  function fmtKreaParam(k) {
+    if (!k || !k.steps) return '';
+    var st = (k.start_at_step != null) ? (' · 2采start=' + k.start_at_step) : '';
+    return k.steps + '步 · CFG ' + k.cfg + st;
+  }
+
+  function syncModelDesc() {
+    var m = modelItems.find(function (x) { return x.id === state.model; });
+    var k = kreaItems.find(function (x) { return x.id === state.krea; });
+    document.getElementById('mossCurName').textContent = (m && (m.label || m.id)) || state.model || '默认一采';
+    var mpTxt = fmtMossParam(m);
+    document.getElementById('modelDesc').textContent = (mpTxt ? (mpTxt + (m && m.desc ? ' · ' : '')) : '') + ((m && m.desc) || '');
+    setCurThumb('mossCurTh', m && m.thumb, 'MOSS');
+    document.getElementById('kreaCurName').textContent = (k && (k.label || k.id)) || state.krea || '默认二采';
+    var kpTxt = fmtKreaParam(k);
+    document.getElementById('kreaDesc').textContent = k ? (kpTxt + (k.desc ? (' · ' + k.desc) : '')) : '';
+    setCurThumb('kreaCurTh', k && k.thumb, 'K2');
+  }
+
+  function renderKreaLoraList() {
+    var box = document.getElementById('kreaLoraList');
+    var pill = document.getElementById('pillKreaLora');
+    var n = (state.kreaLoras || []).length;
+    if (pill) {
+      pill.textContent = n ? ('🎨 二采LoRA (' + n + ')') : '🎨 二采LoRA';
+      pill.classList.toggle('active', n > 0);
+    }
+    if (!box) return;
+    if (!n) {
+      box.innerHTML = '<span class="hint">未额外挂二采 LoRA（保留模板默认 MJ 胶片滤镜）</span>';
+      return;
+    }
+    box.innerHTML = '';
+    state.kreaLoras.forEach(function (pair, idx) {
+      var file = pair[0], w = Number(pair[1]);
+      if (isNaN(w)) w = 0.8;
+      var meta = kreaLoraCatalog.find(function (x) { return x.file === file; });
+      var shortName = (meta && meta.name) || String(file).split('\\').pop().split('/').pop().replace(/\.safetensors$/i, '');
+      var thHtml = (meta && meta.thumb)
+        ? ('<img src="' + S.withToken(meta.thumb) + '" loading="lazy" alt="">')
+        : 'LoRA';
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--line)';
+      row.innerHTML = '<div class="mj-lora-th">' + thHtml + '</div>'
+        + '<div style="flex:1;min-width:0">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px">'
+        + '<b style="font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + S.escHtml(file) + '">' + S.escHtml(shortName) + '</b>'
+        + '<button type="button" class="st-icon-btn" style="width:24px;height:24px;font-size:12px;flex:none" data-del="' + idx + '">✕</button>'
+        + '</div>'
+        + '<div style="display:flex;align-items:center;gap:8px">'
+        + '<span class="hint">强度</span>'
+        + '<input type="range" min="-1.0" max="2.0" step="0.05" value="' + w.toFixed(2) + '" style="flex:1" data-rng="' + idx + '">'
+        + '<b style="font-size:12px;color:var(--accent-text);min-width:36px;text-align:right" data-val="' + idx + '">' + w.toFixed(2) + '</b>'
+        + '</div></div>';
+      row.querySelector('[data-del]').onclick = function () {
+        state.kreaLoras.splice(idx, 1);
+        saveState();
+        renderKreaLoraList();
+      };
+      var rng = row.querySelector('[data-rng]');
+      var valEl = row.querySelector('[data-val]');
+      rng.oninput = function () {
+        var nv = Number(rng.value);
+        state.kreaLoras[idx][1] = nv;
+        valEl.textContent = nv.toFixed(2);
+        saveState();
+      };
+      box.appendChild(row);
+    });
+  }
+
+  // —— 可视化带图选卡抽屉（一采 / 二采 / 二采 LoRA） ——
+  var vpMask = document.getElementById('vpMask');
+  var vpTitle = document.getElementById('vpTitle');
+  var vpSearch = document.getElementById('vpSearch');
+  var vpCats = document.getElementById('vpCats');
+  var vpGrid = document.getElementById('vpGrid');
+  var vpState = { open: false, mode: 'moss', cat: '', q: '', histPushed: false };
+
+  function closeVisualPicker(fromPop) {
+    if (!vpState.open) return;
+    vpState.open = false;
+    vpMask.classList.remove('on');
+    if (!fromPop && vpState.histPushed) {
+      vpState.histPushed = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      vpState.histPushed = false;
+    }
+  }
+  function renderVisualGrid() {
+    var mode = vpState.mode;
+    var q = (vpState.q || '').trim().toLowerCase();
+    var list = mode === 'moss' ? modelItems : (mode === 'krea' ? kreaItems : kreaLoraCatalog);
+    if (mode === 'lora' && vpState.cat) {
+      list = list.filter(function (x) { return x.folder === vpState.cat; });
+    }
+    if (q) {
+      list = list.filter(function (x) {
+        var hay = ((x.label || x.name || x.id || '') + ' ' + (x.desc || '') + ' ' + (x.folder || '')).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+    vpGrid.innerHTML = '';
+    if (!list.length) {
+      vpGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);font-size:13px">没有匹配的选项</div>';
+      return;
+    }
+    var frag = document.createDocumentFragment();
+    list.forEach(function (it) {
+      var idVal = mode === 'lora' ? it.file : it.id;
+      var isOn = mode === 'moss' ? (state.model === idVal)
+        : (mode === 'krea' ? (state.krea === idVal)
+          : state.kreaLoras.some(function (p) { return p[0] === idVal; }));
+      var titleTxt = it.label || it.name || idVal;
+      var subTxt = mode === 'moss' ? (fmtMossParam(it) + (it.desc ? (' · ' + it.desc) : ''))
+        : (mode === 'krea' ? (fmtKreaParam(it) + (it.desc ? (' · ' + it.desc) : ''))
+          : (it.folder || ''));
+      var card = document.createElement('div');
+      card.className = 'mj-vp-card' + (isOn ? ' on' : '');
+      var imgInner = it.thumb
+        ? ('<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">')
+        : ('<div class="mj-vp-ph"><b>' + S.escHtml(it.folder || (mode === 'krea' ? 'Krea2' : 'MOSS')) + '</b><span style="margin-top:4px;opacity:.75">' + S.escHtml(titleTxt.slice(0, 26)) + '</span></div>');
+      card.innerHTML = '<div class="mj-vp-img">' + imgInner + '<div class="mj-vp-badge">' + (mode === 'lora' ? '✓ 已挂' : '✓ 当前') + '</div></div>'
+        + '<div class="mj-vp-meta"><b>' + S.escHtml(titleTxt) + '</b><span>' + S.escHtml(subTxt) + '</span></div>';
+      card.onclick = function () {
+        if (mode === 'moss') {
+          state.model = idVal; saveState(); syncModelDesc();
+          S.toast('已切换一采底模：' + titleTxt);
+          closeVisualPicker(false);
+        } else if (mode === 'krea') {
+          state.krea = idVal; saveState(); syncModelDesc();
+          S.toast('已切换二采底模：' + titleTxt);
+          closeVisualPicker(false);
+        } else {
+          var idx = state.kreaLoras.findIndex(function (p) { return p[0] === idVal; });
+          if (idx >= 0) {
+            state.kreaLoras.splice(idx, 1);
+            card.classList.remove('on');
+            S.toast('已移除 LoRA：' + titleTxt);
+          } else {
+            state.kreaLoras.push([idVal, 0.8]);
+            card.classList.add('on');
+            S.toast('已添加 LoRA：' + titleTxt + '（强度 0.80）');
+          }
+          saveState();
+          renderKreaLoraList();
+        }
+      };
+      frag.appendChild(card);
+    });
+    vpGrid.appendChild(frag);
+  }
+  function openVisualPicker(mode) {
+    vpState.mode = mode;
+    vpState.cat = '';
+    vpState.q = '';
+    vpSearch.value = '';
+    vpTitle.textContent = mode === 'moss' ? '选择一采底模（MOSS）'
+      : (mode === 'krea' ? '选择二采底模（Krea2）' : '带图挑选二采 LoRA（点击添加/取消）');
+    if (mode === 'lora') {
+      var counts = {}, order = [];
+      kreaLoraCatalog.forEach(function (it) {
+        var f = it.folder || '其他';
+        if (!counts[f]) { counts[f] = 0; order.push(f); }
+        counts[f]++;
+      });
+      vpCats.style.display = 'flex';
+      vpCats.innerHTML = '';
+      var mkCat = function (val, label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (vpState.cat === val ? ' on' : '');
+        b.textContent = label;
+        b.onclick = function () {
+          vpState.cat = val;
+          vpCats.querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x === b); });
+          renderVisualGrid();
+        };
+        vpCats.appendChild(b);
+      };
+      mkCat('', '全部 (' + kreaLoraCatalog.length + ')');
+      order.forEach(function (f) { mkCat(f, f + ' (' + counts[f] + ')'); });
+    } else {
+      vpCats.style.display = 'none';
+      vpCats.innerHTML = '';
+    }
+    renderVisualGrid();
+    if (!vpState.open) {
+      vpState.open = true;
+      vpMask.classList.add('on');
+      try { history.pushState({ mjVp: 1 }, ''); vpState.histPushed = true; } catch (e) {}
+    }
+  }
+  vpSearch.oninput = function () { vpState.q = vpSearch.value; renderVisualGrid(); };
+  document.getElementById('vpClose').onclick = function () { closeVisualPicker(false); };
+  vpMask.addEventListener('click', function (e) { if (e.target === vpMask) closeVisualPicker(false); });
+  window.addEventListener('popstate', function () { if (vpState.open) closeVisualPicker(true); });
+
+  document.getElementById('btnPickMoss').onclick = function () { openVisualPicker('moss'); };
+  document.getElementById('btnPickKrea').onclick = function () { openVisualPicker('krea'); };
+  document.getElementById('btnPickKreaLora').onclick = function () { openVisualPicker('lora'); };
+  document.getElementById('pillKreaLora').onclick = function () { openSheet('model'); };
+  document.getElementById('pillPreset').onclick = function () { openSheet('preset'); };
+
+  S.api('/api/meta').then(function (m) {
+    modelItems = (m && m.models) || [];
+    kreaItems = (m && m.krea_models) || [];
+    if (!state.model || !modelItems.some(function (x) { return x.id === state.model; })) state.model = m.default_model || (modelItems[0] && modelItems[0].id) || '';
+    if (!state.krea || !kreaItems.some(function (x) { return x.id === state.krea; })) state.krea = m.default_krea || (kreaItems[0] && kreaItems[0].id) || '';
+    syncModelDesc();
+  }).catch(function () {});
+
+  S.api('/api/mj/krea-loras').then(function (d) {
+    kreaLoraCatalog = (d && d.loras) || [];
+    renderKreaLoraList();
+  }).catch(function () { renderKreaLoraList(); });
+
+  var ENG_LABEL = { auto: '🧠 自动扩写', local: '🧠 本地扩写', deepseek: '🧠 DeepSeek', off: '🎲 不改写' };
+  function syncPills() {
+    document.getElementById('pillRatio').textContent = '📐 ' + state.ratio;
+    document.getElementById('pillCount').textContent = state.count + ' 张';
+    document.getElementById('pillLook').textContent = state.look === 'real' ? '🎞️ 真实' : '✨ 美颜';
+    headBadge.textContent = state.look === 'real' ? '真实胶片' : '美颜精致';
+    var pa = document.getElementById('pillAdult');
+    pa.textContent = state.adult ? '🔞 18+ 开' : '🔞 18+ 关';
+    pa.classList.toggle('active', !!state.adult);
+    document.getElementById('pillEngine').textContent = ENG_LABEL[state.engine] || '🧠 自动扩写';
+
+    document.getElementById('inpTheme').value = state.theme || '';
+    document.querySelectorAll('#ratioChips [data-r]').forEach(function (b) { b.classList.toggle('on', b.dataset.r === state.ratio); });
+    document.querySelectorAll('#cntChips [data-c]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.c) === state.count); });
+    document.querySelectorAll('#lookChips [data-l]').forEach(function (b) { b.classList.toggle('on', b.dataset.l === state.look); });
+    document.querySelectorAll('#engChips [data-e]').forEach(function (b) { b.classList.toggle('on', b.dataset.e === state.engine); });
+    document.querySelectorAll('#upChips [data-u]').forEach(function (b) { b.classList.toggle('on', b.dataset.u === state.upMode); });
+    document.getElementById('chkAdult').checked = !!state.adult;
+    document.getElementById('chkFast').checked = !!state.fast;
+    document.getElementById('chkRefusal').checked = !!state.refusal;
+    document.getElementById('rngRefusal').value = state.refusalW;
+    document.getElementById('refusalVal').textContent = Number(state.refusalW).toFixed(1);
+  }
+
+  // 抽屉交互
+  var sheetMask = document.getElementById('sheetMask');
+  function openSheet(tab) { sheetMask.classList.add('on'); switchTab(tab || 'basic'); }
+  function closeSheet() { sheetMask.classList.remove('on'); }
+  function switchTab(name) {
+    document.querySelectorAll('.st-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === name); });
+    document.querySelectorAll('.st-pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + name); });
+  }
+  document.querySelectorAll('.st-tab').forEach(function (t) { t.onclick = function () { switchTab(t.dataset.tab); }; });
+  document.getElementById('btnSettings').onclick = function () { openSheet('basic'); };
+  document.getElementById('sheetClose').onclick = closeSheet;
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetMask.classList.contains('on')) closeSheet(); });
+
+  // 胶囊快捷切换
+  var RATIOS = ['3:4', '9:16', '1:1', '4:3', '16:9'];
+  document.getElementById('pillRatio').onclick = function () {
+    state.ratio = RATIOS[(RATIOS.indexOf(state.ratio) + 1) % RATIOS.length];
+    saveState(); syncPills();
+  };
+  document.getElementById('pillCount').onclick = function () { state.count = state.count === 1 ? 2 : 1; saveState(); syncPills(); };
+  document.getElementById('pillLook').onclick = function () { state.look = state.look === 'beauty' ? 'real' : 'beauty'; saveState(); syncPills(); };
+  document.getElementById('pillAdult').onclick = function () { state.adult = !state.adult; saveState(); syncPills(); };
+  document.getElementById('pillEngine').onclick = function () { openSheet('basic'); };
+  if (S.bindInspireBar) {
+    S.bindInspireBar(document.getElementById('pillInspire'), document.getElementById('inspireBar'), 'mj', function (t) {
+      promptInput.value = t; autoResize();
+      try { localStorage.setItem('mj_prompt', t); } catch (e) {}
+    });
+  }
+  document.getElementById('pillVision').onclick = function () { document.getElementById('mjVisFile').click(); };
+  document.getElementById('mjVisFile').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f || !S.openVisionModal) return;
+    S.openVisionModal({
+      mode: 'mj',
+      file: f,
+      title: '📷 MJ 4.5 识图反推 & 摄影风格迁移',
+      onApply: function (txt, card) {
+        promptInput.value = txt; autoResize();
+        try { localStorage.setItem('mj_prompt', txt); } catch (er) {}
+        pendingVariantRef = (card && card.variant_id && card.item_id)
+          ? { variant_id: card.variant_id, item_id: card.item_id } : null;
+      }
+    });
+  };
+  document.getElementById('btnPolish').onclick = function () {
+    var btn = this;
+    var txt = promptInput.value.trim();
+    if (!txt) { statText.textContent = '先输入简短想法，再点「🪄 润色」'; promptInput.focus(); return; }
+    btn.disabled = true;
+    statText.textContent = '🪄 AI 正在润色写实摄影提示词…';
+    S.api('/api/ai/polish', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'mj', prompt: txt })
+    }).then(function (r) {
+      if (r && r.prompt) {
+        promptInput.value = r.prompt; autoResize();
+        try { localStorage.setItem('mj_prompt', r.prompt); } catch (er) {}
+        statText.textContent = '润色完成（' + (r.model || 'AI') + '）';
+        S.toast('摄影提示词已润色 ✓');
+      }
+    }).catch(function (e) { statText.textContent = '润色失败：' + e.message; })
+      .then(function () { btn.disabled = false; });
+  };
+
+  // 抽屉控件绑定
+  document.getElementById('inpTheme').oninput = function (e) { state.theme = e.target.value; saveState(); };
+  document.querySelectorAll('#ratioChips [data-r]').forEach(function (b) { b.onclick = function () { state.ratio = b.dataset.r; saveState(); syncPills(); }; });
+  document.querySelectorAll('#cntChips [data-c]').forEach(function (b) { b.onclick = function () { state.count = Number(b.dataset.c); saveState(); syncPills(); }; });
+  document.querySelectorAll('#lookChips [data-l]').forEach(function (b) { b.onclick = function () { state.look = b.dataset.l; saveState(); syncPills(); }; });
+  document.querySelectorAll('#engChips [data-e]').forEach(function (b) { b.onclick = function () { state.engine = b.dataset.e; saveState(); syncPills(); }; });
+  document.querySelectorAll('#upChips [data-u]').forEach(function (b) { b.onclick = function () { state.upMode = b.dataset.u; saveState(); syncPills(); }; });
+  document.getElementById('chkAdult').onchange = function (e) { state.adult = !!e.target.checked; saveState(); syncPills(); };
+  document.getElementById('chkFast').onchange = function (e) { state.fast = !!e.target.checked; saveState(); };
+  document.getElementById('chkRefusal').onchange = function (e) { state.refusal = !!e.target.checked; saveState(); };
+  document.getElementById('rngRefusal').oninput = function (e) { state.refusalW = Number(e.target.value); document.getElementById('refusalVal').textContent = state.refusalW.toFixed(1); saveState(); };
+  document.getElementById('btnClearPrompt').onclick = function () { promptInput.value = ''; autoResize(); closeSheet(); };
+  // 6 套一采 × 二采王炸模型组合预设
+  var COMBO_PRESETS = [
+    {
+      name: '📸 顶级写实人像（推荐）',
+      desc: 'Photographic SFT × Yogi Krea2（15步+12步/start=8 · 毛孔自然光最真）',
+      mossKeys: ['mossphotographic_sftint810', 'refinedrealism_v30', 'photographic'],
+      kreaKeys: ['yogikrea2', 'yogi'],
+      look: 'real', fast: false
+    },
+    {
+      name: '✨ 商业美颜 / 棚拍白皙',
+      desc: 'RayArtshoot v1.2 × 白玉 AIO（18步+8步/start=5 · 肤色通透精致）',
+      mossKeys: ['rayartshoot_v1.2', 'mossphotographic_sftint810'],
+      kreaKeys: ['white_marble', 'musebystable'],
+      look: 'beauty', fast: false
+    },
+    {
+      name: '🎞️ 电影胶片 / 暗调故事',
+      desc: 'Dirty-Moss V2 × Krea2 Turbo（25步+8步/start=5 · 厚重暗部颗粒感）',
+      mossKeys: ['dirtymossv2', 'dirtymoss', 'moody-mix-v6'],
+      kreaKeys: ['krea-2-turbo', '红潮', 'turbo_fp8'],
+      look: 'real', fast: false
+    },
+    {
+      name: '🏮 东方美学 / 新中式古风',
+      desc: 'PaxSinica V3 × 白玉 AIO（25步+8步/start=5 · 东方骨相与服饰准确）',
+      mossKeys: ['paxsinica_v3', 'paxsinica_v2'],
+      kreaKeys: ['white_marble', '红潮', 'krea-2-turbo'],
+      look: 'beauty', fast: false
+    },
+    {
+      name: '🏛️ 巨构科幻 / 极致锐度',
+      desc: 'MOSS SFT 合并流 × Yogi Krea2（25步+12步/start=8 · 宏大空间与材质）',
+      mossKeys: ['sft_merge', 'mossimagine'],
+      kreaKeys: ['yogikrea2', 'krea2-ultra_v16'],
+      look: 'real', fast: false
+    },
+    {
+      name: '⚡ 极速日常盲抽（8+8）',
+      desc: 'RayArtshoot Turbo × Krea2 Turbo FP8（自带Turbo免叠DMD · 出图最快）',
+      mossKeys: ['raymossartshoot_sftturbov1', 'moss_turbo', 'sft_merge'],
+      kreaKeys: ['krea2_turbo_fp8', 'krea-2-turbo'],
+      look: 'beauty', fast: true
+    }
+  ];
+  function findModelByKeys(list, keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var kw = String(keys[i] || '').toLowerCase();
+      var hit = list.find(function (x) { return String(x.id || '').toLowerCase().indexOf(kw) >= 0; });
+      if (hit) return hit;
+    }
+    return list[0] || null;
+  }
+  function renderComboPresets() {
+    var box = document.getElementById('comboPresetList');
+    if (!box) return;
+    box.innerHTML = '';
+    COMBO_PRESETS.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'mj-cur-card';
+      row.innerHTML = '<div class="mj-cur-info"><b>' + S.escHtml(p.name) + '</b><span>' + S.escHtml(p.desc) + '</span></div>'
+        + '<button type="button" class="chip on" style="flex:none">套用</button>';
+      row.onclick = function () {
+        var mm = findModelByKeys(modelItems, p.mossKeys);
+        var km = findModelByKeys(kreaItems, p.kreaKeys);
+        if (mm) state.model = mm.id;
+        if (km) state.krea = km.id;
+        state.look = p.look;
+        state.fast = !!p.fast;
+        saveState();
+        syncModelDesc();
+        syncPills();
+        closeSheet();
+        var msg = '已套用：' + p.name + '（' + (mm ? mm.label : '') + ' × ' + (km ? km.label : '') + '）';
+        statText.textContent = msg;
+        S.toast(msg);
+      };
+      box.appendChild(row);
+    });
+  }
+  renderComboPresets();
+
+  document.getElementById('btnMegaPreset').onclick = function () {
+    promptInput.value = '巨构建筑摄影：一个巨大到超出画面的黑色三角楔形体，斜边从画面右上切向左下，表面深灰近黑清水混凝土，前景辽阔绿色草甸与微小人影，低角度侧光与巨型阴影，超广角低机位仰拍，中画幅细颗粒真实摄影';
+    state.ratio = '9:16';
+    saveState(); syncPills(); autoResize(); closeSheet();
+    statText.textContent = '已套用巨构巨物提示词（9:16）';
+  };
+
+  // —— 作品流 + Lightbox ——
+  var galleryItems = [], galleryOffset = 0, galleryHasMore = false, galleryTotal = 0;
+  var pendingVariantRef = null;
+  function applyVariantFill(info) {
+    if (!info || !info.prompt) return;
+    promptInput.value = info.prompt; autoResize();
+    try { localStorage.setItem('mj_prompt', info.prompt); } catch (e) {}
+    pendingVariantRef = (info.variant_id && info.item_id)
+      ? { variant_id: info.variant_id, item_id: info.item_id } : null;
+    statText.textContent = '✨ 已载入创意变体（' + (info.direction || 'MJ 4.5') + '），点「生成」即可关联原图';
+    promptInput.focus();
+  }
+  var lb = S.createLightbox({
+    aiMode: 'mj',
+    getItems: function () { return galleryItems; },
+    onReuse: function (txt) { promptInput.value = txt; autoResize(); promptInput.focus(); },
+    onFillVariant: applyVariantFill,
+    onNotify: function (m) { statText.textContent = m; }
+  });
+  var _relayMj = S.consumeRelay ? S.consumeRelay('mj') : null;
+  if (_relayMj) applyVariantFill(_relayMj);
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < galleryItems.length; i++) {
+      (function (it, idx) {
+        var div = document.createElement('div');
+        div.className = 'st-card';
+        div.innerHTML = '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-card-meta"><b>' + (it.label || 'MJ 4.5') + ' · ' + (it.time || '') + '</b></div>';
+        div.onclick = function () { lb.open(idx); };
+        frag.appendChild(div);
+      })(galleryItems[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (galleryItems.length || pendingNodes.length) ? 'none' : '';
+    moreWrap.style.display = galleryHasMore ? '' : 'none';
+    countText.textContent = galleryTotal ? ('共 ' + galleryTotal + ' 张作品') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : galleryOffset;
+    var startIdx = reset ? 0 : galleryItems.length;
+    return S.api('/api/recent?kinds=mj&albums=' + encodeURIComponent('MJ 4.5') + '&limit=36&offset=' + off)
+      .then(function (d) {
+        var list = (d && d.items) || [];
+        galleryItems = reset ? list : galleryItems.concat(list);
+        galleryOffset = galleryItems.length;
+        galleryHasMore = !!(d && d.has_more);
+        galleryTotal = (d && d.total) || galleryItems.length;
+        renderGallery(startIdx);
+      }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); statText.textContent = '已刷新作品流'; };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+
+  // —— 抽词与扩写 ——
+  function doDraw(expand) {
+    btnRoll.disabled = true;
+    statText.textContent = expand ? '抽卡并扩写中…' : '抽卡中…';
+    S.api('/api/mj/random?adult=' + (state.adult ? '1' : '0') + '&theme=' + encodeURIComponent(state.theme || ''))
+      .then(function (r) {
+        if (!expand || state.engine === 'off') {
+          promptInput.value = r.prompt || ''; autoResize();
+          statText.textContent = '已抽出草稿';
+          return null;
+        }
+        return S.api('/api/mj/expand', {
+          method: 'POST',
+          body: JSON.stringify({ draft: r.prompt || '', theme: state.theme || '', engine: state.engine })
+        }).then(function (e) {
+          promptInput.value = e.text || r.prompt || ''; autoResize();
+          statText.textContent = '扩写完成（' + (e.engine || state.engine) + '）';
+        });
+      })
+      .catch(function (e) { statText.textContent = '抽词失败：' + e.message; })
+      .then(function () { btnRoll.disabled = false; });
+  }
+  btnRoll.onclick = function () { doDraw(true); };
+  document.getElementById('btnDrawOnly').onclick = function () { closeSheet(); doDraw(false); };
+  document.getElementById('btnExpandOnly').onclick = function () {
+    var t = promptInput.value.trim();
+    if (!t) { statText.textContent = '先输入提示词再扩写'; return; }
+    closeSheet();
+    statText.textContent = '扩写中…';
+    S.api('/api/mj/expand', { method: 'POST', body: JSON.stringify({ draft: t, theme: state.theme || '', engine: state.engine }) })
+      .then(function (e) { promptInput.value = e.text || t; autoResize(); statText.textContent = '扩写完成'; })
+      .catch(function (e) { statText.textContent = '扩写失败：' + e.message; });
+  };
+
+  // —— 生成与实时进度追踪 ——
+  var activeTimer = null;
+  function trackJob(jobId) {
+    if (activeTimer) clearInterval(activeTimer);
+    emptyEl.style.display = 'none';
+    var card = gridEl.querySelector('.st-card.pending[data-jid="' + jobId + '"]');
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.dataset.jid = jobId;
+      card.innerHTML = '<div class="st-spin"></div><span data-st>排队中…</span>'
+        + '<div class="mj-prog-bar"><div class="mj-prog-fill" data-pf></div></div>'
+        + '<button type="button" class="mj-cancel-btn" data-can>取消</button>';
+      card.querySelector('[data-can]').onclick = function (e) {
+        e.stopPropagation();
+        S.api('/api/job/' + jobId + '/cancel', { method: 'POST' }).then(function () { statText.textContent = '已请求取消'; }).catch(function () {});
+      };
+      gridEl.insertBefore(card, gridEl.firstChild);
+    }
+
+    function tick() {
+      S.api('/api/job/' + jobId).then(function (job) {
+        var pct = Math.max(8, Math.round((job.progress || 0) * 100));
+        var stSpan = card.querySelector('[data-st]');
+        var pf = card.querySelector('[data-pf]');
+        if (stSpan) stSpan.textContent = (job.stage || '生成中') + (job.elapsed ? (' · ' + job.elapsed.toFixed(0) + 's') : '');
+        if (pf) pf.style.width = pct + '%';
+        statText.textContent = (job.stage || '生成中') + ' · ' + pct + '%';
+
+        if (job.status === 'done') {
+          clearInterval(activeTimer); activeTimer = null;
+          card.remove();
+          btnGo.disabled = false;
+          statText.textContent = '出图完成！用时 ' + (job.elapsed ? job.elapsed.toFixed(1) + ' 秒' : '');
+          loadGallery(true);
+        } else if (job.status === 'error' || job.status === 'cancelled') {
+          clearInterval(activeTimer); activeTimer = null;
+          card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + (job.error || '已取消') + '</span>';
+          btnGo.disabled = false;
+          statText.textContent = '任务结束：' + (job.error || '已取消');
+        }
+      }).catch(function () {});
+    }
+    tick();
+    activeTimer = setInterval(tick, 2000);
+  }
+
+  function startGenerate() {
+    var text = promptInput.value.trim();
+    if (!text) { statText.textContent = '请先输入提示词，或点「抽词」自动生成'; promptInput.focus(); return; }
+    btnGo.disabled = true;
+    statText.textContent = '提交 MJ 4.5 任务中…';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    S.api('/api/mj/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: text,
+        count: state.count,
+        ratio: state.ratio,
+        model: state.model,
+        krea: state.krea,
+        look: state.look,
+        upscale_on: state.upMode !== 'none',
+        upscale_mode: state.upMode === 'pixel' ? 'pixel' : (state.upMode === 'none' ? 'none' : 'seedvr'),
+        upscale_scale: state.upMode === 'seedvr4' ? 4 : 2,
+        fast: state.fast,
+        mp: state.fast ? 1.5 : 2.0,
+        refusal: state.refusal,
+        refusal_strength: state.refusalW,
+        krea_loras: state.kreaLoras || [],
+        variant_id: pendingVariantRef ? pendingVariantRef.variant_id : '',
+        variant_item_id: pendingVariantRef ? pendingVariantRef.item_id : ''
+      })
+    }).then(function (job) {
+      pendingVariantRef = null;
+      trackJob(job.id);
+    }).catch(function (e) {
+      btnGo.disabled = false;
+      statText.textContent = '提交失败：' + e.message;
+    });
+  }
+  btnGo.onclick = startGenerate;
+
+  // 页面加载时自动恢复正在跑的 MJ 任务
+  syncPills();
+  loadGallery(true).then(function () {
+    S.api('/api/jobs?limit=1&kind=mj').then(function (r) {
+      var j = (r && r.jobs && r.jobs[0]) || null;
+      if (j && (j.status === 'running' || j.status === 'queued')) {
+        btnGo.disabled = true;
+        trackJob(j.id);
+      }
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

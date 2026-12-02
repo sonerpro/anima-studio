@@ -1,0 +1,42 @@
+{
+  "turbo": {
+    "steps": 8,
+    "cfg": 1.0
+  },
+  "ink": {
+    "steps": 8,
+    "cfg": 1.0
+  },
+  "jade": {
+    "steps": 8,
+    "cfg": 1.0
+  },
+  "muse": {
+    "steps": 8,
+    "cfg": 1.0
+  },
+  "raw": {
+    "steps": 26,
+    "cfg": 3.5
+  },
+  "base": {
+    "steps": 26,
+    "cfg": 3.5
+  },
+  "default": {
+    "steps": 8,
+    "cfg": 1.0
+  },
+  "yogi": {
+    "steps": 12,
+    "cfg": 1.5
+  },
+  "nvfp4": {
+    "steps": 12,
+    "cfg": 1.5
+  },
+  "ultrarealistic": {
+    "steps": 12,
+    "cfg": 1.5
+  }
+}

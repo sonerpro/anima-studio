@@ -1,0 +1,146 @@
+/* 全局统一层：底部最近图片条 + 全屏查看器 + 浅色抽屉适配（所有页面自动注入） */
+
+/* 窄屏防溢出（仅用 clip，避免在 html+body 上同时设置 overflow-x:hidden 导致手机端锁死上下滚动） */
+html.unify-theme body { max-width: 100%; overflow-x: clip; }
+html.unify-theme .row, html.unify-theme .pick { max-width: 100%; flex-wrap: wrap; }
+body > h1:first-child { padding-left: 52px; }
+
+/* ---------- 底部最近图片条 ---------- */
+body.unify-has-bar { padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+
+#unifyBar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  background: rgba(13, 15, 22, .86);
+  border-top: 1px solid rgba(255, 255, 255, .09);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, .28);
+}
+html[data-theme="light"] #unifyBar {
+  background: rgba(250, 251, 254, .92);
+  border-top-color: rgba(18, 24, 42, .09);
+  box-shadow: 0 -6px 22px rgba(18, 24, 42, .06);
+}
+#unifyBar .ub-theme {
+  flex: 0 0 auto; width: 42px; height: 42px; min-height: 42px !important; padding: 0 !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06);
+  color: #eef0f6; font-size: 16px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+html[data-theme="light"] #unifyBar .ub-theme {
+  background: #ffffff; border-color: #dbe0ea; color: #242b3a;
+}
+#unifyThumbs {
+  display: flex; gap: 8px; overflow-x: auto; flex: 1;
+  padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+#unifyThumbs::-webkit-scrollbar { display: none; }
+#unifyThumbs img {
+  width: 54px; height: 54px; flex: 0 0 auto; object-fit: cover; border-radius: 11px; display: block;
+  border: 1px solid rgba(255, 255, 255, .12); background: #0d1015; cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+#unifyThumbs img:hover {
+  transform: translateY(-2px) scale(1.04);
+  border-color: rgba(255, 92, 138, .65);
+  box-shadow: 0 4px 12px rgba(255, 92, 138, .25);
+}
+html[data-theme="light"] #unifyThumbs img { border-color: #dce2ec; background: #eef1f7; }
+#unifyBar .ub-all {
+  flex: 0 0 auto; height: 40px; min-height: 40px !important; padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .07); color: #dde2ec; font-size: var(--fs-sm); font-weight: 600;
+}
+html[data-theme="light"] #unifyBar .ub-all {
+  background: #ffffff; border-color: #dbe0ea; color: #2e3748;
+}
+#unifyBar .ub-empty { font-size: var(--fs-xs); color: var(--muted, #8c95a6); padding: 0 6px; }
+
+/* ---------- 最近图片查看器（全屏） ---------- */
+#unifyViewer {
+  position: fixed; inset: 0; z-index: 110; display: none; flex-direction: column;
+  background: rgba(9, 10, 16, .96); color: #eef0f6;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+html[data-theme="light"] #unifyViewer { background: rgba(244, 246, 251, .97); color: #141824; }
+#unifyViewer.on { display: flex; }
+#unifyViewer .uv-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+html[data-theme="light"] #unifyViewer .uv-head { border-bottom-color: rgba(18, 24, 42, .08); }
+#unifyViewer .uv-head b { font-size: var(--fs-base); font-weight: 700; }
+#unifyViewer .uv-head span { font-size: var(--fs-xs); color: var(--muted, #8b94a3); flex: 1; }
+#unifyViewer .uv-head button {
+  min-height: 38px !important; padding: 6px 14px; border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .06);
+  color: inherit; font-size: var(--fs-sm); font-weight: 550;
+}
+html[data-theme="light"] #unifyViewer .uv-head button { border-color: #d9dee7; background: #ffffff; }
+#unifyViewer .uv-body { flex: 1; overflow: auto; padding: 14px 14px 24px; -webkit-overflow-scrolling: touch; }
+#unifyGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; }
+#unifyGrid img {
+  width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 13px; display: block; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .09); background: #0d1015;
+  transition: transform .18s ease, border-color .18s ease;
+}
+#unifyGrid img:hover { transform: scale(1.02); border-color: rgba(255, 92, 138, .55); }
+html[data-theme="light"] #unifyGrid img { border-color: #e0e5ef; background: #eef1f7; }
+#unifyMore {
+  display: block; width: 100%; max-width: 320px; margin: 18px auto 0; padding: 11px 16px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .07);
+  color: inherit; font-size: var(--fs-sm); font-weight: 600;
+}
+html[data-theme="light"] #unifyMore { border-color: #d9dee7; background: #ffffff; }
+
+/* ---------- 白天模式下把 nav.js 注入的汉堡/抽屉调亮 ---------- */
+html[data-theme="light"] .an-ham {
+  background: rgba(255, 255, 255, .88) !important; border-color: #dce1ec !important;
+  box-shadow: 0 4px 14px rgba(18, 24, 42, .08);
+}
+html[data-theme="light"] .an-ham i { background: #262e3f; }
+html[data-theme="light"] .an-draw {
+  background: rgba(252, 253, 255, .95) !important; border-color: #dfe4ee !important;
+  box-shadow: 0 20px 50px rgba(18, 24, 42, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+html[data-theme="light"] .an-draw-head { border-bottom-color: rgba(18, 24, 42, .08); }
+html[data-theme="light"] .an-close {
+  background: rgba(18, 24, 42, .05); border-color: rgba(18, 24, 42, .10); color: #4a5368;
+}
+html[data-theme="light"] .an-draw h3 { color: #7a8396; }
+html[data-theme="light"] .an-draw a { color: #1b2232; }
+html[data-theme="light"] .an-draw a:hover { background: rgba(18, 24, 42, .05); }
+html[data-theme="light"] .an-draw a.on { background: rgba(235, 71, 123, .12); color: #b82353; }
+html[data-theme="light"] .an-draw .an-sep { background: rgba(18, 24, 42, .08); }
+
+/* ---------- 单图全屏 ---------- */
+#unifyFull {
+  position: fixed; inset: 0; z-index: 120; display: none; flex-direction: column;
+  background: rgba(5, 6, 10, .96);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+#unifyFull.on { display: flex; }
+#unifyFull .uf-img { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 12px; }
+#unifyFull img {
+  max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .55);
+}
+#unifyFull .uf-bar {
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  color: #eef0f6; font-size: var(--fs-sm);
+}
+#unifyFull .uf-bar button {
+  min-height: 42px !important; padding: 8px 16px; border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .09);
+  color: #fff; font-size: var(--fs-md); font-weight: 550;
+}
+#unifyFull .uf-bar #unifyPos { min-width: 68px; text-align: center; color: #a0a8ba; font-variant-numeric: tabular-nums; }
+#unifyFull .uf-bar #unifyClose2 { background: rgba(255, 92, 138, .28); border-color: rgba(255, 92, 138, .55); }

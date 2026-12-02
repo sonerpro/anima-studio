@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>漫转真 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .ref-slot {
+    width: 48px; height: 60px; flex: none; border-radius: 11px; overflow: hidden;
+    border: 1.5px dashed var(--line-strong); background: var(--card2);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; font-size: 18px; color: var(--muted);
+  }
+  .ref-slot.has-img { border-style: solid; border-color: var(--accent-line); }
+  .ref-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .k2-cur-card {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px;
+    background: var(--card2); border: 1px solid var(--line-strong); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .k2-cur-th {
+    width: 44px; height: 58px; flex: none; border-radius: 8px; overflow: hidden;
+    background: #10141f; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--muted);
+  }
+  .k2-cur-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .k2-cur-info { flex: 1; min-width: 0; }
+  .k2-cur-info b { display: block; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k2-cur-info span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .k2-vp-mask {
+    position: fixed; inset: 0; z-index: 145; background: rgba(4,6,12,.72);
+    opacity: 0; pointer-events: none; transition: opacity .18s ease;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .k2-vp-mask.on { opacity: 1; pointer-events: auto; }
+  .k2-vp-sheet {
+    width: 100%; max-width: 780px; height: 84dvh; max-height: 84dvh;
+    background: var(--card); border-top: 1px solid var(--line-strong); border-radius: 20px 20px 0 0;
+    display: flex; flex-direction: column; transform: translateY(102%); transition: transform .22s ease;
+  }
+  .k2-vp-mask.on .k2-vp-sheet { transform: none; }
+  .k2-vp-head { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+  .k2-vp-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px calc(24px + env(safe-area-inset-bottom)); }
+  .k2-vp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  @media (min-width: 560px) { .k2-vp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .k2-vp-card {
+    position: relative; border-radius: 12px; overflow: hidden; background: var(--card2);
+    border: 1.5px solid var(--line); cursor: pointer; display: flex; flex-direction: column;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .k2-vp-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .k2-vp-img { position: relative; width: 100%; padding-top: 133.33%; background: linear-gradient(145deg, #1b2234, #10141f); overflow: hidden; }
+  .k2-vp-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .k2-vp-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; color: var(--muted); font-size: 11.5px; }
+  .k2-vp-badge { position: absolute; top: 6px; right: 6px; z-index: 2; padding: 2px 7px; border-radius: 999px; background: var(--accent); color: #08101e; font-size: 10.5px; font-weight: 700; display: none; }
+  .k2-vp-card.on .k2-vp-badge { display: block; }
+  .k2-vp-meta { padding: 7px 8px; }
+  .k2-vp-meta b { display: block; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k2-vp-meta span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>漫转真 <span class="st-badge">Krea2 Anything2Real V3</span></h1>
+    <p class="st-sub" id="headSub">支持从画廊/工作台一键接力，或点击左下角上传任意动漫图</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有漫转真作品</h3>
+    <p>点击左下角「+」上传一张动漫图，或从画廊点「送去漫转真」直接接力</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多</button>
+  </div>
+</main>
+
+<!-- 底部悬浮工作栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillRef">🖼️ 未选来源图</button>
+      <button type="button" class="st-pill" id="pillVision">✨ AI 看图写词</button>
+      <button type="button" class="st-pill" id="pillInspire">💡 质感风格</button>
+      <button type="button" class="st-pill" id="pillModel">⚙️ 默认底模 · 8 步</button>
+      <button type="button" class="st-pill" id="pillSecond" style="display:none">✨ 对刚出图做 Krea2 二采</button>
+    </div>
+    <div class="st-pills" id="inspireBar" style="display:none;padding-bottom:6px"></div>
+    <div class="st-compose">
+      <label class="ref-slot" id="refSlot" title="点击上传来源图">
+        <span id="refPlus">+</span>
+        <img id="refImg" alt="" style="display:none">
+        <input type="file" id="fileInput" accept="image/*" style="display:none">
+      </label>
+      <textarea id="promptInput" class="st-input" rows="1" placeholder="漫转真指令（留空保衣直转，或点「✨ AI 看图写词」自动定制）…"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnPolish" title="AI 润色为英文漫转真摄影提示词">🪄<span>润色</span></button>
+        <button type="button" class="st-act-btn" id="btnSettings" title="底模与步数设置">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">转换</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 选好来源图后点「转换」约 35–45 秒出图</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <b style="font-size:15px;flex:1">漫转真参数</b>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <div class="st-field">
+        <span class="st-field-label">Krea2 底模（点击带图切换）</span>
+        <input type="hidden" id="selModel" value="">
+        <div class="k2-cur-card" id="btnPickK2Model">
+          <div class="k2-cur-th" id="k2CurTh">K2</div>
+          <div class="k2-cur-info">
+            <b id="k2CurName">默认：krea2_turbo_int8_convrot</b>
+            <span id="k2CurDesc">8 步 · CFG 1.0</span>
+          </div>
+          <button type="button" class="chip on" style="flex:none">换模型</button>
+        </div>
+      </div>
+      <div class="st-row">
+        <div class="st-field" style="flex:1;min-width:120px">
+          <span class="st-field-label">采样步数</span>
+          <input id="inpSteps" type="number" min="4" max="30" value="8" style="width:100%">
+        </div>
+        <div class="st-field" style="flex:1;min-width:120px">
+          <span class="st-field-label">CFG</span>
+          <input id="inpCfg" type="number" min="1" max="5" step="0.5" value="1" style="width:100%">
+        </div>
+      </div>
+      <div class="st-field">
+        <button type="button" class="chip" id="btnDefaultPrompt">恢复默认保衣漫转真指令</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Krea2 底模可视化选卡抽屉 -->
+<div class="k2-vp-mask" id="k2VpMask">
+  <div class="k2-vp-sheet">
+    <div class="k2-vp-head">
+      <b style="font-size:15px;flex:1">选择漫转真底模（Krea2）</b>
+      <button type="button" class="st-icon-btn" id="k2VpClose">✕</button>
+    </div>
+    <div class="k2-vp-scroll">
+      <div class="k2-vp-grid" id="k2VpGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var K2_PRESETS = [
+    {
+      id: 'default',
+      label: '保衣直转',
+      desc: '忠实漫转真，尽量保持原服装不变',
+      prompt: "transform the image to a realistic photograph. Keep the person's clothing unchanged: same garments, same coverage, do not remove, open or shorten any clothing."
+    },
+    {
+      id: 'jp_film',
+      label: '日系35mm胶片',
+      desc: '自然日光、真实肤质毛孔与柔和胶片颗粒',
+      prompt: "transform the image into a candid 35mm Japanese film photograph in natural daylight, preserving exact hairstyle, face vibe, pose, and clothing unchanged, with authentic matte human skin texture, subtle pores, fine individual hair strands, tactile fabric weave, and gentle organic film grain."
+    },
+    {
+      id: 'window_soft',
+      label: '窗边柔光人像',
+      desc: '柔和侧窗光、细腻阴影与真实织物质感',
+      prompt: "transform the image into an authentic soft window-lit editorial portrait photograph, faithfully keeping the exact pose, expression, hairstyle, and clothing unchanged, featuring natural skin pores without plastic smoothing, realistic cotton and fabric texture, delicate directional shadows, and crisp natural catchlights."
+    },
+    {
+      id: 'neon_rain',
+      label: '雨夜霓虹电影',
+      desc: '85mm 浅景深、雨夜霓虹反射电影静帧',
+      prompt: "transform the image into a cinematic 85mm shallow-depth-of-field photograph on a rainy night street, faithfully preserving hairstyle, pose, and clothing unchanged, with authentic skin texture, fine wet hair strands, realistic fabric weight, and subtle cyan and magenta neon reflections on damp surfaces."
+    },
+    {
+      id: 'golden_hour',
+      label: '黄昏逆光金边',
+      desc: '黄金时刻暖逆光、发丝金边与胶片暖调',
+      prompt: "transform the image into a golden-hour backlit cinematic photograph, faithfully preserving pose, expression, hairstyle, and clothing unchanged, with warm amber rim light glowing along fine hair strands, authentic natural skin texture, soft warm film tones, and physically believable sunlight."
+    },
+    {
+      id: 'studio_editorial',
+      label: '高定棚拍质感',
+      desc: '棚拍柔主光、清透肤质与精致眼神光',
+      prompt: "transform the image into a high-fashion editorial studio photograph with soft diffused key lighting, preserving exact hairstyle, pose, and clothing unchanged, highlighting crisp natural skin pores, clear eye catchlights, subtle fabric weave, and clean medium-format lens realism."
+    },
+    {
+      id: 'overcast_doc',
+      label: '阴天清透纪实',
+      desc: '柔和散射自然光、零磨皮清透纪实抓拍',
+      prompt: "transform the image into a crisp overcast-day documentary street photograph with soft diffused skylight, preserving exact hairstyle, pose, and clothing unchanged, raw authentic skin texture with zero airbrushing, realistic hair strands, matte fabric creases, and true-to-life color balance."
+    }
+  ];
+  var DEFAULT_PROMPT = K2_PRESETS[0].prompt;
+  var promptInput = document.getElementById('promptInput');
+  promptInput.value = DEFAULT_PROMPT;
+
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var refSlot = document.getElementById('refSlot');
+  var refImg = document.getElementById('refImg');
+  var refPlus = document.getElementById('refPlus');
+  var pillRef = document.getElementById('pillRef');
+  var pillModel = document.getElementById('pillModel');
+  var pillSecond = document.getElementById('pillSecond');
+  var btnGo = document.getElementById('btnGo');
+
+  var uploaded = '', lastResult = null;
+  var galleryItems = [], galleryOffset = 0, galleryHasMore = false, galleryTotal = 0;
+  var pendingVariantRef = null;
+  function applyVariantFill(info) {
+    if (!info || !info.prompt) return;
+    promptInput.value = info.prompt;
+    pendingVariantRef = (info.variant_id && info.item_id)
+      ? { variant_id: info.variant_id, item_id: info.item_id } : null;
+    statText.textContent = '✨ 已载入创意变体（' + (info.direction || '漫转真') + '），点「转换」即可关联原图';
+    promptInput.focus();
+  }
+
+  var lb = S.createLightbox({
+    aiMode: 'k2real',
+    getItems: function () { return galleryItems; },
+    onReuse: function (txt) { if (txt) promptInput.value = txt; },
+    onFillVariant: applyVariantFill,
+    onNotify: function (m) { statText.textContent = m; }
+  });
+  var _relayK2 = S.consumeRelay ? S.consumeRelay('k2real') : null;
+  if (_relayK2) applyVariantFill(_relayK2);
+
+  // 加载可用底模 + 可视化选卡
+  var k2ModelList = [];
+  var k2VpMask = document.getElementById('k2VpMask');
+  var k2VpGrid = document.getElementById('k2VpGrid');
+  var k2VpOpen = false, k2VpHist = false;
+
+  function syncK2CurCard() {
+    var val = document.getElementById('selModel').value || '';
+    var m = k2ModelList.find(function (x) { return (x.id || x.file) === val; }) || k2ModelList[0];
+    if (!m) return;
+    document.getElementById('k2CurName').textContent = m.label || m.id;
+    document.getElementById('k2CurDesc').textContent = (m.steps || 8) + ' 步 · CFG ' + (m.cfg || 1) + (m.note ? (' · ' + m.note) : '');
+    var th = document.getElementById('k2CurTh');
+    if (m.thumb) th.innerHTML = '<img src="' + S.withToken(m.thumb) + '" loading="lazy" alt="">';
+    else th.textContent = 'K2';
+  }
+  function closeK2Vp(fromPop) {
+    if (!k2VpOpen) return;
+    k2VpOpen = false;
+    k2VpMask.classList.remove('on');
+    if (!fromPop && k2VpHist) { k2VpHist = false; try { history.back(); } catch (e) {} }
+    else k2VpHist = false;
+  }
+  function openK2Vp() {
+    var cur = document.getElementById('selModel').value || (k2ModelList[0] && k2ModelList[0].id) || '';
+    k2VpGrid.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    k2ModelList.forEach(function (m) {
+      var idVal = m.id || m.file || '';
+      var card = document.createElement('div');
+      card.className = 'k2-vp-card' + (idVal === cur ? ' on' : '');
+      var imgInner = m.thumb
+        ? ('<img src="' + S.withToken(m.thumb) + '" loading="lazy" decoding="async" alt="">')
+        : ('<div class="k2-vp-ph">' + S.escHtml(m.label || idVal) + '</div>');
+      card.innerHTML = '<div class="k2-vp-img">' + imgInner + '<div class="k2-vp-badge">✓ 当前</div></div>'
+        + '<div class="k2-vp-meta"><b>' + S.escHtml(m.label || idVal) + '</b><span>' + (m.steps || 8) + '步 · CFG ' + (m.cfg || 1) + '</span></div>';
+      card.onclick = function () {
+        document.getElementById('selModel').value = idVal;
+        if (m.steps) document.getElementById('inpSteps').value = m.steps;
+        if (m.cfg) document.getElementById('inpCfg').value = m.cfg;
+        syncK2CurCard();
+        syncModelPill();
+        S.toast('已切换底模：' + (m.label || idVal));
+        closeK2Vp(false);
+      };
+      frag.appendChild(card);
+    });
+    k2VpGrid.appendChild(frag);
+    if (!k2VpOpen) {
+      k2VpOpen = true;
+      k2VpMask.classList.add('on');
+      try { history.pushState({ k2Vp: 1 }, ''); k2VpHist = true; } catch (e) {}
+    }
+  }
+  document.getElementById('btnPickK2Model').onclick = openK2Vp;
+  document.getElementById('k2VpClose').onclick = function () { closeK2Vp(false); };
+  k2VpMask.addEventListener('click', function (e) { if (e.target === k2VpMask) closeK2Vp(false); });
+  window.addEventListener('popstate', function () { if (k2VpOpen) closeK2Vp(true); });
+
+  S.api('/api/k2/models').then(function (j) {
+    k2ModelList = (j && j.models) || [];
+    if (k2ModelList.length && !document.getElementById('selModel').value) {
+      document.getElementById('selModel').value = k2ModelList[0].id || '';
+    }
+    syncK2CurCard();
+  }).catch(function () {});
+
+  function syncModelPill() {
+    var steps = document.getElementById('inpSteps').value || 8;
+    var cfg = document.getElementById('inpCfg').value || 1;
+    pillModel.textContent = '⚙️ ' + steps + ' 步 · CFG ' + cfg;
+  }
+
+  var sheetMask = document.getElementById('sheetMask');
+  document.getElementById('btnSettings').onclick = function () { sheetMask.classList.add('on'); };
+  pillModel.onclick = function () { sheetMask.classList.add('on'); };
+  document.getElementById('sheetClose').onclick = function () { sheetMask.classList.remove('on'); syncModelPill(); };
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) { sheetMask.classList.remove('on'); syncModelPill(); } });
+  document.getElementById('btnDefaultPrompt').onclick = function () {
+    selectTexturePreset('default');
+    sheetMask.classList.remove('on');
+  };
+
+  function setRefPreview(url, name) {
+    uploaded = name;
+    refImg.src = url;
+    refImg.style.display = 'block';
+    refPlus.style.display = 'none';
+    refSlot.classList.add('has-img');
+    pillRef.textContent = '🖼️ 已就绪：' + String(name).slice(0, 18);
+  }
+
+  pillRef.onclick = function () { document.getElementById('fileInput').click(); };
+  document.getElementById('pillVision').onclick = function () {
+    if (!uploaded) { statText.textContent = '请先点左下角「+」上传或从画廊接力一张动漫图'; document.getElementById('fileInput').click(); return; }
+    if (!S.openVisionModal) return;
+    S.openVisionModal({
+      mode: 'k2real',
+      image_name: uploaded,
+      instruction: promptInput.value.trim(),
+      title: '✨ AI 看图定制漫转真 & 摄影风格迁移',
+      onApply: function (txt, card) {
+        promptInput.value = txt;
+        pendingVariantRef = (card && card.variant_id && card.item_id)
+          ? { variant_id: card.variant_id, item_id: card.item_id } : null;
+      }
+    });
+  };
+  var pillInspire = document.getElementById('pillInspire');
+  var inspireBar = document.getElementById('inspireBar');
+  var curPresetId = 'default';
+  function renderTextureBar() {
+    inspireBar.innerHTML = K2_PRESETS.map(function (p) {
+      return '<button type="button" class="st-pill' + (p.id === curPresetId ? ' active' : '') + '" data-kp="' + p.id + '" title="' + p.desc + '">' + p.label + '</button>';
+    }).join('');
+    inspireBar.querySelectorAll('[data-kp]').forEach(function (b) {
+      b.onclick = function () { selectTexturePreset(b.dataset.kp); };
+    });
+  }
+  function selectTexturePreset(id) {
+    var p = K2_PRESETS.find(function (x) { return x.id === id; }) || K2_PRESETS[0];
+    curPresetId = p.id;
+    promptInput.value = p.prompt;
+    pendingVariantRef = null;
+    pillInspire.textContent = '💡 ' + p.label;
+    pillInspire.classList.add('active');
+    renderTextureBar();
+    statText.textContent = '已选质感：' + p.label + '（' + p.desc + '）';
+    S.toast('已切换：' + p.label);
+  }
+  var initHit = K2_PRESETS.find(function (x) { return x.prompt === promptInput.value.trim(); });
+  curPresetId = initHit ? initHit.id : '';
+  renderTextureBar();
+  pillInspire.textContent = initHit ? ('💡 ' + initHit.label) : '💡 自定义指令';
+  pillInspire.classList.toggle('active', !!initHit);
+  inspireBar.style.display = 'flex';
+  pillInspire.onclick = function () {
+    inspireBar.style.display = inspireBar.style.display === 'none' ? 'flex' : 'none';
+  };
+  promptInput.addEventListener('input', function () {
+    var hit = K2_PRESETS.find(function (x) { return x.prompt === promptInput.value.trim(); });
+    curPresetId = hit ? hit.id : '';
+    pillInspire.textContent = hit ? ('💡 ' + hit.label) : '💡 自定义指令';
+    renderTextureBar();
+  });
+  document.getElementById('btnPolish').onclick = function () {
+    var btn = this;
+    var txt = promptInput.value.trim();
+    if (!txt) { statText.textContent = '先写几句想要的摄影质感或点「💡 质感风格」，再点「🪄 润色」'; promptInput.focus(); return; }
+    btn.disabled = true;
+    statText.textContent = '🪄 AI 正在改写为英文漫转真摄影提示词…';
+    S.api('/api/ai/polish', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'k2real', prompt: txt })
+    }).then(function (r) {
+      if (r && r.prompt) {
+        promptInput.value = r.prompt;
+        statText.textContent = '漫转真提示词已润色（' + (r.model || 'AI') + '）';
+        S.toast('已升级为英文写实提示词 ✓');
+      }
+    }).catch(function (e) { statText.textContent = '润色失败：' + e.message; })
+      .then(function () { btn.disabled = false; });
+  };
+  document.getElementById('fileInput').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    statText.textContent = '上传来源图中…';
+    var fd = new FormData();
+    fd.append('file', f);
+    fetch('/api/k2/upload' + (S.token ? '?k=' + encodeURIComponent(S.token) : ''), {
+      method: 'POST', headers: S.token ? { 'X-Token': S.token } : {}, body: fd
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      var nm = j.image || j.name;
+      if (!nm) throw new Error(j.detail || '上传失败');
+      setRefPreview(URL.createObjectURL(f), nm);
+      statText.textContent = '来源图已上传，点击「转换」开始漫转真';
+    }).catch(function (err) { statText.textContent = '上传失败：' + err.message; });
+  };
+
+  // 支持从画廊/工作台一键接力 ?job=...&idx=...&fn=...&sub=...
+  (function autoRelay() {
+    var q = new URLSearchParams(location.search);
+    var job = q.get('job'), idx = q.get('idx');
+    if (!job || idx == null) return;
+    statText.textContent = '正在接力载入来源图…';
+    var previewUrl = S.withToken('/api/job/' + encodeURIComponent(job) + '/view/' + encodeURIComponent(idx) + '?w=800');
+    S.api('/api/k2/prepare', {
+      method: 'POST',
+      body: JSON.stringify({
+        job_id: job, index: Number(idx),
+        filename: q.get('fn') || '', subfolder: q.get('sub') || '', type: q.get('type') || 'output'
+      })
+    }).then(function (j) {
+      if (!j.image) throw new Error('准备失败');
+      setRefPreview(previewUrl, j.image);
+      statText.textContent = '接力图片已就绪，点「转换」即可开始漫转真';
+    }).catch(function (e) { statText.textContent = '接力载入失败：' + e.message; });
+  })();
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < galleryItems.length; i++) {
+      (function (it, idx) {
+        var div = document.createElement('div');
+        div.className = 'st-card';
+        div.innerHTML = '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-card-meta"><b>' + (it.label || '漫转真') + ' · ' + (it.time || '') + '</b></div>';
+        div.onclick = function () { lb.open(idx); };
+        frag.appendChild(div);
+      })(galleryItems[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (galleryItems.length || pendingNodes.length) ? 'none' : '';
+    moreWrap.style.display = galleryHasMore ? '' : 'none';
+    countText.textContent = galleryTotal ? ('共 ' + galleryTotal + ' 张作品') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : galleryOffset;
+    var startIdx = reset ? 0 : galleryItems.length;
+    return S.api('/api/recent?kinds=mj&albums=' + encodeURIComponent('漫转真') + '&limit=36&offset=' + off)
+      .then(function (d) {
+        var list = (d && d.items) || [];
+        galleryItems = reset ? list : galleryItems.concat(list);
+        galleryOffset = galleryItems.length;
+        galleryHasMore = !!(d && d.has_more);
+        galleryTotal = (d && d.total) || galleryItems.length;
+        renderGallery(startIdx);
+      }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+
+  var K2_PEND_KEY = 'anima_k2real_pending_v1';
+  function readPend() {
+    try { return (JSON.parse(localStorage.getItem(K2_PEND_KEY) || '[]') || []).filter(function (x) { return Date.now() - (x.ts || 0) < 15 * 60 * 1000; }); } catch (e) { return []; }
+  }
+  function savePend(a) { try { localStorage.setItem(K2_PEND_KEY, JSON.stringify(a.slice(0, 6))); } catch (e) {} }
+  function addPend(pid, label) { savePend(readPend().filter(function (x) { return x.pid !== pid; }).concat([{ pid: pid, label: label || '漫转真', ts: Date.now() }])); }
+  function remPend(pid) { savePend(readPend().filter(function (x) { return x.pid !== pid; })); }
+
+  function pollPid(pid, card, label) {
+    addPend(pid, label);
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      if (Date.now() - t0 > 8 * 60 * 1000) { clearInterval(timer); remPend(pid); card.classList.add('failed'); card.innerHTML = '<span>超时</span>'; btnGo.disabled = false; return; }
+      S.api('/api/k2/poll?pid=' + encodeURIComponent(pid)).then(function (j) {
+        if (j.status === 'done') {
+          clearInterval(timer);
+          remPend(pid);
+          card.remove();
+          btnGo.disabled = false;
+          if (j.images && j.images[0] && j.images[0].filename) {
+            lastResult = { filename: j.images[0].filename, subfolder: j.images[0].subfolder || '' };
+            pillSecond.style.display = '';
+          }
+          statText.textContent = label + '已完成！';
+          S.toast(label + '已完成 ✓');
+          loadGallery(true);
+        } else if (j.status === 'error') {
+          clearInterval(timer);
+          remPend(pid);
+          card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + String(j.error || '失败').slice(0, 60) + '</span>';
+          btnGo.disabled = false;
+        } else {
+          if (j.has_preview) {
+            var pv = card.querySelector('.st-live-prev');
+            if (!pv) { pv = document.createElement('img'); pv.className = 'st-live-prev'; card.appendChild(pv); }
+            pv.src = S.withToken('/api/live/preview?pid=' + encodeURIComponent(pid) + '&t=' + Math.floor((j.preview_ts || Date.now()) * 10));
+          }
+          if (j.max_steps > 0) {
+            var sp = card.querySelector('span');
+            if (sp) { sp.className = 'st-live-badge'; sp.textContent = label + ' ' + j.step + '/' + j.max_steps + ' 步'; }
+          }
+        }
+      }).catch(function () {});
+    }, 2000);
+  }
+
+  btnGo.onclick = function () {
+    if (!uploaded) { statText.textContent = '请先点左下角「+」上传一张动漫图'; document.getElementById('fileInput').click(); return; }
+    btnGo.disabled = true;
+    statText.textContent = '提交漫转真任务中…';
+    var card = document.createElement('div');
+    card.className = 'st-card pending';
+    card.innerHTML = '<div class="st-spin"></div><span>漫转真处理中…</span>';
+    emptyEl.style.display = 'none';
+    gridEl.insertBefore(card, gridEl.firstChild);
+    S.api('/api/k2/real', {
+      method: 'POST',
+      body: JSON.stringify({
+        image: uploaded,
+        prompt: promptInput.value.trim() || DEFAULT_PROMPT,
+        mp: 1.5,
+        unet: document.getElementById('selModel').value || '',
+        steps: parseInt(document.getElementById('inpSteps').value, 10) || 8,
+        cfg: parseFloat(document.getElementById('inpCfg').value) || 1,
+        variant_id: pendingVariantRef ? pendingVariantRef.variant_id : '',
+        variant_item_id: pendingVariantRef ? pendingVariantRef.item_id : ''
+      })
+    }).then(function (j) {
+      pendingVariantRef = null;
+      statText.textContent = '漫转真生成中（约 35–45 秒）…';
+      pollPid(j.pid, card, '漫转真');
+    }).catch(function (e) {
+      card.remove(); btnGo.disabled = false;
+      statText.textContent = '提交失败：' + e.message;
+    });
+  };
+
+  pillSecond.onclick = function () {
+    if (!lastResult || !lastResult.filename) return;
+    statText.textContent = '正在对刚出的图提交 Krea2 二采…';
+    var card = document.createElement('div');
+    card.className = 'st-card pending';
+    card.innerHTML = '<div class="st-spin"></div><span>Krea2 二采精修中…</span>';
+    gridEl.insertBefore(card, gridEl.firstChild);
+    S.api('/api/k2/second', {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: lastResult.filename,
+        subfolder: lastResult.subfolder || '',
+        prompt: promptInput.value.trim(),
+        denoise: 0.4,
+        mp: 1.5
+      })
+    }).then(function (j) { pollPid(j.pid, card, '二采'); })
+      .catch(function (e) { card.remove(); statText.textContent = '二采失败：' + e.message; });
+  };
+
+  syncModelPill();
+  loadGallery(true).then(function () {
+    readPend().forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.innerHTML = '<div class="st-spin"></div><span>恢复 ' + (it.label || '漫转真') + ' 进度…</span>';
+      emptyEl.style.display = 'none';
+      gridEl.insertBefore(card, gridEl.firstChild);
+      pollPid(it.pid, card, it.label || '漫转真');
+    });
+  });
+})();
+</script>
+</body>
+</html>

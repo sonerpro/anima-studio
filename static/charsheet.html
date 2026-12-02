@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>角色设定图 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .cs-ref-row { display: flex; align-items: center; gap: 10px; padding: 0 0 8px; }
+  .cs-ref-slot {
+    position: relative; width: 54px; height: 68px; flex: none; border-radius: 12px; overflow: hidden;
+    border: 1.5px dashed var(--line-strong); background: var(--card2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 20px; color: var(--muted); gap: 1px;
+  }
+  .cs-ref-slot.has-img { border-style: solid; border-color: var(--accent-line); }
+  .cs-ref-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-ref-slot span.sub { font-size: 9.5px; }
+  .cs-ref-info { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .cs-ref-info b { color: var(--text); display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-lib-btn {
+    flex: none; padding: 7px 11px; border-radius: 11px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .cs-lib-btn:active { opacity: .82; transform: scale(.97); }
+  .st-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .st-card { aspect-ratio: 16 / 9; }
+  .pl-search-wrap { padding: 0 0 10px; }
+  .pl-search {
+    width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--line-strong); background: var(--card2); color: var(--text);
+    font-size: 13px; outline: none;
+  }
+  .pl-search:focus { border-color: var(--accent); }
+  .pl-cats {
+    display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding: 0 0 8px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .pl-cats::-webkit-scrollbar { display: none; }
+  .pl-cats .chip { flex: 0 0 auto; white-space: nowrap; font-size: 11.5px; padding: 4px 9px; }
+  .pl-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px;
+  }
+  .pl-item {
+    position: relative; width: 100%; padding-top: 133.33%; border-radius: 10px; overflow: hidden;
+    background: var(--card2); border: 1px solid var(--line); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pl-item img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .pl-cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 5px;
+    background: linear-gradient(transparent, rgba(0,0,0,.78)); color: #fff;
+    font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .pl-foot { text-align: center; padding: 12px 0 4px; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>角色设定图 <span class="st-badge" id="headBadge">H3 Image 直出</span></h1>
+    <p class="st-sub">任意风格原画风 1:1 保留 · 左大特写 + 右正/侧/背三视图（默认右侧全身涂灰防小脸污染）</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有角色设定图</h3>
+    <p>点击左下角「+」上传任意风格人物图，或在画廊/大图查看器里点「送去角色图」，支持 H3 Image 与 Qwen 四路双方案对比</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多</button>
+  </div>
+</main>
+
+<!-- 底部悬浮工作栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillEngine">🔥 H3 Image 直出</button>
+      <button type="button" class="st-pill active" id="pillGrayFace">🎭 右侧涂灰脸：开</button>
+      <button type="button" class="st-pill" id="pillBg">🎨 背景：随原图</button>
+      <button type="button" class="st-pill" id="pillRes">📐 2048×1152</button>
+    </div>
+    <div class="cs-ref-row">
+      <button type="button" class="cs-ref-slot" id="refSlot" title="上传任意风格人物图">
+        <span id="refPlus">+</span>
+        <span class="sub" id="refSub">选人图</span>
+        <img id="refImg" alt="" style="display:none">
+      </button>
+      <div class="cs-ref-info">
+        <b id="refTitle">未选择来源人物图</b>
+        <span id="refDesc">支持真人、3D、厚涂、二次元等任意画风，完整保留原图风格</span>
+      </div>
+      <button type="button" class="cs-lib-btn" id="btnPortraitLib" title="从 1499 张内置角色脸库直接选人">👤 角色脸库</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none">
+    <div class="st-compose">
+      <textarea id="promptInput" class="st-input" rows="1" placeholder="可选补充要求（如：补全黑色短靴、背后长麻花辫、保持白色短外套）…留空直接按原图生成"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnSettings" title="展开工作流 / 背景 / 分辨率设置">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">生成</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 可选「双方案对比」一次跑完 H3 Image 与 Qwen 四路看效果</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <b style="font-size:15px;flex:1">角色设定图参数（原画风 1:1 保留）</b>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <div class="st-field">
+        <span class="st-field-label">生成工作流（两套均保留原图画风，不强转二次元）</span>
+        <div class="st-row" id="engChips">
+          <button type="button" class="chip on" data-eng="h3_image">🔥 方案A：H3 Image 一步直出（无审查）</button>
+          <button type="button" class="chip" data-eng="qwen_4way">🧩 方案B：Qwen-Edit 四路拼卡（多角度LoRA）</button>
+          <button type="button" class="chip" data-eng="qwen21">🚀 方案C：Qwen2.1 9步直出（一致性无偏移）</button>
+          <button type="button" class="chip" data-eng="both">⚡ 双方案同时对比（一次出两张）</button>
+        </div>
+        <p class="hint" id="engHint" style="margin:6px 0 0"></p>
+      </div>
+      <div class="st-field">
+        <label class="st-row" style="cursor:pointer;color:var(--text)">
+          <input type="checkbox" id="chkGrayFace" checked>
+          <span>右侧三个全身人物面部涂纯灰（防小脸影响后续参考图/视频采样，仅左侧大特写保留五官）</span>
+        </label>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">背景风格</span>
+        <div class="st-row" id="bgChips">
+          <button type="button" class="chip on" data-bg="auto">随原图色系渐变（推荐）</button>
+          <button type="button" class="chip" data-bg="purple">柔和雾紫渐变</button>
+          <button type="button" class="chip" data-bg="gray">中性浅灰棚拍</button>
+          <button type="button" class="chip" data-bg="white">纯白底</button>
+        </div>
+      </div>
+      <div class="st-field" id="h3ResField">
+        <span class="st-field-label">H3 Image 输出分辨率（16:9 · Qwen 四路固定 2112×1152）</span>
+        <div class="st-row" id="resChips">
+          <button type="button" class="chip" data-res="1664x960">1664×960（更快）</button>
+          <button type="button" class="chip on" data-res="2048x1152">2048×1152（推荐）</button>
+          <button type="button" class="chip" data-res="2560x1440">2560×1440（超清）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 内置角色脸库抽屉（1499 张） -->
+<div class="st-sheet-mask" id="plMask">
+  <div class="st-sheet" style="max-height:82vh;display:flex;flex-direction:column">
+    <div class="st-sheet-head">
+      <b style="font-size:15px;flex:1" id="plTitle">👤 角色脸库</b>
+      <button type="button" class="st-icon-btn" id="plClose">✕</button>
+    </div>
+    <div class="st-sheet-body" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch">
+      <div class="pl-search-wrap">
+        <input type="search" id="plSearch" class="pl-search" placeholder="搜索发型/发色/气质（如：黑长直、双马尾、短发、红发、甜美）…">
+      </div>
+      <div class="pl-cats" id="plCats1"></div>
+      <div class="pl-cats" id="plCats2"></div>
+      <div class="pl-grid" id="plGrid"></div>
+      <div class="pl-foot" id="plFoot" style="display:none">
+        <button type="button" class="st-more-btn" id="plMore">加载更多</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var ENGINE_META = {
+    h3_image: {
+      pill: '🔥 H3 Image 直出',
+      badge: 'H3 Image 直出',
+      hint: '方案A：MiniMax H3 Image 6步一步直出 16:9 设定卡（无审查 CLIP），四视角同潜空间画风色调最统一'
+    },
+    qwen_4way: {
+      pill: '🧩 Qwen 四路拼卡',
+      badge: 'Qwen 四路拼卡',
+      hint: '方案B：Qwen-Image-Edit 2511 4步极速 + 多角度 LoRA，特写/正/3/4侧/背分 4 路高分独立生成后拼成 2112×1152'
+    },
+    qwen21: {
+      pill: '🚀 Qwen2.1 9步',
+      badge: 'Qwen2.1 9步直出',
+      hint: '方案C：Qwen2.1-Turbo 9步 + 一致性无偏移 LoRA 一步直出 1536×864 设定卡，服装与灰脸一致性极佳'
+    },
+    both: {
+      pill: '⚡ 双方案对比',
+      badge: '双方案对比',
+      hint: '同时排队提交方案A（H3 Image 直出）与方案B（Qwen 四路拼卡），方便直接对比两套工作流效果'
+    }
+  };
+  var BG_META = { auto: '随原图', purple: '雾紫渐变', gray: '浅灰棚拍', white: '纯白底' };
+  var STORE_KEY = 'anima_charsheet_v1';
+  var state = { engine: 'both', gray_face: true, bg_mode: 'auto', res: '2048x1152' };
+  try {
+    var sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (sv && typeof sv === 'object') state = Object.assign(state, sv);
+  } catch (e) {}
+  if (!ENGINE_META[state.engine]) state.engine = 'both';
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var uploaded = '';
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var promptInput = document.getElementById('promptInput');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var refSlot = document.getElementById('refSlot');
+  var refImg = document.getElementById('refImg');
+  var refPlus = document.getElementById('refPlus');
+  var refSub = document.getElementById('refSub');
+  var refTitle = document.getElementById('refTitle');
+  var refDesc = document.getElementById('refDesc');
+  var fileInput = document.getElementById('fileInput');
+  var btnGo = document.getElementById('btnGo');
+  var chkGrayFace = document.getElementById('chkGrayFace');
+
+  var items = [], offset = 0, hasMore = false, total = 0;
+  var lb = S.createLightbox({
+    getItems: function () { return items; },
+    onNotify: function (m) { statText.textContent = m; }
+  });
+
+  function syncUI() {
+    var em = ENGINE_META[state.engine] || ENGINE_META.h3_image;
+    document.getElementById('headBadge').textContent = em.badge;
+    document.getElementById('pillEngine').textContent = em.pill;
+    document.getElementById('engHint').textContent = em.hint;
+
+    var pf = document.getElementById('pillGrayFace');
+    pf.textContent = state.gray_face ? '🎭 右侧涂灰脸：开' : '🙂 右侧正常画脸';
+    pf.classList.toggle('active', !!state.gray_face);
+    chkGrayFace.checked = !!state.gray_face;
+
+    document.getElementById('pillBg').textContent = '🎨 背景：' + (BG_META[state.bg_mode] || '随原图');
+    var pres = document.getElementById('pillRes');
+    var hideRes = (state.engine === 'qwen_4way' || state.engine === 'qwen21');
+    pres.style.display = hideRes ? 'none' : '';
+    pres.textContent = '📐 ' + state.res.replace('x', '×');
+    document.getElementById('h3ResField').style.display = hideRes ? 'none' : '';
+
+    document.querySelectorAll('#engChips [data-eng]').forEach(function (b) { b.classList.toggle('on', b.dataset.eng === state.engine); });
+    document.querySelectorAll('#bgChips [data-bg]').forEach(function (b) { b.classList.toggle('on', b.dataset.bg === state.bg_mode); });
+    document.querySelectorAll('#resChips [data-res]').forEach(function (b) { b.classList.toggle('on', b.dataset.res === state.res); });
+  }
+
+  var sheetMask = document.getElementById('sheetMask');
+  document.getElementById('btnSettings').onclick = function () { sheetMask.classList.add('on'); };
+  document.getElementById('sheetClose').onclick = function () { sheetMask.classList.remove('on'); };
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) sheetMask.classList.remove('on'); });
+
+  // ---- 内置角色脸库抽屉（1499 张） ----
+  var plMask = document.getElementById('plMask');
+  var plTitle = document.getElementById('plTitle');
+  var plSearch = document.getElementById('plSearch');
+  var plGrid = document.getElementById('plGrid');
+  var plFoot = document.getElementById('plFoot');
+  var plMore = document.getElementById('plMore');
+  var plState = { open: false, q: '', cat1: '', cat2: '', offset: 0, hasMore: false, loading: false, timer: null, histPushed: false };
+
+  function renderPlCats(elId, list, activeVal, allLabel, onPick) {
+    var el = document.getElementById(elId);
+    if (!list || !list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'flex';
+    el.innerHTML = '';
+    function mk(val, txt) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (val === activeVal ? ' on' : '');
+      b.textContent = txt;
+      b.onclick = function () { onPick(val); };
+      el.appendChild(b);
+    }
+    mk('', allLabel);
+    list.forEach(function (c) { mk(c.name, c.name + ' (' + c.count + ')'); });
+  }
+
+  function closePortraitLib(fromPop) {
+    if (!plState.open) return;
+    plState.open = false;
+    plMask.classList.remove('on');
+    if (!fromPop && plState.histPushed) {
+      plState.histPushed = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      plState.histPushed = false;
+    }
+  }
+  function openPortraitLib() {
+    if (plState.open) return;
+    plState.open = true;
+    plMask.classList.add('on');
+    try { history.pushState({ plOpen: 1 }, ''); plState.histPushed = true; } catch (e) {}
+    if (!plGrid.children.length) loadPortraitLib(true);
+  }
+  window.addEventListener('popstate', function () {
+    if (plState.open) closePortraitLib(true);
+  });
+  document.getElementById('btnPortraitLib').onclick = openPortraitLib;
+  document.getElementById('plClose').onclick = function () { closePortraitLib(false); };
+  plMask.addEventListener('click', function (e) { if (e.target === plMask) closePortraitLib(false); });
+
+  function loadPortraitLib(reset) {
+    if (plState.loading) return;
+    plState.loading = true;
+    var off = reset ? 0 : plState.offset;
+    if (reset) {
+      plGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted);font-size:13px">正在加载角色脸库…</div>';
+      plFoot.style.display = 'none';
+    }
+    var url = '/api/assets/list?kind=portrait&limit=48&offset=' + off
+      + '&cat=' + encodeURIComponent(plState.cat1)
+      + '&cat2=' + encodeURIComponent(plState.cat2)
+      + '&q=' + encodeURIComponent(plState.q);
+    S.api(url).then(function (d) {
+      var list = (d && d.items) || [];
+      var tot = (d && d.total) || 0;
+      plTitle.textContent = '👤 角色脸库（' + tot + '）';
+      if (reset) {
+        renderPlCats('plCats1', d && d.cats, plState.cat1, '全部发长', function (v) { plState.cat1 = v; loadPortraitLib(true); });
+        renderPlCats('plCats2', d && d.cats2, plState.cat2, '全部分区', function (v) { plState.cat2 = v; loadPortraitLib(true); });
+        plGrid.innerHTML = '';
+      }
+      if (reset && !list.length) {
+        plGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--muted);font-size:13px">未找到匹配角色，换个关键词试试</div>';
+      } else {
+        var frag = document.createDocumentFragment();
+        list.forEach(function (it) {
+          var card = document.createElement('div');
+          card.className = 'pl-item';
+          card.title = (it.title || '') + (it.sub ? (' · ' + it.sub) : '');
+          card.innerHTML = '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+            + '<div class="pl-cap">' + S.escHtml(it.title || it.id) + '</div>';
+          card.onclick = function () {
+            statText.textContent = '正在载入角色脸库原图…';
+            closePortraitLib(false);
+            S.api('/api/assets/stage', {
+              method: 'POST',
+              body: JSON.stringify({ rel: it.orig })
+            }).then(function (j) {
+              var nm = j.image;
+              if (!nm) throw new Error('载入失败');
+              var label = (it.title || it.id) + (it.sub ? (' · ' + it.sub) : '');
+              setRef(S.withToken(j.preview_url), nm, '已选角色脸库：' + label + '，点「生成」直接出三视图');
+              statText.textContent = '已选角色：' + label + ' ✓';
+              S.toast('已选角色：' + (it.title || it.id) + ' ✓');
+            }).catch(function (err) {
+              statText.textContent = '载入角色失败：' + err.message;
+              S.toast('载入失败：' + err.message);
+            });
+          };
+          frag.appendChild(card);
+        });
+        plGrid.appendChild(frag);
+      }
+      plState.offset = off + list.length;
+      plState.hasMore = !!(d && d.has_more);
+      plFoot.style.display = plState.hasMore ? '' : 'none';
+    }).catch(function (err) {
+      if (reset) plGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--muted)">加载失败：' + S.escHtml(err.message) + '</div>';
+    }).then(function () {
+      plState.loading = false;
+    });
+  }
+  plMore.onclick = function () { loadPortraitLib(false); };
+  plSearch.addEventListener('input', function () {
+    clearTimeout(plState.timer);
+    plState.timer = setTimeout(function () {
+      plState.q = plSearch.value.trim();
+      loadPortraitLib(true);
+    }, 240);
+  });
+
+  document.getElementById('pillEngine').onclick = function () {
+    var order = ['both', 'h3_image', 'qwen21', 'qwen_4way'];
+    state.engine = order[(order.indexOf(state.engine) + 1) % order.length];
+    saveState(); syncUI();
+    S.toast('已切换：' + ENGINE_META[state.engine].badge);
+  };
+  document.getElementById('pillGrayFace').onclick = function () {
+    state.gray_face = !state.gray_face;
+    saveState(); syncUI();
+    S.toast(state.gray_face ? '已开启：右侧全身面部涂灰防小脸污染' : '已关闭涂灰：右侧全身正常画脸');
+  };
+  document.getElementById('pillBg').onclick = function () {
+    var order = ['auto', 'purple', 'gray', 'white'];
+    state.bg_mode = order[(order.indexOf(state.bg_mode) + 1) % order.length];
+    saveState(); syncUI();
+  };
+  document.getElementById('pillRes').onclick = function () {
+    var order = ['1664x960', '2048x1152', '2560x1440'];
+    state.res = order[(order.indexOf(state.res) + 1) % order.length];
+    saveState(); syncUI();
+  };
+  document.querySelectorAll('#engChips [data-eng]').forEach(function (b) { b.onclick = function () { state.engine = b.dataset.eng; saveState(); syncUI(); }; });
+  document.querySelectorAll('#bgChips [data-bg]').forEach(function (b) { b.onclick = function () { state.bg_mode = b.dataset.bg; saveState(); syncUI(); }; });
+  document.querySelectorAll('#resChips [data-res]').forEach(function (b) { b.onclick = function () { state.res = b.dataset.res; saveState(); syncUI(); }; });
+  chkGrayFace.onchange = function () { state.gray_face = !!chkGrayFace.checked; saveState(); syncUI(); };
+
+  function setRef(url, name, desc) {
+    uploaded = name;
+    refImg.src = url;
+    refImg.style.display = 'block';
+    refPlus.style.display = 'none';
+    refSub.style.display = 'none';
+    refSlot.classList.add('has-img');
+    refTitle.textContent = '已就绪：' + String(name).slice(0, 28);
+    if (desc) refDesc.textContent = desc;
+  }
+
+  refSlot.onclick = function () { fileInput.click(); };
+  fileInput.onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    fileInput.value = '';
+    if (!f) return;
+    statText.textContent = '正在上传来源人物图…';
+    var fd = new FormData();
+    fd.append('file', f);
+    fetch('/api/k2/upload' + (S.token ? '?k=' + encodeURIComponent(S.token) : ''), {
+      method: 'POST', headers: S.token ? { 'X-Token': S.token } : {}, body: fd
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      var nm = j.image || j.name;
+      if (!nm) throw new Error('未返回文件名');
+      setRef(URL.createObjectURL(f), nm, '点「生成」即可按原画风出左特写 + 右三视图设定卡');
+      statText.textContent = '人物图已上传 ✓';
+      S.toast('已上传人物图 ✓');
+    }).catch(function (err) { statText.textContent = '上传失败：' + err.message; });
+  };
+
+  (function autoRelay() {
+    var q = new URLSearchParams(location.search);
+    var job = q.get('job'), idx = q.get('idx');
+    if (!job || idx == null) return;
+    statText.textContent = '正在接力载入人物图…';
+    var previewUrl = S.withToken('/api/job/' + encodeURIComponent(job) + '/view/' + encodeURIComponent(idx) + '?w=800');
+    S.api('/api/k2/prepare', {
+      method: 'POST',
+      body: JSON.stringify({
+        job_id: job, index: Number(idx),
+        filename: q.get('fn') || '', subfolder: q.get('sub') || '', type: q.get('type') || 'output'
+      })
+    }).then(function (j) {
+      var nm = j.image || j.name;
+      if (!nm) throw new Error('准备失败');
+      setRef(previewUrl, nm, '已从图片查看器接力载入，点「生成」直接出角色设定图');
+      statText.textContent = '接力人物图已就绪 ✓';
+    }).catch(function (e) { statText.textContent = '接力失败：' + e.message; });
+  })();
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pend = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pend.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < items.length; i++) {
+      (function (it, idx) {
+        var card = document.createElement('div');
+        card.className = 'st-card';
+        card.innerHTML = '<img src="' + S.withToken(it.thumb || it.url) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-card-meta" style="opacity:1;transform:none"><b>' + S.escHtml(it.label || '角色设定图') + (it.time ? (' · ' + S.escHtml(it.time)) : '') + '</b></div>';
+        card.onclick = function () { lb.open(idx); };
+        frag.appendChild(card);
+      })(items[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (items.length || pend.length) ? 'none' : '';
+    moreWrap.style.display = hasMore ? '' : 'none';
+    countText.textContent = total ? ('共 ' + total + ' 张设定图') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : offset;
+    var startIdx = reset ? 0 : items.length;
+    return S.api('/api/recent?kinds=mj&albums=' + encodeURIComponent('角色图') + '&limit=30&offset=' + off)
+      .then(function (d) {
+        var list = (d && d.items) || [];
+        items = reset ? list : items.concat(list);
+        offset = items.length;
+        hasMore = !!(d && d.has_more);
+        total = (d && d.total) || items.length;
+        renderGallery(startIdx);
+      }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+
+  var PEND_KEY = 'anima_charsheet_pend_v1';
+  function readPend() {
+    try { return (JSON.parse(localStorage.getItem(PEND_KEY) || '[]') || []).filter(function (x) { return Date.now() - (x.ts || 0) < 15 * 60 * 1000; }); } catch (e) { return []; }
+  }
+  function savePend(a) { try { localStorage.setItem(PEND_KEY, JSON.stringify(a)); } catch (e) {} }
+
+  function pollTask(pid, card, label) {
+    savePend(readPend().filter(function (x) { return x.pid !== pid; }).concat([{ pid: pid, label: label, ts: Date.now() }]));
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      if (Date.now() - t0 > 12 * 60 * 1000) {
+        clearInterval(timer);
+        savePend(readPend().filter(function (x) { return x.pid !== pid; }));
+        card.classList.remove('pending'); card.classList.add('failed');
+        card.innerHTML = '<span>等待超时</span>';
+        return;
+      }
+      S.api('/api/k2/poll?pid=' + encodeURIComponent(pid)).then(function (j) {
+        if (j.status === 'done' && j.images && j.images.length) {
+          clearInterval(timer);
+          savePend(readPend().filter(function (x) { return x.pid !== pid; }));
+          card.remove();
+          statText.textContent = label + ' 完成 ✓';
+          S.toast(label + ' 已生成 ✓');
+          loadGallery(true);
+        } else if (j.status === 'error') {
+          clearInterval(timer);
+          savePend(readPend().filter(function (x) { return x.pid !== pid; }));
+          card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + S.escHtml(String(j.error || '生成失败').slice(0, 60)) + '</span>';
+        } else {
+          if (j.has_preview) {
+            var pv = card.querySelector('.st-live-prev');
+            if (!pv) { pv = document.createElement('img'); pv.className = 'st-live-prev'; card.appendChild(pv); }
+            pv.src = S.withToken('/api/live/preview?pid=' + encodeURIComponent(pid) + '&t=' + Math.floor((j.preview_ts || Date.now()) * 10));
+          }
+          if (j.max_steps > 0) {
+            var sp = card.querySelector('span');
+            if (sp) sp.textContent = label + ' · ' + j.step + '/' + j.max_steps + '步';
+          }
+        }
+      }).catch(function () {});
+    }, 2200);
+  }
+
+  btnGo.onclick = function () {
+    if (!uploaded) { statText.textContent = '请先点「+」上传一张人物图'; fileInput.click(); return; }
+    var wh = state.res.split('x');
+    btnGo.disabled = true;
+    statText.textContent = '正在提交角色设定图任务…';
+    S.api('/api/charsheet/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        image: uploaded,
+        engine: state.engine,
+        gray_face: !!state.gray_face,
+        bg_mode: state.bg_mode,
+        extra: promptInput.value.trim(),
+        width: Number(wh[0]) || 2048,
+        height: Number(wh[1]) || 1152
+      })
+    }).then(function (j) {
+      var list = j.tasks || [];
+      emptyEl.style.display = 'none';
+      list.forEach(function (t) {
+        var card = document.createElement('div');
+        card.className = 'st-card pending';
+        card.innerHTML = '<div class="st-spin"></div><span>' + S.escHtml(t.label) + ' 渲染中…</span>';
+        gridEl.insertBefore(card, gridEl.firstChild);
+        pollTask(t.pid, card, t.label);
+      });
+      statText.textContent = '已提交 ' + list.length + ' 项角色设定图任务到 ComfyUI';
+      S.toast('已提交 ' + list.length + ' 项任务 ✓');
+    }).catch(function (e) {
+      statText.textContent = '提交失败：' + e.message;
+      S.toast('提交失败：' + e.message);
+    }).then(function () { btnGo.disabled = false; });
+  };
+
+  syncUI();
+  loadGallery(true).then(function () {
+    readPend().forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.innerHTML = '<div class="st-spin"></div><span>' + S.escHtml(it.label || '角色设定图') + ' 恢复进度…</span>';
+      emptyEl.style.display = 'none';
+      gridEl.insertBefore(card, gridEl.firstChild);
+      pollTask(it.pid, card, it.label || '角色设定图');
+    });
+  });
+})();
+</script>
+</body>
+</html>

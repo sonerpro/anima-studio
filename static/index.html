@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anima 抽卡 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .an-prog-bar { width: 80%; height: 5px; border-radius: 999px; background: var(--line-strong); overflow: hidden; margin-top: 4px; position: relative; z-index: 3; }
+  .an-prog-fill { height: 100%; width: 10%; background: var(--grad); transition: width .35s ease; }
+  .an-cancel-btn {
+    min-height: 28px !important; padding: 0 12px !important; border-radius: 999px !important;
+    border: 1px solid rgba(255,107,107,.5); background: rgba(255,107,107,.16);
+    color: #ff9494; font-size: 11px; font-weight: 600; margin-top: 6px; position: relative; z-index: 3;
+  }
+  .gate-mask {
+    position: fixed; inset: 0; z-index: 200; background: rgba(6,8,14,.88);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .gate-mask.on { display: flex; }
+  .gate-card { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 20px; padding: 20px; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>Anima 抽卡 <span class="st-badge" id="headBadge">四组随机</span></h1>
+    <p class="st-sub" id="headSub">输入主题词一键四路并行抽卡 · 支持实时预览与画廊接力</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有 Anima 抽卡作品</h3>
+    <p>在下方输入任意主题（如：白发、水手服、雨夜），点击「生成」即刻四路出图</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多作品</button>
+  </div>
+</main>
+
+<!-- 底部悬浮工作栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillCount">4 张 · 1 轮</button>
+      <button type="button" class="st-pill active" id="pillRes">📐 896×1344</button>
+      <button type="button" class="st-pill active" id="pillAdult">🔞 18+ 开</button>
+      <button type="button" class="st-pill" id="pillArtist">🎨 画师串：默认</button>
+      <button type="button" class="st-pill" id="pillVision">📷 识图迁移</button>
+      <button type="button" class="st-pill" id="pillInspire">💡 AI 灵感</button>
+    </div>
+    <input type="file" id="anVisFile" accept="image/*" style="display:none">
+    <div class="st-pills" id="inspireBar" style="display:none;padding-bottom:6px"></div>
+    <div class="st-compose">
+      <textarea id="themeInput" class="st-input" rows="1" placeholder="输入主题（如：白发 / 眼镜，白色丝袜 / 学院制服）…"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnPolish" title="AI 扩充二次元抽卡主题词">🪄<span>扩词</span></button>
+        <button type="button" class="st-act-btn" id="btnSettings" title="展开参数与画师库">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">生成</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 输入主题后点「生成」即可四路并行抽卡</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <div class="st-tabs">
+        <button type="button" class="st-tab on" data-tab="basic">抽卡参数</button>
+        <button type="button" class="st-tab" data-tab="artist">画师串库</button>
+      </div>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <div class="st-pane on" id="pane-basic">
+        <div class="st-field">
+          <span class="st-field-label">每轮张数</span>
+          <div class="st-row" id="cntChips">
+            <button type="button" class="chip" data-c="1">1 张</button>
+            <button type="button" class="chip" data-c="2">2 张</button>
+            <button type="button" class="chip on" data-c="4">4 张</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">连续轮数</span>
+          <div class="st-row" id="rndChips">
+            <button type="button" class="chip on" data-rn="1">1 轮</button>
+            <button type="button" class="chip" data-rn="2">2 轮</button>
+            <button type="button" class="chip" data-rn="3">3 轮</button>
+            <input id="inpRounds" type="number" min="1" max="50" placeholder="自定义" style="width:96px">
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">分辨率</span>
+          <select id="selRes" style="width:100%">
+            <option value="896x1344">896×1344（2:3 竖屏）</option>
+            <option value="832x1216">832×1216（竖屏）</option>
+            <option value="1024x1024">1024×1024（方图）</option>
+            <option value="1216x832">1216×832（横屏）</option>
+          </select>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">自定义画师串（可选）</span>
+          <input id="inpArtist" type="text" placeholder="例如：rella / @ciloranko" style="width:100%">
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkAdult" checked>
+            <span>启用 18+ 本地 wildcard 词库（B 套）</span>
+          </label>
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkCloth" checked>
+            <span>随机衣橱服装</span>
+          </label>
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkScene" checked>
+            <span>随机场景环境</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="st-pane" id="pane-artist">
+        <div class="st-row" id="artistGroupBar" style="margin-bottom:8px"></div>
+        <div class="st-row" style="margin-bottom:8px">
+          <button type="button" class="chip" id="btnArtistClear">清除画师串</button>
+          <span class="hint" id="artistPickedHint"></span>
+        </div>
+        <div class="st-style-grid" id="artistGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 口令门 -->
+<div class="gate-mask" id="gateMask">
+  <div class="gate-card">
+    <h2 style="margin:0 0 10px">需要访问口令</h2>
+    <p class="hint" style="margin:0 0 12px">输入服务口令后会自动记住在本设备</p>
+    <input id="gateInput" type="text" placeholder="输入口令" style="width:100%;margin-bottom:12px">
+    <button type="button" class="st-go-btn" id="gateOk" style="width:100%">进入工作台</button>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var STORE_KEY = 'anima_home_studio_v1';
+  var state = {
+    theme: localStorage.getItem('anima_theme') || '白发',
+    count: 4,
+    rounds: 1,
+    resolution: '896x1344',
+    adult: true,
+    random_clothing: true,
+    random_scene: true,
+    artist: ''
+  };
+  try {
+    var sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (sv && typeof sv === 'object') state = Object.assign(state, sv);
+  } catch (e) {}
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var themeInput = document.getElementById('themeInput');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var btnGo = document.getElementById('btnGo');
+
+  themeInput.value = state.theme || '';
+  themeInput.addEventListener('input', function () {
+    state.theme = themeInput.value;
+    saveState();
+    try { localStorage.setItem('anima_theme', state.theme); } catch (e) {}
+  });
+  themeInput.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); startGenerate(); }
+  });
+
+  // 口令检查
+  fetch('/api/health').then(function (r) { return r.json(); }).then(function (h) {
+    if (h && h.require_token && !S.token) {
+      document.getElementById('gateMask').classList.add('on');
+    }
+  }).catch(function () {});
+  document.getElementById('gateOk').onclick = function () {
+    var v = (document.getElementById('gateInput').value || '').trim();
+    if (!v) return;
+    localStorage.setItem('anima_token', v);
+    location.href = '/?k=' + encodeURIComponent(v);
+  };
+
+  function syncPills() {
+    document.getElementById('pillCount').textContent = state.count + ' 张 · ' + state.rounds + ' 轮';
+    document.getElementById('pillRes').textContent = '📐 ' + state.resolution.replace('x', '×');
+    var pa = document.getElementById('pillAdult');
+    pa.textContent = state.adult ? '🔞 18+ 开' : '🔞 18+ 关';
+    pa.classList.toggle('active', !!state.adult);
+    var par = document.getElementById('pillArtist');
+    par.textContent = state.artist ? ('🎨 ' + state.artist.slice(0, 14)) : '🎨 画师串：默认';
+    par.classList.toggle('active', !!state.artist);
+
+    document.querySelectorAll('#cntChips [data-c]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.c) === state.count); });
+    document.querySelectorAll('#rndChips [data-rn]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.rn) === state.rounds); });
+    document.getElementById('selRes').value = state.resolution;
+    document.getElementById('inpArtist').value = state.artist || '';
+    document.getElementById('chkAdult').checked = !!state.adult;
+    document.getElementById('chkCloth').checked = !!state.random_clothing;
+    document.getElementById('chkScene').checked = !!state.random_scene;
+    document.getElementById('artistPickedHint').textContent = state.artist ? ('已选：' + state.artist) : '未指定画师串';
+  }
+
+  var sheetMask = document.getElementById('sheetMask');
+  function openSheet(tab) { sheetMask.classList.add('on'); switchTab(tab || 'basic'); }
+  function closeSheet() { sheetMask.classList.remove('on'); }
+  function switchTab(name) {
+    document.querySelectorAll('.st-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === name); });
+    document.querySelectorAll('.st-pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + name); });
+  }
+  document.querySelectorAll('.st-tab').forEach(function (t) { t.onclick = function () { switchTab(t.dataset.tab); }; });
+  document.getElementById('btnSettings').onclick = function () { openSheet('basic'); };
+  document.getElementById('sheetClose').onclick = closeSheet;
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) closeSheet(); });
+  document.getElementById('pillCount').onclick = function () { state.count = state.count === 4 ? 2 : (state.count === 2 ? 1 : 4); saveState(); syncPills(); };
+  document.getElementById('pillRes').onclick = function () { openSheet('basic'); };
+  document.getElementById('pillAdult').onclick = function () { state.adult = !state.adult; saveState(); syncPills(); };
+  document.getElementById('pillArtist').onclick = function () { openSheet('artist'); };
+  if (S.bindInspireBar) {
+    S.bindInspireBar(document.getElementById('pillInspire'), document.getElementById('inspireBar'), 'anima', function (t) {
+      themeInput.value = t; state.theme = t; saveState();
+      try { localStorage.setItem('anima_theme', t); } catch (e) {}
+    });
+  }
+  document.getElementById('pillVision').onclick = function () { document.getElementById('anVisFile').click(); };
+  document.getElementById('anVisFile').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f || !S.openVisionModal) return;
+    S.openVisionModal({
+      mode: 'anima',
+      file: f,
+      title: '📷 Anima 识图提取主题 & 风格迁移',
+      onApply: function (txt) {
+        themeInput.value = txt; state.theme = txt; saveState();
+        try { localStorage.setItem('anima_theme', txt); } catch (er) {}
+      }
+    });
+  };
+  document.getElementById('btnPolish').onclick = function () {
+    var btn = this;
+    var txt = themeInput.value.trim();
+    if (!txt) { statText.textContent = '先输入 2 个字主题，再点「🪄 扩词」'; themeInput.focus(); return; }
+    btn.disabled = true;
+    statText.textContent = '🪄 AI 正在扩充抽卡主题词…';
+    S.api('/api/ai/polish', {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'anima', prompt: txt })
+    }).then(function (r) {
+      if (r && r.prompt) {
+        themeInput.value = r.prompt; state.theme = r.prompt; saveState();
+        try { localStorage.setItem('anima_theme', r.prompt); } catch (er) {}
+        statText.textContent = '主题已扩充（' + (r.model || 'AI') + '）';
+        S.toast('抽卡主题已扩充 ✓');
+      }
+    }).catch(function (e) { statText.textContent = '扩词失败：' + e.message; })
+      .then(function () { btn.disabled = false; });
+  };
+
+  document.querySelectorAll('#cntChips [data-c]').forEach(function (b) { b.onclick = function () { state.count = Number(b.dataset.c); saveState(); syncPills(); }; });
+  document.querySelectorAll('#rndChips [data-rn]').forEach(function (b) { b.onclick = function () { state.rounds = Number(b.dataset.rn); document.getElementById('inpRounds').value = ''; saveState(); syncPills(); }; });
+  document.getElementById('inpRounds').oninput = function (e) {
+    var v = parseInt(e.target.value, 10);
+    if (v >= 1 && v <= 50) { state.rounds = v; saveState(); syncPills(); }
+  };
+  document.getElementById('selRes').onchange = function (e) { state.resolution = e.target.value; saveState(); syncPills(); };
+  document.getElementById('inpArtist').oninput = function (e) { state.artist = e.target.value.trim(); saveState(); syncPills(); };
+  document.getElementById('chkAdult').onchange = function (e) { state.adult = !!e.target.checked; saveState(); syncPills(); };
+  document.getElementById('chkCloth').onchange = function (e) { state.random_clothing = !!e.target.checked; saveState(); };
+  document.getElementById('chkScene').onchange = function (e) { state.random_scene = !!e.target.checked; saveState(); };
+  document.getElementById('btnArtistClear').onclick = function () { state.artist = ''; saveState(); syncPills(); };
+
+  // 加载画师串库
+  var artistGroups = [], curAg = 0;
+  function renderArtists() {
+    var g = artistGroups[curAg];
+    if (!g) return;
+    var grid = document.getElementById('artistGrid');
+    grid.innerHTML = (g.items || []).map(function (it, i) {
+      var src = it.thumb_sm || it.our_sm || it.thumb || it.our || '';
+      var img = src ? '<img src="' + S.withToken(src) + '" loading="lazy">' : '<div class="st-style-ph"></div>';
+      var tag = it.artist || ('#' + (i + 1));
+      var on = state.artist && state.artist === tag;
+      return '<div class="st-style-item' + (on ? ' on' : '') + '" data-atag="' + tag.replace(/"/g, '&quot;') + '">' + img
+        + '<div class="st-style-name">' + tag + '</div></div>';
+    }).join('');
+    grid.querySelectorAll('[data-atag]').forEach(function (el) {
+      el.onclick = function () {
+        state.artist = state.artist === el.dataset.atag ? '' : el.dataset.atag;
+        saveState(); syncPills(); renderArtists();
+      };
+    });
+  }
+  S.api('/api/krea2/artist-styles').then(function (j) {
+    artistGroups = j.groups || [];
+    var bar = document.getElementById('artistGroupBar');
+    bar.innerHTML = artistGroups.map(function (g, i) {
+      return '<button type="button" class="chip' + (i === 0 ? ' on' : '') + '" data-ag="' + i + '">' + g.name + '</button>';
+    }).join('');
+    bar.querySelectorAll('[data-ag]').forEach(function (b) {
+      b.onclick = function () {
+        curAg = Number(b.dataset.ag);
+        bar.querySelectorAll('[data-ag]').forEach(function (x) { x.classList.toggle('on', x === b); });
+        renderArtists();
+      };
+    });
+    renderArtists();
+  }).catch(function () {});
+
+  // 作品流 + Lightbox
+  var galleryItems = [], galleryOffset = 0, galleryHasMore = false, galleryTotal = 0;
+  var pendingVariantRef = null;
+  function applyVariantFill(info) {
+    if (!info || !info.prompt) return;
+    themeInput.value = info.prompt;
+    state.theme = info.prompt;
+    saveState();
+    pendingVariantRef = (info.variant_id && info.item_id)
+      ? { variant_id: info.variant_id, item_id: info.item_id } : null;
+    statText.textContent = '✨ 已载入创意变体（' + (info.direction || 'Anima') + '），点「生成」即可关联原图';
+    themeInput.focus();
+  }
+  var lb = S.createLightbox({
+    aiMode: 'anima',
+    getItems: function () { return galleryItems; },
+    onReuse: function (txt) { if (txt) { themeInput.value = txt.slice(0, 60); state.theme = themeInput.value; saveState(); } },
+    onFillVariant: applyVariantFill,
+    onNotify: function (m) { statText.textContent = m; }
+  });
+  var _relayAnima = S.consumeRelay ? S.consumeRelay('anima') : null;
+  if (_relayAnima) applyVariantFill(_relayAnima);
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < galleryItems.length; i++) {
+      (function (it, idx) {
+        var div = document.createElement('div');
+        div.className = 'st-card';
+        div.innerHTML = '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-card-meta"><b>' + (it.label || 'Anima') + ' · ' + (it.time || '') + '</b></div>';
+        div.onclick = function () { lb.open(idx); };
+        frag.appendChild(div);
+      })(galleryItems[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (galleryItems.length || pendingNodes.length) ? 'none' : '';
+    moreWrap.style.display = galleryHasMore ? '' : 'none';
+    countText.textContent = galleryTotal ? ('共 ' + galleryTotal + ' 张作品') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : galleryOffset;
+    var startIdx = reset ? 0 : galleryItems.length;
+    return S.api('/api/recent?kinds=anima&limit=36&offset=' + off).then(function (d) {
+      var list = (d && d.items) || [];
+      galleryItems = reset ? list : galleryItems.concat(list);
+      galleryOffset = galleryItems.length;
+      galleryHasMore = !!(d && d.has_more);
+      galleryTotal = (d && d.total) || galleryItems.length;
+      renderGallery(startIdx);
+    }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); statText.textContent = '已刷新作品流'; };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+
+  // 任务追踪 + 实时预览
+  var activeTimer = null;
+  function trackJob(jobId) {
+    if (activeTimer) clearInterval(activeTimer);
+    emptyEl.style.display = 'none';
+    var card = gridEl.querySelector('.st-card.pending[data-jid="' + jobId + '"]');
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.dataset.jid = jobId;
+      card.innerHTML = '<div class="st-spin"></div><span data-st>排队中…</span>'
+        + '<div class="an-prog-bar"><div class="an-prog-fill" data-pf></div></div>'
+        + '<button type="button" class="an-cancel-btn" data-can>取消</button>';
+      card.querySelector('[data-can]').onclick = function (e) {
+        e.stopPropagation();
+        S.api('/api/job/' + jobId + '/cancel', { method: 'POST' }).then(function () { statText.textContent = '已请求取消'; }).catch(function () {});
+      };
+      gridEl.insertBefore(card, gridEl.firstChild);
+    }
+
+    function tick() {
+      S.api('/api/job/' + jobId).then(function (job) {
+        var pct = Math.max(8, Math.round((job.progress || 0) * 100));
+        var stSpan = card.querySelector('[data-st]');
+        var pf = card.querySelector('[data-pf]');
+        if (stSpan) stSpan.textContent = (job.stage || '抽卡中') + ' · ' + (job.done_images || 0) + '/' + (job.total_images || job.count || 4);
+        if (pf) pf.style.width = pct + '%';
+        statText.textContent = (job.stage || '抽卡中') + ' · ' + pct + '%';
+
+        // 拉取实时预览帧
+        S.api('/api/live/progress').then(function (lv) {
+          if (lv && lv.has_preview) {
+            var pv = card.querySelector('.st-live-prev');
+            if (!pv) { pv = document.createElement('img'); pv.className = 'st-live-prev'; card.appendChild(pv); }
+            pv.src = S.withToken('/api/live/preview?t=' + Math.floor((lv.preview_ts || Date.now()) * 10));
+          }
+        }).catch(function () {});
+
+        if (job.status === 'done') {
+          clearInterval(activeTimer); activeTimer = null;
+          card.remove(); btnGo.disabled = false;
+          statText.textContent = 'Anima 抽卡完成！';
+          loadGallery(true);
+        } else if (job.status === 'error' || job.status === 'cancelled') {
+          clearInterval(activeTimer); activeTimer = null;
+          card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + (job.error || '已取消') + '</span>';
+          btnGo.disabled = false;
+        }
+      }).catch(function () {});
+    }
+    tick();
+    activeTimer = setInterval(tick, 2200);
+  }
+
+  function startGenerate() {
+    var theme = themeInput.value.trim();
+    if (!theme) { statText.textContent = '请先输入一个主题词'; themeInput.focus(); return; }
+    btnGo.disabled = true;
+    statText.textContent = '提交 Anima 四路抽卡任务中…';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    S.api('/api/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        theme: theme,
+        artist: state.artist || '',
+        adult: !!state.adult,
+        gender: 'female',
+        count: state.count,
+        rounds: state.rounds,
+        resolution: state.resolution,
+        rewrite: 'quick',
+        blender: false,
+        random_clothing: !!state.random_clothing,
+        random_scene: !!state.random_scene,
+        style: '',
+        variant_id: pendingVariantRef ? pendingVariantRef.variant_id : '',
+        variant_item_id: pendingVariantRef ? pendingVariantRef.item_id : ''
+      })
+    }).then(function (job) {
+      pendingVariantRef = null;
+      trackJob(job.id);
+    }).catch(function (e) {
+      btnGo.disabled = false;
+      statText.textContent = '发起失败：' + e.message;
+    });
+  }
+  btnGo.onclick = startGenerate;
+
+  syncPills();
+  loadGallery(true).then(function () {
+    S.api('/api/jobs?limit=1&kind=anima').then(function (r) {
+      var j = (r && r.jobs && r.jobs[0]) || null;
+      if (j && (j.status === 'running' || j.status === 'queued')) {
+        btnGo.disabled = true;
+        trackJob(j.id);
+      }
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

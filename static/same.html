@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>同人四组 · Anima</title>
+<link rel="stylesheet" href="/static/gallery.css?v=20261121a">
+<style>
+  :root{--bg:#0a0a0f;--card:#15161d;--card2:#1b1d25;--line:rgba(255,255,255,.11);
+        --text:#eef1f6;--muted:#9aa3b2}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang SC",
+       "Microsoft YaHei",system-ui,sans-serif;
+       padding:calc(10px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:10px;padding:6px 0 12px}
+  header h1{margin:0;font-size:var(--fs-xl)}
+  header p{margin:2px 0 0;font-size:var(--fs-sm);color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 8px;font-size:var(--fs-base)}
+  .hint{font-size:var(--fs-sm);color:var(--muted);line-height:1.5}
+  .row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .chip{height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);
+        background:var(--card2);color:var(--text);font-size:var(--fs-md)}
+  input[type=text]{width:100%;height:42px;border-radius:11px;padding:0 12px;font-size:var(--fs-md);
+        border:1px solid var(--line);background:var(--card2);color:var(--text)}
+  #sameGo{flex:1;height:50px;border:0;border-radius:13px;font-size:var(--fs-base);font-weight:600;color:#fff;
+        background:linear-gradient(100deg,#ff5c8a,#ff7a6a 55%,#ffa06a)}
+  #sameGo:disabled{filter:grayscale(.6) brightness(.7)}
+  img{max-width:100%;border-radius:12px;display:block}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .grid4 img{width:100%;aspect-ratio:3/4;object-fit:cover}
+  .sw{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);color:#c9cfda;margin-top:10px}
+  .sw input{width:18px;height:18px}
+</style>
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>同人四组</h1>
+    <p>一张参考图 → 4 张同角色不同背景</p>
+  </div>
+</header>
+
+<section class="card" id="refCard">
+  <h2>参考图</h2>
+  <p class="hint" id="refName">还没选图</p>
+  <img id="refImg" alt="" style="display:none;margin-top:8px;max-height:32vh;object-fit:contain">
+  <div class="row">
+    <button class="chip" id="pickBtn" type="button">选择图片</button>
+    <input type="file" id="file" accept="image/*" style="display:none">
+  </div>
+</section>
+
+<section class="card">
+  <h2>画师串（可选）</h2>
+  <p class="hint">点缩略图选画师；会加到 4 条编辑指令前面。留空则不加。</p>
+  <textarea id="artistBox" rows="2" placeholder="@artist 或 artist:xxx"></textarea>
+  <div id="artistLib"></div>
+</section>
+
+<section class="card">
+  <h2>场景约束</h2>
+  <input id="constraint" type="text" value="全部室外，避免室内重复">
+  <label class="sw"><input type="checkbox" id="fast" checked> 极速（4 步 lightning，约 1 分钟出 4 张）</label>
+  <div class="row">
+    <button id="sameGo" type="button" disabled>生成 4 张</button>
+  </div>
+  <p class="hint" id="stat"></p>
+</section>
+
+<section class="card" id="outCard" style="display:none">
+  <h2>结果</h2>
+  <div class="grid4" id="outGrid"></div>
+  <p class="hint" id="prompts"></p>
+</section>
+
+<script src="/static/nav.js"></script>
+<script src="/static/artistlib.js"></script>
+<script>
+(function () {
+  var _K = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  if (window.ArtistLib) ArtistLib.mount({ boxId: 'artistLib', target: '#artistBox', token: _K });
+  var TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  var $ = function (s) { return document.querySelector(s); };
+  function withToken(u) { if (!TOKEN) return u; return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(TOKEN); }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Token': TOKEN }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+  var fileEl = $('#file'), pickEl = $('#pickBtn'), refName = $('#refName'), refImg = $('#refImg'),
+      goEl = $('#sameGo'), statEl = $('#stat'), outCard = $('#outCard'), outGrid = $('#outGrid'),
+      promptsEl = $('#prompts'), fastEl = $('#fast'), cstEl = $('#constraint');
+  var uploaded = '', timer = null;
+
+  function setRef(src, label) {
+    refImg.src = src; refImg.style.display = 'block';
+    refName.textContent = label || '已就绪';
+    goEl.disabled = false;
+  }
+
+  pickEl.addEventListener('click', function () { fileEl.click(); });
+  fileEl.addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    goEl.disabled = true;
+    statEl.textContent = '上传中…';
+    var fd = new FormData();
+    fd.append('file', f, f.name);
+    fetch(withToken('/api/k2/upload'), { method: 'POST', body: fd, headers: { 'X-Token': TOKEN } })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status)); return j; }); })
+      .then(function (j) {
+        uploaded = j.name;
+        setRef(URL.createObjectURL(f), j.name);
+        statEl.textContent = '参考图已就绪';
+      })
+      .catch(function (e) { statEl.textContent = '上传失败：' + e.message; });
+  });
+
+  function poll(pid) {
+    var t0 = Date.now();
+    clearInterval(timer);
+    timer = setInterval(function () {
+      if (Date.now() - t0 > 15 * 60 * 1000) {
+        clearInterval(timer); goEl.disabled = false;
+        statEl.textContent = '超时了，稍后到画廊找结果'; return;
+      }
+      api('/api/k2/poll?pid=' + encodeURIComponent(pid)).then(function (j) {
+        if (j.status === 'done') {
+          clearInterval(timer); goEl.disabled = false;
+          statEl.textContent = '完成';
+          outCard.style.display = '';
+          outGrid.innerHTML = '';
+          (j.images || []).forEach(function (im) {
+            var img = document.createElement('img');
+            img.src = withToken(im.url);
+            outGrid.appendChild(img);
+          });
+        } else if (j.status === 'error') {
+          clearInterval(timer); goEl.disabled = false;
+          statEl.textContent = '失败：' + String(j.error || '').slice(0, 90);
+        } else {
+          statEl.textContent = '生成中… ' + Math.round((Date.now() - t0) / 1000) + 's（4 张一起出）';
+        }
+      }).catch(function () {});
+    }, 3000);
+  }
+
+  goEl.addEventListener('click', function () {
+    if (!uploaded) { statEl.textContent = '先选参考图'; return; }
+    goEl.disabled = true;
+    outCard.style.display = 'none';
+    statEl.textContent = '提交中…';
+    api('/api/same/start', {
+      method: 'POST',
+      body: JSON.stringify({ image: uploaded, constraint: cstEl.value.trim(),
+                        artist: (document.getElementById('artistBox') || {}).value || '',
+                        fast: !!fastEl.checked })
+    }).then(function (j) {
+      statEl.textContent = '已排队，等待出图…';
+      promptsEl.textContent = (j.prompts || []).join(' ／ ');
+      poll(j.pid);
+    }).catch(function (e) {
+      goEl.disabled = false;
+      statEl.textContent = '提交失败：' + e.message;
+    });
+  });
+
+  // 从画廊带图进来
+  (function auto() {
+    var q = new URLSearchParams(location.search);
+    var job = q.get('job'), idx = q.get('idx');
+    if (!job || !idx) return;
+    var fn = q.get('fn') || '', sub = q.get('sub') || '', typ = q.get('type') || 'output';
+    refImg.src = withToken('/api/job/' + encodeURIComponent(job) + '/img/' + encodeURIComponent(idx) + '?w=1200');
+    refImg.style.display = 'block';
+    refName.textContent = job + ' 第 ' + idx + ' 张';
+    goEl.disabled = true;
+    statEl.textContent = '正在准备参考图…';
+    api('/api/same/start', {
+      method: 'POST',
+      body: JSON.stringify({ job_id: job, index: Number(idx), filename: fn, subfolder: sub,
+                             type: typ, constraint: cstEl.value.trim(), fast: !!fastEl.checked })
+    }).then(function (j) {
+      uploaded = j.image;
+      goEl.disabled = false;
+      statEl.textContent = '已用这张图开跑…';
+      promptsEl.textContent = (j.prompts || []).join(' ／ ');
+      poll(j.pid);
+    }).catch(function (e) {
+      goEl.disabled = true;
+      statEl.textContent = '提交失败：' + e.message;
+    });
+  })();
+})();
+</script>
+</body>
+</html>

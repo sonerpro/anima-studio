@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>全站画廊 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body class="st-body st-no-dock">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>全站画廊 <span class="st-badge" id="galTotal">加载中</span></h1>
+    <p class="st-sub" id="galSub">点击任意作品可查看大图、复制词、一键送去漫转真或 H3 视频</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnSelect" title="批量选择删除">☑</button>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新画廊">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-filter-bar" id="filterBar">
+    <button type="button" class="chip on" data-f="all">全部</button>
+    <button type="button" class="chip" data-f="krea2">Krea2 动漫</button>
+    <button type="button" class="chip" data-f="anima">Anima 抽卡</button>
+    <button type="button" class="chip" data-f="mj">MJ 4.5</button>
+    <button type="button" class="chip" data-f="v6">Anima V6</button>
+    <button type="button" class="chip" data-f="k2real">漫转真</button>
+    <button type="button" class="chip" data-f="moss_final">MOSS 收官流</button>
+    <button type="button" class="chip" data-f="qwen21">Qwen2.1 9步</button>
+    <button type="button" class="chip" data-f="charsheet">角色图</button>
+    <button type="button" class="chip" data-f="h3">H3 视频</button>
+    <button type="button" class="chip" data-f="upscale">放大</button>
+  </div>
+
+  <div class="st-row" id="selBar" style="display:none;margin-bottom:12px;justify-content:space-between">
+    <span class="hint" id="selCount">已选 0 张</span>
+    <div class="st-row">
+      <button type="button" class="chip" id="btnDelSel" style="border-color:rgba(255,107,107,.5);color:#ff6b6b">删除选中</button>
+      <button type="button" class="chip" id="btnSelCancel">退出选择</button>
+    </div>
+  </div>
+
+  <div class="st-grid" id="galGrid"></div>
+  <div class="st-empty" id="galEmpty" style="display:none">
+    <h3>该分类下还没有作品</h3>
+    <p>切换上方分类，或去创作页生成新作品</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多</button>
+  </div>
+</main>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var FILTERS = {
+    all:     { kinds: '', albums: '' },
+    krea2:   { kinds: 'mj', albums: 'Krea2 动漫' },
+    anima:   { kinds: 'anima', albums: '' },
+    mj:      { kinds: 'mj', albums: 'MJ 4.5' },
+    v6:      { kinds: 'v6', albums: '' },
+    k2real:    { kinds: 'mj', albums: '漫转真' },
+    moss_final: { kinds: 'mj', albums: 'MOSS 收官流' },
+    qwen21:     { kinds: 'mj', albums: 'Qwen2.1 9步' },
+    charsheet: { kinds: 'mj', albums: '角色图' },
+    h3:        { kinds: '', albums: 'H3 视频,视频' },
+    upscale: { kinds: 'upscale', albums: '' }
+  };
+
+  var curFilter = 'all', items = [], offset = 0, hasMore = false, total = 0;
+  var selectMode = false, selected = {};
+
+  var gridEl = document.getElementById('galGrid');
+  var emptyEl = document.getElementById('galEmpty');
+  var moreWrap = document.getElementById('moreWrap');
+  var totalEl = document.getElementById('galTotal');
+  var subEl = document.getElementById('galSub');
+  var selBar = document.getElementById('selBar');
+  var selCount = document.getElementById('selCount');
+
+  var lb = S.createLightbox({
+    getItems: function () { return items; },
+    onNotify: function (m) { subEl.textContent = m; }
+  });
+
+  function keyOf(it) { return (it.job_id || '') + ':' + (it.index != null ? it.index : 0); }
+
+  function render(startIdx) {
+    gridEl.classList.toggle('st-select-mode', selectMode);
+    var frag = document.createDocumentFragment();
+    if (!startIdx) gridEl.innerHTML = '';
+    for (var i = startIdx || 0; i < items.length; i++) {
+      (function (it, idx) {
+        var k = keyOf(it);
+        var card = document.createElement('div');
+        card.className = 'st-card' + (selected[k] ? ' selected' : '');
+        card.innerHTML = '<div class="st-card-chk">' + (selected[k] ? '✓' : '') + '</div>'
+          + '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + (it.is_video ? '<div class="st-vid-play">▶</div>' : '')
+          + '<div class="st-card-meta"><b>' + (it.label || '作品') + ' · ' + (it.time || '') + '</b></div>';
+        card.onclick = function () {
+          if (selectMode) {
+            if (selected[k]) delete selected[k]; else selected[k] = it;
+            updateSelCount();
+            card.classList.toggle('selected', !!selected[k]);
+            card.querySelector('.st-card-chk').textContent = selected[k] ? '✓' : '';
+          } else {
+            lb.open(idx);
+          }
+        };
+        frag.appendChild(card);
+      })(items[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = items.length ? 'none' : '';
+    moreWrap.style.display = hasMore ? '' : 'none';
+    totalEl.textContent = '共 ' + total + ' 张';
+  }
+
+  function updateSelCount() {
+    var n = Object.keys(selected).length;
+    selCount.textContent = '已选 ' + n + ' 张';
+    document.getElementById('btnDelSel').disabled = n === 0;
+  }
+
+  function load(reset) {
+    var f = FILTERS[curFilter] || FILTERS.all;
+    var off = reset ? 0 : offset;
+    var startIdx = reset ? 0 : items.length;
+    var q = '/api/recent?limit=48&offset=' + off
+      + (f.kinds ? '&kinds=' + encodeURIComponent(f.kinds) : '')
+      + (f.albums ? '&albums=' + encodeURIComponent(f.albums) : '');
+    return S.api(q).then(function (d) {
+      var list = (d && d.items) || [];
+      items = reset ? list : items.concat(list);
+      offset = items.length;
+      hasMore = !!(d && d.has_more);
+      total = (d && d.total) || items.length;
+      render(startIdx);
+    }).catch(function (e) { subEl.textContent = '加载失败：' + e.message; });
+  }
+
+  document.getElementById('filterBar').onclick = function (e) {
+    var b = e.target.closest('[data-f]');
+    if (!b) return;
+    curFilter = b.dataset.f;
+    this.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    selected = {}; updateSelCount();
+    load(true);
+  };
+  document.getElementById('btnMore').onclick = function () { load(false); };
+  document.getElementById('btnRefresh').onclick = function () { load(true); };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return load(false); });
+  document.getElementById('btnSelect').onclick = function () {
+    selectMode = !selectMode;
+    selected = {};
+    selBar.style.display = selectMode ? 'flex' : 'none';
+    updateSelCount(); render();
+  };
+  document.getElementById('btnSelCancel').onclick = function () {
+    selectMode = false; selected = {};
+    selBar.style.display = 'none';
+    render();
+  };
+  document.getElementById('btnDelSel').onclick = function () {
+    var list = Object.keys(selected).map(function (k) {
+      var it = selected[k];
+      return { job_id: it.job_id, index: it.index };
+    });
+    if (!list.length || !confirm('确认删除选中的 ' + list.length + ' 张图片？')) return;
+    S.api('/api/gallery/delete', { method: 'POST', body: JSON.stringify({ items: list }) })
+      .then(function () {
+        selectMode = false; selected = {}; selBar.style.display = 'none';
+        subEl.textContent = '已删除 ' + list.length + ' 张';
+        load(true);
+      }).catch(function (e) { subEl.textContent = '删除失败：' + e.message; });
+  };
+
+  load(true);
+})();
+</script>
+</body>
+</html>

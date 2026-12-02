@@ -1,0 +1,228 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MOSS 一采</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --card2:#1e2229; --line:#272c35;
+    --text:#e9edf3; --dim:#8b94a3; --accent:#4fc3a1; --accent2:#2f8f75;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       padding:0 0 calc(78px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+         background:rgba(15,17,21,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:var(--fs-lg);letter-spacing:.5px}
+  header p{margin:3px 0 0;font-size:var(--fs-xs);color:var(--dim)}
+  main{padding:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:var(--fs-md);color:var(--dim);font-weight:600;letter-spacing:.4px}
+  textarea{width:100%;min-height:150px;resize:vertical;background:var(--card2);color:var(--text);
+           border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.6 inherit}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .seg button{border:0;background:transparent;color:var(--dim);padding:10px 14px;font-size:var(--fs-sm);font-weight:600}
+  .seg button.on{background:var(--accent);color:#08120e}
+  .hint{font-size:var(--fs-xs);color:var(--dim)}
+  #go{width:100%;margin-top:4px;border:0;border-radius:14px;padding:15px;font-size:var(--fs-lg);font-weight:700;
+      color:#08120e;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  #go:disabled{opacity:.55}
+  #status{margin-top:10px;font-size:var(--fs-sm);color:var(--dim);min-height:19px}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+  .grid img{width:100%;border-radius:14px;display:block;background:#000}
+  .meta{font-size:var(--fs-xs);color:var(--dim);margin-top:6px}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;
+          padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+          background:rgba(15,17,21,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .tabbar a{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+            padding:9px 0;border-radius:12px;color:var(--dim);text-decoration:none;font-size:var(--fs-sm)}
+  .tabbar a.on{color:var(--text);background:var(--card2);font-weight:700}
+  .tabbar a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;
+                stroke-linecap:round;stroke-linejoin:round}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);
+         padding:10px 16px;border-radius:999px;background:#22262e;color:#fff;font-size:var(--fs-sm);
+         opacity:0;pointer-events:none;transition:.18s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<link rel="stylesheet" href="/static/gallery.css?v=20261121a">
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<header>
+  <h1>MOSS 一采</h1>
+  <p>单独跑一采：MOSS 8 步 + 真人增强，不进 Krea2 二采</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>提示词</h2>
+    <textarea id="prompt" placeholder="写一整段中文描述：人物、姿势、服装、场景、光线。"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="hint" id="clear" style="background:var(--card2);border:1px solid var(--line);
+        color:var(--dim);border-radius:10px;padding:8px 12px">清空</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>画幅</h2>
+    <div class="row seg" id="ratios"></div>
+    <div class="row" style="margin-top:12px">
+      <span class="hint">张数</span>
+      <div class="seg" id="counts">
+        <button data-n="1" class="on" type="button">1</button>
+        <button data-n="2" type="button">2</button>
+      </div>
+      <span class="hint">单张约 8 秒</span>
+    </div>
+  </section>
+
+  <button id="go" type="button">生成</button>
+  <div id="status"></div>
+
+  <section class="card" id="resultCard" style="display:none;margin-top:12px">
+    <h2>结果</h2>
+    <div class="grid" id="result"></div>
+    <p class="meta" id="resultMeta"></p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<nav class="tabbar">
+  <a id="tabAnima" href="/"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.1 5.4L19.5 11l-5.4 2.1L12 18.5l-2.1-5.4L4.5 11l5.4-2.1z"/></svg>Anima</a>
+  <a id="tabMj" href="/mj"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2.2-.9 2.2-2 0-1.1-.9-1.8-1.8-1.8h-.9c-.6 0-1-.4-1-1s.4-1 1-1h2.6c2.4 0 4.4-2 4.4-4.4C18.5 6 15.5 3.5 12 3.5z"/></svg>MJ 4.5</a>
+  <a id="tabMoss" class="on" href="/moss"><svg viewBox="0 0 24 24"><path d="M4.5 17.5c2.6 0 4.2-1.9 4.2-4.4 0-2.7-2.1-5-4.2-5"/><path d="M9.6 15.6c2.6 0 4.2-1.9 4.2-4.4 0-2.7-2.1-5-4.2-5"/><path d="M14.7 13.7c2.6 0 4.2-1.9 4.2-4.4 0-2.7-2.1-5-4.2-5"/><path d="M3.5 19h17"/></svg>MOSS</a>
+  <a id="tabUp" href="/upscale"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15.2 15.2 20 20M10.5 8.2v4.6M8.2 10.5h4.6"/></svg>放大</a>
+  <a id="tabVid" href="/video"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M16 11l5-3v8l-5-3z"/></svg>视频</a>
+</nav>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var TOKEN_KEY = 'anima_token';
+  var K = new URLSearchParams(location.search).get('k') || localStorage.getItem(TOKEN_KEY) || '';
+  if (K) localStorage.setItem(TOKEN_KEY, K);
+  var qs = K ? ('?k=' + encodeURIComponent(K)) : '';
+  ['tabAnima', 'tabMj', 'tabUp', 'tabVid'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.href = el.getAttribute('href') + qs;
+  });
+
+  var RATIOS = [['9:16', '9:16'], ['3:4', '3:4'], ['1:1', '1:1'], ['16:9', '16:9'], ['2:3', '2:3']];
+  var ratio = localStorage.getItem('moss_ratio') || '9:16';
+  var count = Number(localStorage.getItem('moss_count') || 1);
+  var currentJob = null, timer = null;
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Token': K }, opts.headers || {});
+    return fetch(path + (path.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(K), opts)
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+          return j;
+        });
+      });
+  }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  // 画幅
+  var ratioBox = $('ratios');
+  RATIOS.forEach(function (r) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = r[1]; b.dataset.r = r[0];
+    b.className = (r[0] === ratio) ? 'on' : '';
+    b.onclick = function () {
+      ratio = r[0]; localStorage.setItem('moss_ratio', ratio);
+      Array.prototype.forEach.call(ratioBox.children, function (x) { x.classList.toggle('on', x === b); });
+    };
+    ratioBox.appendChild(b);
+  });
+
+  // 张数
+  Array.prototype.forEach.call($('counts').children, function (b) {
+    b.onclick = function () {
+      count = Number(b.dataset.n);
+      localStorage.setItem('moss_count', String(count));
+      Array.prototype.forEach.call($('counts').children, function (x) { x.classList.toggle('on', x === b); });
+    };
+  });
+  if (count === 2) $('counts').querySelector('[data-n="2"]').click();
+
+  var promptEl = $('prompt');
+  promptEl.value = localStorage.getItem('moss_prompt') || '';
+  promptEl.addEventListener('input', function () { localStorage.setItem('moss_prompt', promptEl.value); });
+  $('clear').onclick = function () { promptEl.value = ''; localStorage.setItem('moss_prompt', ''); promptEl.focus(); };
+
+  function paint(job) {
+    var box = $('result');
+    box.innerHTML = '';
+    (job.images || []).forEach(function (im) {
+      var img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = '/api/job/' + job.id + '/view/' + im.index + '?w=1400&k=' + encodeURIComponent(K);
+      img.onclick = function () {
+        location.href = '/api/job/' + job.id + '/img/' + im.index + '?dl=1&k=' + encodeURIComponent(K);
+      };
+      box.appendChild(img);
+    });
+    $('resultCard').style.display = (job.images || []).length ? '' : 'none';
+    $('resultMeta').textContent = job.images && job.images.length
+      ? ('共 ' + job.images.length + ' 张 · 点图可保存原图')
+      : '';
+  }
+
+  function poll(id) {
+    clearInterval(timer);
+    timer = setInterval(function () {
+      api('/api/job/' + id).then(function (job) {
+        currentJob = job;
+        $('status').textContent = job.stage || job.status || '';
+        if ((job.images || []).length) paint(job);
+        if (job.status === 'done' || job.status === 'error') {
+          clearInterval(timer);
+          $('go').disabled = false; $('go').textContent = '生成';
+          if (job.status === 'error') toast('失败：' + (job.error || '未知错误'));
+        }
+      }).catch(function (e) {
+        clearInterval(timer);
+        $('go').disabled = false; $('go').textContent = '生成';
+        toast('查询失败：' + e.message);
+      });
+    }, 2000);
+  }
+
+  $('go').onclick = function () {
+    var text = promptEl.value.trim();
+    if (!text) { toast('先写提示词'); promptEl.focus(); return; }
+    $('go').disabled = true; $('go').textContent = '生成中…';
+    $('resultCard').style.display = 'none';
+    $('status').textContent = '提交中…';
+    api('/api/mj/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: text, count: count, ratio: ratio, flow: 'moss1',
+        upscale_on: false, fast: false
+      })
+    }).then(function (job) {
+      $('status').textContent = '排队中…';
+      poll(job.id);
+    }).catch(function (e) {
+      $('go').disabled = false; $('go').textContent = '生成';
+      $('status').textContent = '';
+      toast('提交失败：' + e.message);
+    });
+  };
+})();
+</script>
+<script src="/static/gallery.js?v=20261123c"></script>
+<script src="/static/nav.js"></script>
+</body>
+</html>

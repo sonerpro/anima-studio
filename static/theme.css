@@ -1,0 +1,366 @@
+/* ==========================================================================
+   Anima Studio 统一主题 · theme.css  (v4 · 2026-11-29 视觉精修版)
+   ========================================================================== */
+
+:root {
+  /* —— 表面与三点柔和极光底色（衬托磨砂玻璃通透感） —— */
+  --bg: #07080e;
+  --bg-glow:
+    radial-gradient(ellipse 80% 420px at 20% -80px, rgba(255, 88, 136, .18), transparent 70%),
+    radial-gradient(ellipse 65% 380px at 88% 22%, rgba(124, 92, 255, .15), transparent 72%),
+    radial-gradient(ellipse 75% 420px at 32% 96%, rgba(255, 148, 102, .12), transparent 72%);
+  --card: rgba(19, 21, 33, .62);
+  --card2: rgba(255, 255, 255, .075);
+  --line: rgba(255, 255, 255, .11);
+  --line-strong: rgba(255, 255, 255, .19);
+  --glass-dock: rgba(16, 18, 30, .70);
+  --glass-sheet: rgba(16, 18, 30, .82);
+  --glass-border: rgba(255, 255, 255, .18);
+  --glass-rim: rgba(255, 255, 255, .22);
+  --glass-blur: blur(14px) saturate(155%);
+  --dock-fade: linear-gradient(180deg, transparent 0%, rgba(7, 8, 14, .46) 100%);
+
+  /* —— 文字 —— */
+  --text: #f1f3f9;
+  --muted: #949ab0;
+  --dim: #949ab0;
+
+  /* —— 强调色 —— */
+  --accent: #ff5888;
+  --accent-2: #ff9966;
+  --accent-soft: rgba(255, 88, 136, .14);
+  --accent-line: rgba(255, 88, 136, .52);
+  --accent-ink: #ffffff;
+  --accent-text: #ffd6e3;
+  --grad: linear-gradient(108deg, #ff4b84 0%, #ff7468 54%, #ffa162 100%);
+
+  /* —— 状态 —— */
+  --ok: #4ade80;
+  --bad: #ff6b6b;
+
+  /* —— 圆角 —— */
+  --r: 20px;
+  --r-sm: 14px;
+  --r-xs: 11px;
+  --r-pill: 999px;
+
+  /* —— 间距 —— */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px;
+
+  /* —— 字号刻度 —— */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 20px;
+  --fs-display: 28px;
+
+  /* —— 尺寸 —— */
+  --container: 1080px;
+  --tap: 44px;
+  --bar-h: 58px;
+  --pad-card: 18px;
+
+  /* —— 动效 —— */
+  --dur: .18s;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* —— 阴影与表面高光 —— */
+  --shadow: 0 14px 36px rgba(0, 0, 0, .34);
+  --card-shadow: 0 12px 34px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .14);
+  --header-bg: rgba(12, 14, 24, .56);
+  --card-grad: linear-gradient(180deg, rgba(255, 255, 255, .085), rgba(255, 255, 255, .02));
+}
+
+html[data-theme="light"] {
+  --bg: #eef2fa;
+  --bg-glow:
+    radial-gradient(ellipse 80% 420px at 18% -60px, rgba(255, 110, 152, .20), transparent 70%),
+    radial-gradient(ellipse 65% 380px at 88% 24%, rgba(132, 112, 255, .16), transparent 72%),
+    radial-gradient(ellipse 75% 420px at 36% 96%, rgba(255, 168, 120, .15), transparent 72%);
+  --card: rgba(255, 255, 255, .64);
+  --card2: rgba(255, 255, 255, .56);
+  --line: rgba(15, 23, 42, .09);
+  --line-strong: rgba(15, 23, 42, .15);
+  --glass-dock: rgba(255, 255, 255, .74);
+  --glass-sheet: rgba(255, 255, 255, .86);
+  --glass-border: rgba(255, 255, 255, .76);
+  --glass-rim: rgba(255, 255, 255, .95);
+  --glass-blur: blur(14px) saturate(160%);
+  --dock-fade: linear-gradient(180deg, transparent 0%, rgba(238, 242, 250, .48) 100%);
+  --text: #111622;
+  --muted: #525c73;
+  --dim: #525c73;
+  --accent: #e84378;
+  --accent-soft: rgba(232, 67, 120, .13);
+  --accent-line: rgba(232, 67, 120, .48);
+  --accent-ink: #ffffff;
+  --accent-text: #b82052;
+  --header-bg: rgba(255, 255, 255, .60);
+  --shadow: 0 12px 32px rgba(15, 23, 42, .09);
+  --card-shadow: 0 8px 26px rgba(15, 23, 42, .07), inset 0 1px 0 rgba(255, 255, 255, .95);
+  --card-grad: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .44));
+}
+
+/* ============================ 基础 ============================ */
+html, body {
+  background-color: var(--bg) !important;
+  background-image: var(--bg-glow);
+  background-repeat: no-repeat;
+  color: var(--text) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+    "MiSans", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+small { font-size: var(--fs-2xs); }
+
+/* ============================ 容器 ============================ */
+main { max-width: var(--container); margin-left: auto; margin-right: auto; }
+body > h1, body > .sub, body > p, body > .note, body > .card, body > .row,
+body > .foot, body > button, body > .tagbox, body > .drop {
+  max-width: var(--container); margin-left: auto; margin-right: auto;
+}
+body > .card, body > .tagbox, body > .drop { max-width: var(--container) !important; }
+body > button { width: 100%; display: block; }
+
+/* ============================ 吸顶磨砂顶栏 ============================ */
+header, .bar, .g-top {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--header-bg) !important;
+  border-bottom: 1px solid var(--glass-border, var(--line)) !important;
+  -webkit-backdrop-filter: var(--glass-blur, blur(26px) saturate(185%));
+  backdrop-filter: var(--glass-blur, blur(26px) saturate(185%));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .14), inset 0 1px 0 var(--glass-rim, rgba(255, 255, 255, .14));
+  min-height: var(--bar-h);
+  display: flex; align-items: center; gap: var(--s3);
+  padding: 6px var(--s4) 6px 62px;
+  margin-bottom: var(--s3);
+}
+header h1, .bar h1, .g-top h1, body > h1 {
+  font-size: var(--fs-xl); font-weight: 750; letter-spacing: -.02em;
+  line-height: 1.25; margin: 0; color: var(--text);
+}
+header p, header .sub, .bar p, .g-top p, body > .sub, body > p:first-of-type {
+  font-size: var(--fs-xs); color: var(--muted); line-height: 1.35; margin: 2px 0 0;
+}
+header:not(:has(> div)) { flex-direction: column; align-items: flex-start; justify-content: center; }
+header .spacer { flex: 1 1 auto; }
+header > .status + * { margin-left: auto; }
+
+.mode-btn, .mode, header .chip, header button {
+  min-width: var(--tap); min-height: var(--tap); height: var(--tap); padding: 0;
+  border-radius: var(--r-pill); border: 1px solid var(--line);
+  background: var(--card2); color: var(--text);
+  font-family: inherit; font-size: var(--fs-base); line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; text-decoration: none;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+#toMj { width: auto !important; padding: 0 var(--s3) !important; font-size: var(--fs-sm) !important; }
+
+.gal-btn {
+  min-height: var(--tap); padding: 0 14px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--card2); color: var(--text);
+  font-family: inherit; font-size: var(--fs-sm);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; transition: background var(--dur), border-color var(--dur), color var(--dur);
+}
+
+/* ============================ 卡片 ============================ */
+.card, section.card, .an-card, #secCard {
+  background-color: var(--card) !important;
+  background-image: var(--card-grad);
+  border: 1px solid var(--glass-border, var(--line)) !important;
+  border-radius: var(--r); padding: var(--pad-card); margin-bottom: var(--s3);
+  box-shadow: var(--card-shadow);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.card h2, section.card h2, .an-card h2, #secCard h2 {
+  display: flex; align-items: center; gap: 9px;
+  font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.01em;
+  margin: 0 0 var(--s3); color: var(--text);
+}
+.card h2::before, section.card h2::before, .an-card h2::before, #secCard h2::before {
+  content: ""; width: 3.5px; height: 15px; border-radius: 4px; background: var(--grad); flex: none;
+}
+.hint, .desc, .foot, .an-hint, .note, .status, .prog-sub, #stage, #stat, .stat {
+  font-size: var(--fs-sm); color: var(--muted); line-height: 1.55;
+}
+.status.err, .status.bad { color: var(--bad); }
+.status.ok { color: var(--ok); }
+
+/* ============================ 表单控件 ============================ */
+input[type="text"], input[type="number"], input[type="search"],
+input:not([type]), textarea, select, .an-input {
+  background: var(--card2) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-xs); color: var(--text) !important;
+  font-family: inherit; font-size: var(--fs-base);
+  padding: 11px 13px; min-height: var(--tap); outline: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+input:focus, textarea:focus, select:focus, .an-input:focus {
+  border-color: var(--accent-line) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+textarea { line-height: 1.6; resize: vertical; }
+label, .field > span, .an-label { font-size: var(--fs-sm); color: var(--muted); font-weight: 500; }
+
+/* ============================ 按钮底座 ============================ */
+button {
+  font-family: inherit; min-height: var(--tap); border-radius: var(--r-sm) !important; cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.mode-btn, .mode, header button, .gal-btn, .chip, .an-chip, .preset-btn, .ub-theme, .ub-all {
+  border-radius: var(--r-pill) !important;
+}
+.seg button, .seg button.on { border-radius: var(--r-xs) !important; }
+
+/* ============================ 可选项芯片 ============================ */
+.chip, .an-chip, .preset-btn, .ub-theme, .ub-all, button.ghost {
+  min-height: var(--tap); padding: 10px 16px; border-radius: var(--r-pill) !important;
+  border: 1px solid var(--line); background: var(--card2); color: var(--text);
+  font-family: inherit; font-size: var(--fs-md); font-weight: 550; line-height: 1.2; cursor: pointer;
+}
+
+/* ============================ 分段控件 ============================ */
+.seg {
+  display: flex; flex-wrap: nowrap; gap: 4px; background: var(--card2);
+  border: 1px solid var(--line); border-radius: var(--r-xs); padding: 4px;
+  min-width: 180px; flex: 1 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.seg::-webkit-scrollbar { display: none; }
+.seg:has(> button:nth-child(6)) { flex-wrap: wrap !important; overflow-x: visible !important; }
+.seg:has(> button:nth-child(6)) button { flex: 1 1 30% !important; min-width: 88px !important; }
+.seg button {
+  flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 8px 6px; white-space: nowrap;
+  text-align: center; border: 0; border-radius: var(--r-xs); background: transparent;
+  color: var(--muted); font-family: inherit; font-size: var(--fs-base); font-weight: 600; cursor: pointer;
+}
+
+/* ============================ 统一选中态 ============================ */
+.chip.on, .an-chip.on, .mode.on, .mode-btn.on, .preset-btn.on,
+.seg button.on, button.on, .seg button[aria-pressed="true"],
+[aria-pressed="true"].chip, [role="tab"][aria-selected="true"] {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 650;
+  box-shadow: 0 4px 16px rgba(255, 88, 136, .34);
+}
+.r.on, .item.on, .al-item.on, a.on, li.on, #tabAnima.on, #tabMj.on, .tab.on {
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  border-color: var(--accent-line) !important;
+}
+.item, .r, .al-item, .cell { border-radius: var(--r-sm) !important; }
+.dl { min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
+
+/* ============================ 行动按钮 ============================ */
+.an-primary, button.primary, .primary, .btn.primary,
+#go, #sameGo, #k2Go, #btnGen, #oneShot, #go2, #dCompose, #pickBtn {
+  width: 100%; min-height: 54px; padding: 15px 20px; border: 0; border-radius: var(--r-sm);
+  font-family: inherit; font-size: var(--fs-lg); font-weight: 700; letter-spacing: .4px;
+  color: #fff; background: var(--grad);
+  box-shadow: 0 10px 28px rgba(255, 84, 132, .34), inset 0 1px 0 rgba(255, 255, 255, .28);
+  cursor: pointer;
+}
+#again, #againKeep, #k2Save, #k2Second, #k2SecondSave, #dFill, #dSavePreset,
+.an-secondary, button.secondary {
+  min-height: 48px; padding: 12px 18px; border-radius: var(--r-sm);
+  font-family: inherit; font-size: var(--fs-base); font-weight: 650;
+  border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-text); cursor: pointer;
+}
+#cancel, .an-ghost, button.ghost {
+  min-height: var(--tap); padding: 10px 16px; border-radius: var(--r-sm);
+  font-family: inherit; font-size: var(--fs-md); font-weight: 500;
+  border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer;
+}
+
+/* ============================ 交互三态 ============================ */
+@media (hover: hover) {
+  .card:hover, section.card:hover { border-color: var(--line-strong) !important; }
+  .chip:hover, .an-chip:hover, .mode:hover, .mode-btn:hover, .preset-btn:hover,
+  .ub-theme:hover, .ub-all:hover, .gal-btn:hover, header button:hover,
+  button.ghost:hover, #cancel:hover, .an-ghost:hover {
+    background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-text);
+  }
+  .seg button:not(.on):hover { background: rgba(255, 255, 255, .07); color: var(--text); }
+  html[data-theme="light"] .seg button:not(.on):hover { background: rgba(15, 23, 42, .05); }
+  .an-primary:hover, button.primary:hover, .primary:hover, #go:hover, #sameGo:hover,
+  #k2Go:hover, #btnGen:hover, #oneShot:hover, #go2:hover, #pickBtn:hover, #dCompose:hover {
+    filter: brightness(1.06); transform: translateY(-1px);
+    box-shadow: 0 14px 36px rgba(255, 84, 132, .42), inset 0 1px 0 rgba(255, 255, 255, .32);
+  }
+  .card a:hover img, .grid a:hover img, .grid4 a:hover img, .grid4 img:hover { transform: scale(1.025); }
+}
+.chip:active, .an-chip:active, .seg button:active, .mode:active, .mode-btn:active,
+.preset-btn:active, .gal-btn:active, header button:active, #cancel:active,
+.ub-theme:active, .ub-all:active { transform: scale(.965); }
+.an-primary:active, button.primary:active, .primary:active, #go:active, #sameGo:active,
+#k2Go:active, #btnGen:active, #oneShot:active, #go2:active, #pickBtn:active, #dCompose:active {
+  transform: scale(.982); box-shadow: 0 6px 18px rgba(255, 84, 132, .24);
+}
+:where(button, a, select, input, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: inherit;
+}
+.an-primary:disabled, button:disabled, .chip:disabled, .seg button:disabled {
+  filter: grayscale(.55) brightness(.72); box-shadow: none; cursor: default; transform: none !important;
+}
+
+/* ============================ 结果网格 ============================ */
+.grid, .grid4 { gap: 10px; }
+.grid img, .grid4 img {
+  border-radius: var(--r-sm); border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .20);
+  transition: transform .24s var(--ease), box-shadow .24s var(--ease);
+}
+
+/* ============================ 滚动条与滑条 ============================ */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: rgba(140, 148, 175, .26); border-radius: var(--r-pill); }
+::-webkit-scrollbar-track { background: transparent; }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; height: var(--tap) !important; background: transparent; outline: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 5px; border-radius: var(--r-pill); background: var(--line-strong); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7.5px;
+  border-radius: 50%; background: var(--accent); border: 2.5px solid #fff;
+  box-shadow: 0 2px 10px rgba(255, 88, 136, .48); transition: transform var(--dur);
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+input[type="range"]::-moz-range-track { height: 5px; border-radius: var(--r-pill); background: var(--line-strong); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; }
+input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); flex: none; cursor: pointer; }
+
+.gal-chip, .gal-bar .gal-chip, .gal-selbtn { min-height: var(--tap) !important; border-radius: var(--r-pill) !important; font-family: inherit; }
+.gal-chip, .gal-bar .gal-chip { padding: 0 12px; }
+.gal-selbtn { padding: 0 14px; }
+
+@media (min-width: 900px) {
+  .an-primary, button.primary, .primary, .btn.primary,
+  #go, #sameGo, #k2Go, #btnGen, #oneShot, #go2, #dCompose, #pickBtn { max-width: 460px; }
+}
+@media (max-width: 380px) { .row, .sheet .row, .actions { flex-wrap: wrap !important; } }
+@media (max-width: 520px) {
+  header { padding-left: 60px; padding-right: var(--s3); gap: var(--s2); }
+  header h1 { font-size: var(--fs-lg); }
+  main { padding-left: var(--s3); padding-right: var(--s3); }
+  .card { padding: 14px; border-radius: 16px; }
+  #again, #againKeep, #k2Save, #k2Second, #k2SecondSave { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important; scroll-behavior: auto !important;
+  }
+}

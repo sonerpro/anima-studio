@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Qwen2.1 9步全功能 · 独立试炼台</title>
+<link rel="stylesheet" href="/static/theme.css">
+<style>
+  :root{
+    --bg:#0d1017; --card:#151923; --card2:#1c2230; --line:rgba(255,255,255,.10);
+    --text:#edf1f7; --dim:#8d97ab; --accent:#60a5fa; --accent2:#3b82f6; --ok:#4ade80; --err:#f43f5e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);overscroll-behavior:none;
+    font:14px/1.55 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  button,label,.tab,.pill{user-select:none;-webkit-user-select:none}
+  header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px 62px;
+    background:rgba(13,16,23,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:16px;font-weight:750;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;background:rgba(96,165,250,.15);color:var(--accent);border:1px solid rgba(96,165,250,.35)}
+  .sub{margin:2px 0 0;font-size:12px;color:var(--dim)}
+  .wrap{max-width:860px;margin:0 auto;padding:12px 12px calc(32px + env(safe-area-inset-bottom))}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px;background:var(--card);
+    padding:5px;border-radius:14px;border:1px solid var(--line)}
+  .tab{border:0;background:transparent;color:var(--dim);padding:9px 2px;border-radius:10px;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
+  .tab.on{background:linear-gradient(180deg,var(--accent),var(--accent2));color:#07101f}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:13px;color:var(--dim);font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  textarea,select,input[type=text]{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);
+    border-radius:11px;padding:10px 12px;font:14px/1.55 inherit;outline:none}
+  textarea{min-height:86px;resize:vertical}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .pills{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{border:1px solid var(--line);background:var(--card2);color:var(--dim);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .pill.on{background:rgba(96,165,250,.20);color:var(--accent);border-color:rgba(96,165,250,.55)}
+  .btn-sm{border:1px solid var(--line);background:var(--card2);color:var(--text);padding:6px 10px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer}
+  .go-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:750;cursor:pointer;
+    color:#07101f;background:linear-gradient(180deg,var(--accent),var(--accent2));margin-top:4px}
+  .go-btn:disabled{opacity:.5;cursor:not-allowed}
+  .status{margin-top:8px;font-size:12px;color:var(--dim);min-height:18px}
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:3/4;
+    border:1.5px dashed rgba(255,255,255,.22);border-radius:12px;background:var(--card2);cursor:pointer;overflow:hidden;position:relative;text-align:center;font-size:12px;color:var(--dim);padding:6px}
+  .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+  .slot-clr{position:absolute;top:5px;right:5px;z-index:4;width:22px;height:22px;border-radius:999px;border:0;
+    background:rgba(0,0,0,.68);color:#fff;font-size:12px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer}
+  .slot.filled .slot-clr{display:flex}
+  .upload-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    min-height:140px;border:1.5px dashed rgba(255,255,255,.22);border-radius:12px;background:var(--card2);cursor:pointer;overflow:hidden;padding:8px;text-align:center}
+  .upload-box img{max-width:100%;max-height:260px;border-radius:10px;display:block}
+  .sliders{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+  .sl-item{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:12px}
+  .sl-item b{display:flex;justify-content:space-between;margin-bottom:4px;font-weight:600}
+  .sl-item input{width:100%;accent-color:var(--accent)}
+  .mask-wrap{position:relative;width:100%;background:#090b10;border-radius:12px;overflow:hidden;border:1px solid var(--line);touch-action:none;display:none;margin-top:10px}
+  .mask-wrap canvas{display:block;width:100%;height:auto;cursor:crosshair}
+  .mask-tools{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .mask-tools input[type=range]{flex:1;min-width:100px;accent-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .job-card{background:var(--card2);border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+  .job-thumb{aspect-ratio:3/4;background:#090b10;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+  .job-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .job-meta{padding:8px 9px;font-size:11px;color:var(--dim)}
+  .job-meta b{display:block;color:var(--text);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+  .job-meta p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .spin{width:28px;height:28px;border:3px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);z-index:200;
+    padding:9px 16px;border-radius:999px;background:#1f2533;color:#fff;font-size:13px;border:1px solid var(--line);opacity:0;pointer-events:none;transition:.18s}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .lb{position:fixed;inset:0;z-index:150;background:rgba(4,6,10,.96);display:none;flex-direction:column;touch-action:none}
+  .lb.on{display:flex}
+  .lb-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
+  .lb-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center}
+  .lb-bot{position:absolute;bottom:0;left:0;right:0;z-index:3;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(0,0,0,.78),transparent)}
+  .lb.clean .lb-top,.lb.clean .lb-bot{opacity:0;pointer-events:none}
+  .lb-btn{border:1px solid rgba(255,255,255,.22);background:rgba(20,24,34,.75);color:#fff;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;flex:none}
+  /* Gallery Picker Sheet */
+  .gp-mask{position:fixed;inset:0;z-index:130;background:rgba(4,6,12,.62);opacity:0;pointer-events:none;transition:.18s}
+  .gp-mask.on{opacity:1;pointer-events:auto}
+  .gp-sheet{position:fixed;left:0;right:0;bottom:0;z-index:131;height:84dvh;max-height:84dvh;display:flex;flex-direction:column;
+    background:#151923;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(102%);transition:transform .22s ease}
+  .gp-sheet.on{transform:none}
+  .gp-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+  .gp-bar{flex:0 0 auto;padding:8px 14px;border-bottom:1px solid var(--line)}
+  .gp-bar .pills{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+  .gp-bar .pills::-webkit-scrollbar{display:none}
+  .gp-subrow{display:none;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:7px;padding-bottom:2px;scrollbar-width:none}
+  .gp-subrow::-webkit-scrollbar{display:none}
+  .gp-subrow .pill{padding:4px 9px;font-size:11.5px;flex:0 0 auto}
+  .gp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px calc(22px + env(safe-area-inset-bottom))}
+  .gp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+  @media(min-width:600px){.gp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .gp-item{position:relative;width:100%;padding-top:133.33%;border-radius:10px;overflow:hidden;background:#0a0c12;cursor:pointer;border:1px solid var(--line)}
+  .gp-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .gp-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:10px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+  .lora-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  @media(min-width:560px){.lora-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .lora-card{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:11px;background:var(--card2);border:1.5px solid var(--line);cursor:pointer;text-align:left;min-width:0}
+  .lora-card.on{border-color:var(--accent);background:rgba(96,165,250,.14)}
+  .lora-th{width:38px;height:48px;flex:none;border-radius:7px;overflow:hidden;background:linear-gradient(145deg,#1d2638,#111622);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--accent)}
+  .lora-th img{width:100%;height:100%;object-fit:cover;display:block}
+  .lora-info{flex:1;min-width:0}
+  .lora-info b{display:block;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lora-info span{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Qwen2.1 9步 <span class="badge">全功能整合 · 16GB稳态</span></h1>
+    <div class="sub" id="sysSub">图像编辑 / 扩图 / 万物移除 / 局部重绘 / 9步生图</div>
+  </div>
+  <button type="button" class="btn-sm" id="btnReload">刷新</button>
+</header>
+
+<div class="wrap">
+  <div class="tabs" id="modeTabs">
+    <button type="button" class="tab on" data-mode="edit">图像编辑</button>
+    <button type="button" class="tab" data-mode="outpaint">智能扩图</button>
+    <button type="button" class="tab" data-mode="remove">万物移除</button>
+    <button type="button" class="tab" data-mode="inpaint">局部重绘</button>
+    <button type="button" class="tab" data-mode="t2i">9步生图</button>
+  </div>
+
+  <!-- 1. 图像编辑 -->
+  <section class="card panel" id="panel-edit">
+    <h2><span>一键场景（自动联动 LoRA、比例、提示词与图库）</span></h2>
+    <div class="pills" id="edPresets" style="margin-bottom:10px">
+      <button type="button" class="pill" data-preset="cs1">1. 单图→角色设定图</button>
+      <button type="button" class="pill" data-preset="cs2">2. 角色+服装→设定图</button>
+      <button type="button" class="pill" data-preset="face">3. 任意图换脸</button>
+      <button type="button" class="pill" data-preset="cloth">4. 任意图换服装</button>
+      <button type="button" class="pill" data-preset="face_cloth">5. 人物换脸+换衣</button>
+      <button type="button" class="pill" data-preset="combo">6. 三图捏人(脸+衣+姿)</button>
+    </div>
+    <div class="slots">
+      <label class="slot" id="edSlot1"><span id="edLbl1">+ 主图 image1</span><img id="edImg1" alt=""><button type="button" class="slot-clr" id="edClr1" title="清空图1">✕</button><input type="file" id="edFile1" accept="image/*" style="display:none"></label>
+      <label class="slot" id="edSlot2"><span id="edLbl2">+ 图2 (可选)</span><img id="edImg2" alt=""><button type="button" class="slot-clr" id="edClr2" title="清空图2">✕</button><input type="file" id="edFile2" accept="image/*" style="display:none"></label>
+      <label class="slot" id="edSlot3"><span id="edLbl3">+ 图3 (可选)</span><img id="edImg3" alt=""><button type="button" class="slot-clr" id="edClr3" title="清空图3">✕</button><input type="file" id="edFile3" accept="image/*" style="display:none"></label>
+    </div>
+    <div class="row">
+      <button type="button" class="btn-sm" id="gpEd1" style="border-color:rgba(96,165,250,.5);color:var(--accent)">👤 选图1(角色脸库)</button>
+      <button type="button" class="btn-sm" id="gpEd2" style="border-color:rgba(96,165,250,.35)">👗 选图2(服装库)</button>
+      <button type="button" class="btn-sm" id="gpEd3" style="border-color:rgba(96,165,250,.35)">🤸 选图3(姿势库)</button>
+    </div>
+    <div class="row">
+      <textarea id="edPrompt" placeholder="描述如何编辑 <image1>…">让图1的人物穿上图2的服装，摆出图3的姿势，影棚柔和自然光</textarea>
+    </div>
+    <div class="row">
+      <input type="hidden" id="edLora" value="consist">
+      <div class="lora-cards" id="edLoraCards"></div>
+    </div>
+    <div class="row"><div class="pills" id="edRatios"></div></div>
+  </section>
+
+  <!-- 2. 智能扩图 -->
+  <section class="card panel" id="panel-outpaint" style="display:none">
+    <h2><span>上传需要扩展画面的原图</span><button type="button" class="btn-sm" id="gpOp" style="border-color:rgba(96,165,250,.5);color:var(--accent)">🖼️ 从画廊选图</button></h2>
+    <label class="upload-box">
+      <span id="opHint">点击选择原图</span>
+      <img id="opPreview" style="display:none" alt="">
+      <input type="file" id="opFile" accept="image/*" style="display:none">
+    </label>
+    <div class="sliders">
+      <div class="sl-item"><b><span>向左扩展</span><span id="opLV">25%</span></b><input type="range" id="opL" min="0" max="100" value="25"></div>
+      <div class="sl-item"><b><span>向右扩展</span><span id="opRV">25%</span></b><input type="range" id="opR" min="0" max="100" value="25"></div>
+      <div class="sl-item"><b><span>向上扩展</span><span id="opTV">0%</span></b><input type="range" id="opT" min="0" max="100" value="0"></div>
+      <div class="sl-item"><b><span>向下扩展</span><span id="opBV">0%</span></b><input type="range" id="opB" min="0" max="100" value="0"></div>
+    </div>
+    <div class="row"><textarea id="opPrompt" style="min-height:60px" placeholder="扩图补充描述（可留空，自动顺延原图背景与光影）"></textarea></div>
+  </section>
+
+  <!-- 3. 万物移除 / 4. 局部重绘 共用触屏涂抹画板 -->
+  <section class="card panel" id="panel-mask" style="display:none">
+    <h2><span id="maskTitle">上传图片并涂抹目标区域</span><span><button type="button" class="btn-sm" id="gpMask" style="border-color:rgba(96,165,250,.5);color:var(--accent);margin-right:6px">🖼️ 从画廊选图</button><button type="button" class="btn-sm" id="btnPickMask">换图</button></span></h2>
+    <label class="upload-box" id="maskDrop">
+      <span>点击选择原图（支持手机相册）</span>
+      <input type="file" id="maskFile" accept="image/*" style="display:none">
+    </label>
+    <div class="mask-wrap" id="maskWrap"><canvas id="maskCanvas"></canvas></div>
+    <div class="mask-tools" id="maskTools">
+      <span style="font-size:12px;color:var(--dim)">笔刷</span>
+      <input type="range" id="brushSize" min="12" max="90" value="38">
+      <button type="button" class="btn-sm" id="btnClearMask">清空涂抹</button>
+    </div>
+    <div class="row" id="inpRefRow" style="display:none">
+      <label class="btn-sm" style="cursor:pointer">+ 上传重绘参考图（可选）<input type="file" id="inpRefFile" accept="image/*" style="display:none"></label>
+      <span id="inpRefName" style="font-size:12px;color:var(--dim)"></span>
+    </div>
+    <div class="row"><textarea id="maskPrompt" style="min-height:66px" placeholder="涂抹后填写指令"></textarea></div>
+  </section>
+
+  <!-- 5. 9步生图 -->
+  <section class="card panel" id="panel-t2i" style="display:none">
+    <h2><span>中文生图提示词（8/9 步极速直出）</span></h2>
+    <textarea id="t2iPrompt" placeholder="描述人物、服饰、场景、光线与构图…"></textarea>
+    <div class="row"><div class="pills" id="t2iRatios"></div></div>
+  </section>
+
+  <button type="button" class="go-btn" id="btnGo">开始执行（9步）</button>
+  <div class="status" id="statusText">就绪 · 成图自动同步至全站画廊「Qwen2.1 9步」</div>
+
+  <section class="card" style="margin-top:12px">
+    <h2><span>Qwen2.1 出图记录</span><span id="jobCount">0 条</span></h2>
+    <div class="grid" id="jobGrid"></div>
+  </section>
+</div>
+
+<div class="lb" id="lb">
+  <div class="lb-top"><span id="lbTitle" style="font-size:13px;font-weight:600"></span><button type="button" class="lb-btn" id="lbClose">关闭</button></div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+  <div class="lb-bot">
+    <button type="button" class="lb-btn" id="lbPrev">上一张</button>
+    <button type="button" class="lb-btn" id="lbNext">下一张</button>
+    <a class="lb-btn" id="lbDown" download style="text-decoration:none">保存原图</a>
+  </div>
+</div>
+
+<div class="gp-mask" id="gpMaskBg"></div>
+<div class="gp-sheet" id="gpSheet">
+  <div class="gp-head"><b id="gpTitle">从画廊 / 角色库选图</b><button type="button" class="btn-sm" id="gpClose">关闭</button></div>
+  <div class="gp-bar">
+    <input type="text" id="gpSearch" placeholder="搜索角色发型 / 服装 / 姿势（如 长发 / 女仆 / 站姿）…" style="margin-bottom:8px;padding:7px 10px;font-size:12px;display:none">
+    <div class="pills" id="gpTabs"></div>
+    <div class="gp-subrow" id="gpSub1"></div>
+    <div class="gp-subrow" id="gpSub2"></div>
+    <div class="gp-subrow" id="gpSub3"></div>
+  </div>
+  <div class="gp-scroll">
+    <div class="gp-grid" id="gpGrid"></div>
+    <div style="text-align:center;padding:12px 0 4px;display:none" id="gpMoreWrap"><button type="button" class="btn-sm" id="gpMore">加载更多</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/static/nav.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const K = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  if (K) localStorage.setItem('anima_token', K);
+  const withK = u => K ? (u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(K)) : u;
+
+  let mode = 'edit', edRatio = 'auto', t2iRatio = '9:16';
+  let edFiles = ['', '', ''], opImage = '', inpRefImage = '';
+  let jobsCache = [], flatImages = [], pollTimer = null;
+
+  function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200); }
+  async function api(path, opts){ const r = await fetch(withK(path), opts || {}); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status)); return d; }
+  async function uploadFile(file){ const fd = new FormData(); fd.append('file', file); const r = await api('/api/qwen21/upload', { method: 'POST', body: fd }); return r.name; }
+
+  function renderPills(boxId, list, active, onPick){
+    const box = $(boxId); box.innerHTML = '';
+    list.forEach(v => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'pill' + (v === active ? ' on' : '');
+      b.textContent = v === 'auto' ? '跟随原图' : (v === '16:9_hd' ? '16:9 高清' : v);
+      b.onclick = () => { box.querySelectorAll('.pill').forEach(x => x.classList.remove('on')); b.classList.add('on'); onPick(v); };
+      box.appendChild(b);
+    });
+  }
+
+  function switchMode(m){
+    mode = m;
+    document.querySelectorAll('#modeTabs .tab').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+    $('panel-edit').style.display = m === 'edit' ? '' : 'none';
+    $('panel-outpaint').style.display = m === 'outpaint' ? '' : 'none';
+    $('panel-mask').style.display = (m === 'remove' || m === 'inpaint') ? '' : 'none';
+    $('panel-t2i').style.display = m === 't2i' ? '' : 'none';
+    if (m === 'remove') {
+      $('maskTitle').textContent = '上传图片并涂抹要消除的物体（自动涂绿消除）';
+      $('inpRefRow').style.display = 'none';
+      if (!$('maskPrompt').value.trim()) $('maskPrompt').value = '移除图像中的绿色区域';
+    } else if (m === 'inpaint') {
+      $('maskTitle').textContent = '上传图片并涂抹需要局部重绘的区域';
+      $('inpRefRow').style.display = 'flex';
+      if ($('maskPrompt').value.trim() === '移除图像中的绿色区域') $('maskPrompt').value = '';
+      $('maskPrompt').placeholder = '填写涂抹区域要替换/重绘的内容…';
+    }
+  }
+  document.querySelectorAll('#modeTabs .tab').forEach(b => b.onclick = () => switchMode(b.dataset.mode));
+
+  // Edit slots
+  function setEdSlot(i, name, url){
+    edFiles[i - 1] = name || '';
+    const img = $('edImg' + i), sl = $('edSlot' + i);
+    if (name && url) { img.src = url; img.style.display = 'block'; sl.classList.add('filled'); }
+    else { img.removeAttribute('src'); img.style.display = 'none'; sl.classList.remove('filled'); }
+  }
+  [1, 2, 3].forEach(i => {
+    $('edFile' + i).onchange = async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      try {
+        const nm = await uploadFile(f);
+        setEdSlot(i, nm, URL.createObjectURL(f));
+        toast('图' + i + '已上传');
+      } catch (err) { toast(err.message); }
+    };
+    $('edClr' + i).onclick = e => {
+      e.preventDefault(); e.stopPropagation();
+      setEdSlot(i, '', '');
+      $('edFile' + i).value = '';
+      toast('已清空图' + i);
+    };
+  });
+  const CS_TAIL = '左侧大特写（真实清晰人脸）大比例放大并充分占据左侧约42%空间（头顶贴近上沿、底边贴画布下沿），面部正面朝前微微向画面左侧偏转一点（约10°-15°朝左微侧，眼神直视镜头），完整清晰绘制真实精致的五官、明亮双眼、鼻梁与双唇（正常真实肤色，绝不涂灰），构图严格限定为头部+肩颈+上胸部近景特写，下沿截断在胸部正下方（约倒数第三根肋骨处），绝对不拍到腰腹和下半身，边缘自然融入纯色背景无硬切线；右侧约58%空间从左到右等距并排正正面全身、朝左45°侧面全身、正背面全身三视图。面部区分：仅右侧正面与朝左45°这两个全身小人的小脸涂为光滑无五官纯中灰色假人脸（自然藏在刘海发丝下方），严禁影响左侧大特写的真实五官。';
+  const ED_PRESETS = {
+    cs1: {
+      name: '单图→角色设定图', lora: 'consist', ratio: '16:9_hd',
+      slots: ['+ 人物原图(必填)', '+ 图2(无需)', '+ 图3(无需)'],
+      btns: ['🖼️ 选图1(画廊原图)', '👗 选图2(不用)', '🤸 选图3(不用)'],
+      cats: ['全站画廊', '👗 服装库', '🤸 姿势库'],
+      prompt: '基于<image1>制作完全连贯无缝的16:9宽屏角色设定三视图，中性浅灰紫色纯色棚拍背景，严禁出现任何竖直分割线、拼贴边框、分栏裁切线或文字。严格1:1保留原图画风、五官、发型与全部服装配饰。鞋履规则：原图穿了鞋则严格还原同款鞋靴；原图没穿鞋或未露鞋（半身/赤脚/仅穿袜）则默认不穿鞋，严禁凭空添加鞋子。' + CS_TAIL
+    },
+    cs2: {
+      name: '角色+服装→设定图', lora: 'consist', ratio: '16:9_hd',
+      slots: ['+ 角色脸(必填)', '+ 服装图(必填)', '+ 图3(无需)'],
+      btns: ['👤 选图1(角色脸库)', '👗 选图2(服装库)', '🤸 选图3(不用)'],
+      cats: ['👤 角色脸库', '👗 服装库', '🤸 姿势库'],
+      prompt: '使用<image1>中人物的真实五官、脸型、发色与发型，并为该人物完整穿上<image2>中的全部服装、配饰与鞋袜，制作完全连贯无缝的16:9宽屏角色设定三视图，中性浅灰紫色纯色棚拍背景，严禁出现任何竖直分割线、拼贴边框、分栏裁切线或文字。严格1:1保留<image1>的画风与五官长相，以及<image2>的服装版型、花纹、材质与鞋袜细节。左侧大特写（真实清晰人脸且已穿好上衣）大比例放大并充分占据左侧约42%空间（头顶贴近上沿、底边贴画布下沿），面部正面朝前微微向画面左侧偏转一点（约10°-15°朝左微侧，眼神直视镜头），完整清晰绘制真实精致的五官、明亮双眼、鼻梁与双唇（正常真实肤色，绝不涂灰），左侧特写的肩颈与上胸部必须完整穿着<image2>对应的上衣领口、衣袖或外套（严禁沿用<image1>的裸肩或无衣状态），构图严格限定为头部+肩颈+上胸部近景特写，下沿截断在胸部正下方（约倒数第三根肋骨处），绝对不拍到腰腹和下半身，边缘自然融入纯色背景无硬切线；右侧约58%空间从左到右等距并排正正面全身、朝左45°侧面全身、正背面全身三视图，三个全身视图均为完整自然人体，自然站立、双臂自然下垂于体侧，从袖口完整清晰地绘制真实手腕、双手与五指（严禁断手、缺手、空袖口或人台残缺）以及完整双腿与鞋袜。面部区分：仅右侧正面与朝左45°这两个全身小人的小脸涂为光滑无五官纯中灰色假人脸（自然藏在刘海发丝下方），严禁影响左侧大特写的真实五官。'
+    },
+    face: {
+      name: '任意图换脸', lora: 'head', ratio: 'auto',
+      slots: ['+ 被换脸原图(必填)', '+ 新脸参考(必填)', '+ 图3(无需)'],
+      btns: ['🖼️ 选图1(原图)', '👤 选图2(角色脸库)', '🤸 选图3(不用)'],
+      cats: ['全站画廊', '👤 角色脸库', '🤸 姿势库'],
+      prompt: '将<image1>中人物的头部、五官和面部替换为<image2>中的人物，严格保持<image1>的服装、姿势、身材、光线和背景完全不变，自然融合肤色与光影。'
+    },
+    cloth: {
+      name: '任意图换服装', lora: 'consist', ratio: 'auto',
+      slots: ['+ 人物原图(必填)', '+ 目标服装(必填)', '+ 图3(无需)'],
+      btns: ['🖼️ 选图1(原图)', '👗 选图2(服装库)', '🤸 选图3(不用)'],
+      cats: ['全站画廊', '👗 服装库', '🤸 姿势库'],
+      prompt: '在<image1>中，将人物当前穿着的服装和鞋袜完整替换为<image2>中的服装穿搭，严格保持<image1>人物的面部五官、发型、姿势、身材、光线与背景完全不变。'
+    },
+    face_cloth: {
+      name: '人物换脸+换衣', lora: 'consist', ratio: 'auto',
+      slots: ['+ 目标底图(必填)', '+ 新脸参考(必填)', '+ 目标服装(必填)'],
+      btns: ['🖼️ 选图1(底图)', '👤 选图2(角色脸库)', '👗 选图3(服装库)'],
+      cats: ['全站画廊', '👤 角色脸库', '👗 服装库'],
+      prompt: '以<image1>的构图、姿势、身材比例、光线和背景为基础，将<image1>人物的五官、脸部和发型替换为<image2>中的人物，并将身上穿着完整替换为<image3>中的服装与鞋袜，自然融合光影与细节。'
+    },
+    combo: {
+      name: '三图捏人(脸+衣+姿)', lora: 'consist', ratio: '9:16',
+      slots: ['+ 角色脸(必填)', '+ 服装图(必填)', '+ 姿势图(必填)'],
+      btns: ['👤 选图1(角色脸库)', '👗 选图2(服装库)', '🤸 选图3(姿势库)'],
+      cats: ['👤 角色脸库', '👗 服装库', '🤸 姿势库'],
+      prompt: '让图1的人物穿上图2的服装，摆出图3的姿势，影棚柔和自然光'
+    }
+  };
+  let gpSlotCats = ['👤 角色脸库', '👗 服装库', '🤸 姿势库'];
+  let allRatios = ['auto','9:16','2:3','3:4','1:1','4:3','3:2','16:9','16:9_hd'];
+
+  function setEdLora(key){
+    $('edLora').value = key || 'consist';
+    document.querySelectorAll('#edLoraCards .lora-card').forEach(c => c.classList.toggle('on', c.dataset.key === $('edLora').value));
+  }
+
+  function applyPreset(key, silent){
+    const p = ED_PRESETS[key]; if (!p) return;
+    document.querySelectorAll('#edPresets .pill').forEach(b => b.classList.toggle('on', b.dataset.preset === key));
+    $('edPrompt').value = p.prompt;
+    setEdLora(p.lora);
+    edRatio = p.ratio;
+    renderPills('edRatios', allRatios, edRatio, v => edRatio = v);
+    [0, 1, 2].forEach(i => {
+      $('edLbl' + (i + 1)).textContent = p.slots[i];
+      $('gpEd' + (i + 1)).textContent = p.btns[i];
+    });
+    gpSlotCats = p.cats.slice();
+    if (!silent) toast('已切换「' + p.name + '」并联动 LoRA 与比例 ✓');
+  }
+  document.querySelectorAll('#edPresets .pill').forEach(b => { b.onclick = () => applyPreset(b.dataset.preset, false); });
+
+  // Outpaint
+  ['L','R','T','B'].forEach(k => { $('op' + k).oninput = () => { $('op' + k + 'V').textContent = $('op' + k).value + '%'; }; });
+  $('opFile').onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { opImage = await uploadFile(f); $('opPreview').src = URL.createObjectURL(f); $('opPreview').style.display = 'block'; $('opHint').style.display = 'none'; toast('原图已上传'); }
+    catch (err) { toast(err.message); }
+  };
+
+  // Shared Mask Painter (Remove & Inpaint)
+  let baseImg = null, maskStrokes = null, painting = false, hasStroke = false, lastPt = null;
+  function loadMaskImg(src){
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      baseImg = im;
+      const cv = $('maskCanvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      maskStrokes = document.createElement('canvas'); maskStrokes.width = cv.width; maskStrokes.height = cv.height;
+      hasStroke = false; $('maskDrop').style.display = 'none'; $('maskWrap').style.display = 'block'; $('maskTools').style.display = 'flex';
+      redrawMask();
+    };
+    im.src = src;
+  }
+  function redrawMask(){
+    if (!baseImg || !maskStrokes) return;
+    const cv = $('maskCanvas'), ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(baseImg, 0, 0);
+    ctx.save(); ctx.globalAlpha = 0.52; ctx.drawImage(maskStrokes, 0, 0); ctx.restore();
+  }
+  function ptOf(ev){
+    const cv = $('maskCanvas'), r = cv.getBoundingClientRect();
+    const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+    const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+    return [(cx - r.left) * (cv.width / r.width), (cy - r.top) * (cv.height / r.height)];
+  }
+  function dot(x, y, prev){
+    if (!maskStrokes) return;
+    const ctx = maskStrokes.getContext('2d'), sc = Math.max(1, maskStrokes.width / 600);
+    ctx.strokeStyle = mode === 'remove' ? '#22c55e' : '#60a5fa';
+    ctx.fillStyle = ctx.strokeStyle; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = Number($('brushSize').value) * sc;
+    if (prev) { ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(x, y); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+    hasStroke = true; redrawMask();
+  }
+  const cv = $('maskCanvas');
+  const sP = e => { e.preventDefault(); painting = true; lastPt = ptOf(e); dot(lastPt[0], lastPt[1], null); };
+  const mP = e => { if (!painting) return; e.preventDefault(); const p = ptOf(e); dot(p[0], p[1], lastPt); lastPt = p; };
+  const eP = () => { painting = false; lastPt = null; };
+  cv.addEventListener('mousedown', sP); window.addEventListener('mousemove', mP); window.addEventListener('mouseup', eP);
+  cv.addEventListener('touchstart', sP, { passive: false }); cv.addEventListener('touchmove', mP, { passive: false }); cv.addEventListener('touchend', eP);
+  $('btnClearMask').onclick = () => { if (!maskStrokes) return; maskStrokes.getContext('2d').clearRect(0,0,maskStrokes.width,maskStrokes.height); hasStroke = false; redrawMask(); };
+  $('btnPickMask').onclick = () => $('maskFile').click();
+  $('maskFile').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadMaskImg(URL.createObjectURL(f)); };
+  $('inpRefFile').onchange = async e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    try { inpRefImage = await uploadFile(f); $('inpRefName').textContent = inpRefImage; toast('参考图已上传'); } catch (err) { toast(err.message); }
+  };
+
+  async function exportOrigAndMask(){
+    const c1 = document.createElement('canvas'); c1.width = baseImg.naturalWidth; c1.height = baseImg.naturalHeight;
+    c1.getContext('2d').drawImage(baseImg, 0, 0);
+    const c2 = document.createElement('canvas'); c2.width = c1.width; c2.height = c1.height;
+    const x2 = c2.getContext('2d'); x2.fillStyle = '#000000'; x2.fillRect(0, 0, c2.width, c2.height);
+    const tmp = document.createElement('canvas'); tmp.width = c2.width; tmp.height = c2.height;
+    const tx = tmp.getContext('2d'); tx.drawImage(maskStrokes, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#ffffff'; tx.fillRect(0, 0, tmp.width, tmp.height);
+    x2.drawImage(tmp, 0, 0);
+    const b1 = await new Promise(res => c1.toBlob(res, 'image/png'));
+    const b2 = await new Promise(res => c2.toBlob(res, 'image/png'));
+    return [b1, b2];
+  }
+
+  $('btnGo').onclick = async () => {
+    $('btnGo').disabled = true;
+    try {
+      let body = { task: mode };
+      if (mode === 'edit') {
+        if (!edFiles[0]) throw new Error('请先上传主图 image1');
+        const prompt = $('edPrompt').value.trim(); if (!prompt) throw new Error('请填写编辑指令');
+        body = { task: 'edit', image1: edFiles[0], image2: edFiles[1], image3: edFiles[2], prompt, lora_key: $('edLora').value, ratio: edRatio };
+      } else if (mode === 'outpaint') {
+        if (!opImage) throw new Error('请先上传需要扩图的原图');
+        body = { task: 'outpaint', image: opImage, prompt: $('opPrompt').value.trim(), left: Number($('opL').value), right: Number($('opR').value), top: Number($('opT').value), bottom: Number($('opB').value) };
+      } else if (mode === 'remove' || mode === 'inpaint') {
+        if (!baseImg || !hasStroke) throw new Error('请先上传图片并涂抹目标区域');
+        $('statusText').textContent = '正在上传原图与独立遮罩…';
+        const [b1, b2] = await exportOrigAndMask();
+        const [n1, n2] = await Promise.all([uploadFile(new File([b1], 'orig.png')), uploadFile(new File([b2], 'mask.png'))]);
+        body = { task: mode, image: n1, mask: n2, prompt: $('maskPrompt').value.trim(), ref_image: mode === 'inpaint' ? inpRefImage : '' };
+      } else if (mode === 't2i') {
+        const prompt = $('t2iPrompt').value.trim(); if (!prompt) throw new Error('请填写生图提示词');
+        body = { task: 't2i', prompt, ratio: t2iRatio };
+      }
+      $('statusText').textContent = '已提交 Qwen2.1 9步队列，生成中…';
+      await api('/api/qwen21/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      toast('任务已提交 ✓');
+      await loadJobs();
+      if (!pollTimer) pollTimer = setInterval(loadJobs, 2500);
+    } catch (err) {
+      $('statusText').textContent = '出错：' + err.message;
+      toast(err.message);
+    } finally { $('btnGo').disabled = false; }
+  };
+
+  function renderJobs(){
+    const grid = $('jobGrid'); $('jobCount').textContent = jobsCache.length + ' 条';
+    flatImages = []; grid.innerHTML = '';
+    if (!jobsCache.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--dim)">还没有 Qwen2.1 作品</div>'; return; }
+    jobsCache.forEach(j => {
+      const card = document.createElement('div'); card.className = 'job-card';
+      const th = document.createElement('div'); th.className = 'job-thumb';
+      const im0 = j.images && j.images[0];
+      if (im0) {
+        const u = withK(im0.url); const idx = flatImages.length;
+        flatImages.push({ url: u, title: j.label });
+        const el = document.createElement('img'); el.src = u; el.loading = 'lazy'; th.appendChild(el);
+        th.onclick = () => openLb(idx);
+      } else if (j.status === 'error') {
+        th.innerHTML = '<span style="color:var(--err);padding:10px;font-size:11px">' + (j.error || '').slice(0, 60) + '</span>';
+      } else {
+        th.innerHTML = '<div class="spin"></div>';
+      }
+      const m = document.createElement('div'); m.className = 'job-meta';
+      m.innerHTML = '<b></b><p></p>'; m.querySelector('b').textContent = j.label; m.querySelector('p').textContent = j.prompt;
+      card.appendChild(th); card.appendChild(m); grid.appendChild(card);
+    });
+  }
+  async function loadJobs(){
+    try {
+      const r = await api('/api/qwen21/jobs?limit=30'); jobsCache = r.jobs || []; renderJobs();
+      const run = jobsCache.filter(j => j.status === 'running').length;
+      $('statusText').textContent = run ? ('运行中：' + run + ' 个任务（9步约10–25秒）…') : '就绪 · 成图自动同步至全站画廊「Qwen2.1 9步」';
+      if (!run && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    } catch (e) {}
+  }
+
+  // Lightbox with full mobile album gestures (pinch 1x-4.5x, dblclick/tap, pan, swipe, back-button)
+  let lbIdx = 0, lbScale = 1, lbTx = 0, lbTy = 0;
+  function applyLbT(){ $('lbImg').style.transform = `translate3d(${lbTx}px,${lbTy}px,0) scale(${lbScale})`; }
+  function resetLbT(){ lbScale = 1; lbTx = 0; lbTy = 0; applyLbT(); }
+  function showLb(i){ if (!flatImages.length) return; lbIdx = (i + flatImages.length) % flatImages.length; $('lbImg').src = flatImages[lbIdx].url; $('lbTitle').textContent = flatImages[lbIdx].title + ' (' + (lbIdx + 1) + '/' + flatImages.length + ')'; $('lbDown').href = flatImages[lbIdx].url; resetLbT(); }
+  function openLb(i){ showLb(i); $('lb').classList.add('on'); $('lb').classList.remove('clean'); history.pushState({ q21Lb: 1 }, ''); }
+  function closeLb(fp){ if (!$('lb').classList.contains('on')) return; $('lb').classList.remove('on'); if (!fp && history.state && history.state.q21Lb) history.back(); }
+  let gSt = null, pSt = 0, pSc = 1, lTap = 0;
+  const lbSt = $('lbStage');
+  lbSt.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) { pSt = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pSc = lbScale; gSt = null; }
+    else if (e.touches.length === 1) { gSt = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: lbTx, ty: lbTy, moved: false }; }
+  }, { passive: true });
+  lbSt.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pSt) { lbScale = Math.max(1, Math.min(4.5, pSc * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / pSt))); if (lbScale === 1) { lbTx = 0; lbTy = 0; } applyLbT(); }
+    else if (e.touches.length === 1 && gSt) { const dx = e.touches[0].clientX - gSt.x, dy = e.touches[0].clientY - gSt.y; if (Math.hypot(dx, dy) > 8) gSt.moved = true; if (lbScale > 1.02) { lbTx = gSt.tx + dx; lbTy = gSt.ty + dy; applyLbT(); } }
+  }, { passive: true });
+  lbSt.addEventListener('touchend', e => {
+    if (e.touches.length < 2) pSt = 0;
+    if (gSt && e.changedTouches.length === 1) {
+      const dx = e.changedTouches[0].clientX - gSt.x, dy = e.changedTouches[0].clientY - gSt.y;
+      if (!gSt.moved) { const now = Date.now(); if (now - lTap < 280) { lbScale = lbScale > 1.2 ? 1 : 2.5; if (lbScale === 1) { lbTx = 0; lbTy = 0; } applyLbT(); } else { $('lb').classList.toggle('clean'); } lTap = now; }
+      else if (lbScale <= 1.02) { if (dy > 90 && Math.abs(dy) > Math.abs(dx)) closeLb(false); else if (dx < -60) showLb(lbIdx + 1); else if (dx > 60) showLb(lbIdx - 1); }
+      gSt = null;
+    }
+  });
+  lbSt.addEventListener('dblclick', () => { lbScale = lbScale > 1.2 ? 1 : 2.5; if (lbScale === 1) { lbTx = 0; lbTy = 0; } applyLbT(); });
+
+  // ---------------- Gallery & Built-in Asset Library Picker Drawer ----------------
+  const GP_CATS = [
+    { label: '👤 角色脸库', asset: 'portrait' },
+    { label: '👗 服装库', asset: 'costume' },
+    { label: '🤸 姿势库', asset: 'pose' },
+    { label: '全站画廊', k: '', a: '' },
+    { label: '角色图', k: 'mj', a: '角色图' },
+    { label: 'Krea2 动漫', k: 'mj', a: 'Krea2 动漫' },
+    { label: '漫转真', k: 'mj', a: '漫转真' },
+    { label: 'MOSS 收官流', k: 'mj', a: 'MOSS 收官流' },
+    { label: 'Qwen2.1 9步', k: 'mj', a: 'Qwen2.1 9步' },
+    { label: 'MJ 4.5', k: 'mj', a: 'MJ 4.5' },
+    { label: 'V6', k: 'v6', a: '' },
+  ];
+  let gpOnPick = null, gpCurObj = GP_CATS[0];
+
+  async function stageFromGallery(it){
+    const prep = await api('/api/k2/prepare', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        job_id: it.job_id || '', index: it.index != null ? it.index : 1,
+        filename: it.filename || '', subfolder: it.subfolder || '', type: 'output'
+      })
+    });
+    return prep.image;
+  }
+
+  let gpBaseTitle = '', gpOffset = 0, gpHasMore = false, gpLoading = false, gpCat1 = '', gpCat2 = '', gpCat3 = '';
+
+  function renderSubRow(elId, list, activeVal, allLabel, onPick){
+    const el = $(elId);
+    if (!list || !list.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'flex';
+    el.innerHTML = '';
+    const mk = (val, text) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'pill' + (val === activeVal ? ' on' : '');
+      b.textContent = text;
+      b.onclick = () => onPick(val);
+      el.appendChild(b);
+    };
+    mk('', allLabel);
+    list.forEach(c => mk(c.name, c.name + ' (' + c.count + ')'));
+  }
+
+  async function loadGpItems(cat, reset = true){
+    if (gpLoading && !reset) return;
+    gpLoading = true;
+    gpCurObj = cat;
+    const grid = $('gpGrid');
+    const searchEl = $('gpSearch');
+    const moreWrap = $('gpMoreWrap');
+    searchEl.style.display = cat.asset ? 'block' : 'none';
+    if (!cat.asset) {
+      $('gpSub1').style.display = 'none';
+      $('gpSub2').style.display = 'none';
+      $('gpSub3').style.display = 'none';
+    }
+    if (reset) {
+      gpOffset = 0; gpHasMore = false;
+      moreWrap.style.display = 'none';
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--dim)">加载中…</div>';
+    }
+    try {
+      if (cat.asset) {
+        const q = (searchEl.value || '').trim();
+        const qs = new URLSearchParams({ kind: cat.asset, cat: gpCat1, cat2: gpCat2, cat3: gpCat3, q, offset: String(gpOffset), limit: '60' }).toString();
+        const d = await api('/api/assets/list?' + qs);
+        const list = d.items || [];
+        $('gpTitle').textContent = gpBaseTitle + ' · ' + cat.label + '（' + (d.total || 0) + '）';
+        if (reset) {
+          const all1 = cat.asset === 'portrait' ? '全部发长' : (cat.asset === 'costume' ? '全部分类' : '全部体系');
+          const all2 = cat.asset === 'portrait' ? '全部分区' : '全部姿势';
+          renderSubRow('gpSub1', d.cats, gpCat1, all1, v => { gpCat1 = v; gpCat2 = ''; gpCat3 = ''; loadGpItems(cat, true); });
+          renderSubRow('gpSub2', d.cats2, gpCat2, all2, v => { gpCat2 = v; loadGpItems(cat, true); });
+          renderSubRow('gpSub3', d.cats3, gpCat3, '全部角度', v => { gpCat3 = v; loadGpItems(cat, true); });
+          grid.innerHTML = '';
+        }
+        if (reset && !list.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--dim)">没有匹配的素材</div>'; return; }
+        list.forEach(it => {
+          const box = document.createElement('div'); box.className = 'gp-item';
+          const im = document.createElement('img'); im.src = withK(it.thumb); im.loading = 'lazy'; im.decoding = 'async';
+          const cap = document.createElement('div'); cap.className = 'gp-cap'; cap.textContent = it.title || it.id;
+          box.appendChild(im); box.appendChild(cap);
+          box.onclick = async () => {
+            toast('正在导入所选素材…');
+            try {
+              const st = await api('/api/assets/stage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ rel: it.orig })
+              });
+              if (gpOnPick) gpOnPick(st.image, withK(st.preview_url));
+              closeGp(false);
+              toast('已载入：' + (it.title || it.id) + ' ✓');
+            } catch (err) { toast('导入失败：' + err.message); }
+          };
+          grid.appendChild(box);
+        });
+        gpOffset += list.length;
+        gpHasMore = !!d.has_more;
+        moreWrap.style.display = gpHasMore ? 'block' : 'none';
+        return;
+      }
+      const qs = new URLSearchParams({ kinds: cat.k, albums: cat.a, limit: '48' }).toString();
+      const d = await api('/api/recent?' + qs);
+      const list = (d.items || []).filter(x => !x.is_video);
+      $('gpTitle').textContent = gpBaseTitle + ' · ' + cat.label;
+      grid.innerHTML = '';
+      if (!list.length) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--dim)">该分类暂无图片</div>'; return; }
+      list.forEach(it => {
+        const box = document.createElement('div'); box.className = 'gp-item';
+        const im = document.createElement('img'); im.src = withK(it.thumb); im.loading = 'lazy'; im.decoding = 'async';
+        box.appendChild(im);
+        box.onclick = async () => {
+          toast('正在导入所选图片…');
+          try {
+            const name = await stageFromGallery(it);
+            const url = withK('/api/qwen21/input-img?name=' + encodeURIComponent(name));
+            if (gpOnPick) gpOnPick(name, url);
+            closeGp(false);
+            toast('已从画廊载入 ✓');
+          } catch (err) { toast('导入失败：' + err.message); }
+        };
+        grid.appendChild(box);
+      });
+    } catch (err) {
+      if (reset) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--err)">加载失败：' + err.message + '</div>';
+    } finally {
+      gpLoading = false;
+    }
+  }
+
+  $('gpMore').onclick = () => { if (gpCurObj && gpCurObj.asset && gpHasMore) loadGpItems(gpCurObj, false); };
+
+  let gpSearchT = null;
+  $('gpSearch').oninput = () => {
+    clearTimeout(gpSearchT);
+    gpSearchT = setTimeout(() => { if (gpCurObj && gpCurObj.asset) loadGpItems(gpCurObj, true); }, 220);
+  };
+
+  function openGp(title, cb, defaultCatLabel){
+    gpOnPick = cb;
+    gpBaseTitle = title;
+    gpCat1 = ''; gpCat2 = ''; gpCat3 = '';
+    const initCat = GP_CATS.find(c => c.label === defaultCatLabel) || GP_CATS[0];
+    $('gpSearch').value = '';
+    $('gpTitle').textContent = title;
+    const tabs = $('gpTabs'); tabs.innerHTML = '';
+    GP_CATS.forEach(c => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'pill' + (c === initCat ? ' on' : '');
+      b.textContent = c.label;
+      b.onclick = () => {
+        $('gpSearch').value = '';
+        gpCat1 = ''; gpCat2 = ''; gpCat3 = '';
+        tabs.querySelectorAll('.pill').forEach(x => x.classList.toggle('on', x === b));
+        loadGpItems(c, true);
+      };
+      tabs.appendChild(b);
+    });
+    loadGpItems(initCat, true);
+    $('gpMaskBg').classList.add('on'); $('gpSheet').classList.add('on');
+    history.pushState({ q21Gp: 1 }, '');
+  }
+  function closeGp(fp){
+    if (!$('gpSheet').classList.contains('on')) return;
+    $('gpMaskBg').classList.remove('on'); $('gpSheet').classList.remove('on');
+    if (!fp && history.state && history.state.q21Gp) history.back();
+  }
+  $('gpClose').onclick = () => closeGp(false);
+  $('gpMaskBg').onclick = () => closeGp(false);
+
+  $('gpEd1').onclick = () => openGp('为「主图 image1」选图', (name, url) => { setEdSlot(1, name, url); }, gpSlotCats[0]);
+  $('gpEd2').onclick = () => openGp('为「图2」选图', (name, url) => { setEdSlot(2, name, url); }, gpSlotCats[1]);
+  $('gpEd3').onclick = () => openGp('为「图3」选图', (name, url) => { setEdSlot(3, name, url); }, gpSlotCats[2]);
+  $('gpOp').onclick = () => openGp('为「智能扩图」选图', (name, url) => { opImage = name; $('opPreview').src = url; $('opPreview').style.display = 'block'; $('opHint').style.display = 'none'; }, '全站画廊');
+  $('gpMask').onclick = () => openGp('选图进入涂抹画板', (name, url) => { loadMaskImg(url); }, '全站画廊');
+
+  window.addEventListener('popstate', () => { closeLb(true); closeGp(true); });
+  $('lbClose').onclick = () => closeLb(false); $('lbPrev').onclick = () => showLb(lbIdx - 1); $('lbNext').onclick = () => showLb(lbIdx + 1);
+  $('lbStage').onclick = () => $('lb').classList.toggle('clean');
+
+  async function init(){
+    try {
+      const m = await api('/api/qwen21/meta');
+      $('sysSub').textContent = (m.online ? 'ComfyUI 在线 · ' : 'ComfyUI 离线 · ') + '9 步全功能（编辑/扩图/移除/重绘/生图）';
+      const box = $('edLoraCards'); box.innerHTML = '';
+      const iconMap = { consist: '🔒', none: '✨', head: '👤', body: '👗' };
+      m.edit_loras.forEach(x => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'lora-card' + (x.key === $('edLora').value ? ' on' : '');
+        card.dataset.key = x.key;
+        const th = document.createElement('div'); th.className = 'lora-th';
+        if (x.thumb && (x.key === 'head' || x.key === 'body')) {
+          const im = document.createElement('img');
+          im.src = withK(x.thumb); im.loading = 'lazy'; im.alt = '';
+          im.onerror = () => { th.textContent = iconMap[x.key] || '⚡'; };
+          th.appendChild(im);
+        } else {
+          th.textContent = iconMap[x.key] || '⚡';
+        }
+        const info = document.createElement('div'); info.className = 'lora-info';
+        info.innerHTML = '<b></b><span></span>';
+        info.querySelector('b').textContent = x.label;
+        info.querySelector('span').textContent = x.strength ? ('权重 ' + x.strength) : '无额外 LoRA';
+        card.appendChild(th); card.appendChild(info);
+        card.onclick = () => { setEdLora(x.key); toast('已切换功能 LoRA：' + x.label); };
+        box.appendChild(card);
+      });
+      allRatios = m.ratios;
+      renderPills('edRatios', m.ratios, edRatio, v => edRatio = v);
+      renderPills('t2iRatios', m.ratios.filter(x => x !== 'auto'), t2iRatio, v => t2iRatio = v);
+      applyPreset('cs2', true);
+    } catch (e) {}
+    await loadJobs();
+    // 支持从全站画廊点「Qwen2.1 编辑」直接接图
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('job') || sp.get('fn')) {
+      try {
+        const name = await stageFromGallery({
+          job_id: sp.get('job') || '', index: Number(sp.get('idx') || 1),
+          filename: sp.get('fn') || '', subfolder: sp.get('sub') || ''
+        });
+        edFiles[0] = name;
+        $('edImg1').src = withK('/api/qwen21/input-img?name=' + encodeURIComponent(name));
+        $('edImg1').style.display = 'block';
+        toast('已接收画廊原图到主图 image1 ✓');
+      } catch (err) { toast('接图失败：' + err.message); }
+    }
+  }
+  $('btnReload').onclick = init;
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Krea2 动漫 · Anima Studio</title>
+<link rel="stylesheet" href="/static/gallery.css?v=20261121a">
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>Krea2 动漫 <span class="st-badge" id="headBadge">梨花五槽</span></h1>
+    <p class="st-sub" id="headSub">画布优先 · Gemini 批量抽词 · 负向置零 8 步直出</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有 Krea2 动漫作品</h3>
+    <p>在下方输入任意角色/场景（或留空直接点「生成」），即可一次出 4 张高清图</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多作品</button>
+  </div>
+</main>
+
+<!-- 底部悬浮 Krea 风格 Prompt 栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillLora">🎭 梨花五槽 (5)</button>
+      <button type="button" class="st-pill" id="pillStyle">🎨 画风：默认</button>
+      <button type="button" class="st-pill active" id="pillQuality">📐 高清 1440×1984</button>
+      <button type="button" class="st-pill active" id="pillCount">4 张 · 独立抽词</button>
+      <button type="button" class="st-pill active" id="pillSource">✨ Gemini</button>
+      <button type="button" class="st-pill" id="pillInspire">💡 AI 灵感</button>
+    </div>
+    <div class="st-pills" id="inspireBar" style="display:none;padding-bottom:6px"></div>
+    <div class="st-compose">
+      <textarea id="promptInput" class="st-input" rows="1" placeholder="输入角色或场景想法（如：无职转生洛琪希在雨后街道），留空可直接随机抽卡…"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnPolish" title="AI 按 Krea2 规则润色/改写当前内容">🪄<span>润色</span></button>
+        <button type="button" class="st-act-btn" id="btnRoll" title="AI 抽一条提示词">✨<span>抽词</span></button>
+        <button type="button" class="st-act-btn" id="btnSettings" title="展开参数 / 画风 / LoRA">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">生成</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 留空点「生成」将由 Gemini 一次批量抽 4 组不重复画面</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 滑出设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <div class="st-tabs">
+        <button type="button" class="st-tab on" data-tab="basic">基础参数</button>
+        <button type="button" class="st-tab" data-tab="style">画风库</button>
+        <button type="button" class="st-tab" data-tab="lora">LoRA 槽位</button>
+      </div>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <!-- Tab 1: 基础 -->
+      <div class="st-pane on" id="pane-basic">
+        <div class="st-field">
+          <span class="st-field-label">抽词引擎</span>
+          <div class="st-row" id="srcChips">
+            <button type="button" class="chip on" data-src="gemini">Gemini 引擎（推荐）</button>
+            <button type="button" class="chip" data-src="cli">Gemini CLI</button>
+            <button type="button" class="chip" data-src="lib">本地词库（快）</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">输出画质与分辨率</span>
+          <div class="st-row" id="qualChips">
+            <button type="button" class="chip on" data-q="hd">高清 1440×1984（梨花版）</button>
+            <button type="button" class="chip" data-q="std">标准 832×1216（更快）</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">单次生成张数</span>
+          <div class="st-row" id="cntChips">
+            <button type="button" class="chip" data-c="1">1 张</button>
+            <button type="button" class="chip" data-c="2">2 张</button>
+            <button type="button" class="chip on" data-c="4">4 张</button>
+          </div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">多图策略：始终每张独立抽词（不同词不同图）</span>
+        </div>
+        <div class="st-field">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkStylePrefix">
+            <span>自动加通用动漫前缀（使用梨花五槽时建议关闭）</span>
+          </label>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">底模选择（默认使用梨花版 krea2_turbo_int8_convrot）</span>
+          <div class="st-row">
+            <select id="selBase" style="flex:1;min-width:180px">
+              <option value="">（默认：梨花版 int8 convrot）</option>
+            </select>
+            <button type="button" class="chip" id="btnBasePick">图库选择</button>
+          </div>
+        </div>
+        <div class="st-field" style="border-top:1px solid var(--line);padding-top:12px">
+          <div class="st-row">
+            <button type="button" class="chip" id="btnReset">↺ 恢复梨花默认</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 画风库 -->
+      <div class="st-pane" id="pane-style">
+        <div class="st-row">
+          <input id="styleSearch" type="search" placeholder="搜索画风名…" style="flex:1;min-width:140px">
+          <button type="button" class="chip" id="btnStyleClear">清除画风</button>
+        </div>
+        <p class="hint" id="stylePickedHint" style="margin:8px 0 4px">当前未指定画风（由梨花五槽 LoRA 自然控制风格）</p>
+        <div class="st-style-grid" id="styleGrid"></div>
+      </div>
+
+      <!-- Tab 3: LoRA -->
+      <div class="st-pane" id="pane-lora">
+        <div class="st-field">
+          <span class="st-field-label">一键组合</span>
+          <div class="st-row">
+            <button type="button" class="chip" id="btnLoraFive">梨花五槽（默认）</button>
+            <button type="button" class="chip" id="btnLoraMaster">仅 masterpieces</button>
+            <button type="button" class="chip" id="btnLoraClear">不用 LoRA</button>
+          </div>
+        </div>
+        <div id="loraSlotsBox"></div>
+        <div class="st-row" style="margin-top:8px">
+          <button type="button" class="chip" id="btnLoraAdd">+ 添加 LoRA</button>
+          <span class="hint" id="loraStat"></span>
+        </div>
+        <div class="st-field" style="margin-top:14px">
+          <span class="st-field-label">全局 LoRA 强度系数：<b id="strVal" style="color:var(--accent-text)">1.00</b></span>
+          <input id="rngStrength" type="range" min="0.5" max="1.4" step="0.05" value="1.0" style="width:100%">
+        </div>
+        <div class="st-field" style="border-top:1px solid var(--line);padding-top:12px">
+          <span class="st-field-label">我的自定义预设</span>
+          <div class="st-row">
+            <input id="inpPresetName" type="text" placeholder="预设名（例：电影感厚涂）" style="flex:1;min-width:140px">
+            <button type="button" class="chip" id="btnSavePreset">保存当前</button>
+          </div>
+          <div class="st-row" id="savedPresetsBox" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LoRA 图库选择浮层 -->
+<div class="st-sheet-mask" id="loraPickMask" style="z-index:115">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <b style="font-size:15px">选择 LoRA</b>
+      <input id="lpSearch" type="search" placeholder="搜索名称或触发词…" style="flex:1;min-width:0;min-height:38px!important;padding:6px 10px!important">
+      <button type="button" class="st-icon-btn" id="lpClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <div class="st-style-grid" id="lpGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 大图 Lightbox -->
+<div class="st-lb" id="lightbox">
+  <div class="st-lb-top">
+    <span id="lbPos">1 / 1</span>
+    <span id="lbTime" style="color:#959db0"></span>
+    <button type="button" class="st-icon-btn" id="lbClose" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.18)">✕</button>
+  </div>
+  <div class="st-lb-img-wrap"><img id="lbImg" alt=""></div>
+  <div class="st-lb-prompt" id="lbPrompt"></div>
+  <div class="st-lb-derived" id="lbDerived"></div>
+  <div class="st-lb-bar">
+    <button type="button" id="lbPrev">‹</button>
+    <button type="button" id="lbReuse">填入复用</button>
+    <button type="button" id="lbCopy">复制词</button>
+    <button type="button" id="lbAi" class="lb-relay">✨ AI 反推变体</button>
+    <button type="button" id="lbToK2" style="background:rgba(255,153,102,.22);border-color:rgba(255,153,102,.5);color:#ffd9c4">K2 漫转真</button>
+    <button type="button" id="lbToMoss" style="background:rgba(70,211,165,.22);border-color:rgba(70,211,165,.5);color:#b9f6e1">MOSS 漫转真</button>
+    <button type="button" id="lbToCs" style="background:rgba(255,153,102,.22);border-color:rgba(255,153,102,.5);color:#ffd9c4">送去角色图</button>
+    <button type="button" id="lbToH3" style="background:rgba(255,153,102,.22);border-color:rgba(255,153,102,.5);color:#ffd9c4">送去做视频</button>
+    <button type="button" class="lb-primary" id="lbSave">保存原图</button>
+    <button type="button" id="lbNext">›</button>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script src="/static/picker.js"></script>
+<script>
+(function () {
+  var TOKEN = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  if (TOKEN) try { localStorage.setItem('anima_token', TOKEN); } catch (e) {}
+
+  function withToken(u) {
+    if (!u || !TOKEN) return u || '';
+    return u + (u.indexOf('?') >= 0 ? '&' : '?') + 'k=' + encodeURIComponent(TOKEN);
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { 'X-Token': TOKEN } : {}, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        return j;
+      });
+    });
+  }
+
+  var K2_FIVE = [
+    { file: 'K2\\krea2-masterpieces-v51.safetensors', weight: 0.60 },
+    { file: 'K2\\Houtei9 style.safetensors', weight: 0.40 },
+    { file: 'K2\\si_(wooupp)_000001000.safetensors', weight: 0.50 },
+    { file: 'K2\\@H4LPH4S9 电影光影.safetensors', weight: 0.80 },
+    { file: 'K2\\rda v1.2.safetensors', weight: 0.45 }
+  ];
+
+  var STORE_KEY = 'anima_k2_studio_v3';
+  var LORA_PRESET_KEY = 'anima_krea2_lora_presets';
+
+  function defaultState() {
+    return {
+      promptSource: 'gemini',
+      quality: 'hd',
+      count: 4,
+      randEach: true,
+      stylePrefix: false,
+      unet: '',
+      strength: 1.0,
+      styleId: '',
+      loras: K2_FIVE.map(function (x) { return { file: x.file, weight: x.weight }; })
+    };
+  }
+
+  var state = defaultState();
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (saved && typeof saved === 'object') state = Object.assign(defaultState(), saved);
+  } catch (e) {}
+  state.randEach = true;
+
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // —— 元素引用 ——
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var promptInput = document.getElementById('promptInput');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var headBadge = document.getElementById('headBadge');
+  var btnGo = document.getElementById('btnGo');
+  var btnRoll = document.getElementById('btnRoll');
+
+  // 主题切换（与全站 anima_mode 同步）
+  var btnTheme = document.getElementById('btnTheme');
+  function syncThemeBtn() {
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    btnTheme.textContent = isLight ? '🌙' : '☀️';
+  }
+  btnTheme.onclick = function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('anima_mode', next); } catch (e) {}
+    syncThemeBtn();
+  };
+  syncThemeBtn();
+
+  // 输入框自适应高度
+  function autoResize() {
+    promptInput.style.height = 'auto';
+    promptInput.style.height = Math.min(132, Math.max(44, promptInput.scrollHeight)) + 'px';
+  }
+  promptInput.addEventListener('input', autoResize);
+  promptInput.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); startGenerate(); }
+  });
+
+  // —— 远程元数据（LoRA / 画风 / 底模） ——
+  var loraList = [], styleList = [], styleMap = {}, baseModels = [];
+  api('/api/krea2/loras').then(function (j) {
+    loraList = j.loras || [];
+    renderLoraSlots();
+  }).catch(function () {});
+
+  api('/api/krea2/styles').then(function (j) {
+    styleList = []; styleMap = {};
+    (j.groups || []).forEach(function (g) {
+      (g.items || []).forEach(function (it) {
+        it._group = g.name;
+        styleList.push(it);
+        styleMap[String(it.id)] = it;
+      });
+    });
+    renderStyleGrid('');
+    syncPills();
+  }).catch(function () {});
+
+  api('/api/krea2/base-models').then(function (j) {
+    baseModels = j.models || [];
+    var sel = document.getElementById('selBase');
+    baseModels.forEach(function (m) {
+      var o = document.createElement('option');
+      o.value = m.file;
+      o.textContent = m.name + ' · ' + m.gb + 'GB';
+      sel.appendChild(o);
+    });
+    if (state.unet) sel.value = state.unet;
+  }).catch(function () {});
+
+  // —— 同步胶囊与设置抽屉 ——
+  function isLihuaFive() {
+    if (state.loras.length !== K2_FIVE.length) return false;
+    return K2_FIVE.every(function (k, i) { return state.loras[i] && state.loras[i].file === k.file; });
+  }
+
+  function syncPills() {
+    var pLora = document.getElementById('pillLora');
+    var pStyle = document.getElementById('pillStyle');
+    var pQual = document.getElementById('pillQuality');
+    var pCnt = document.getElementById('pillCount');
+    var pSrc = document.getElementById('pillSource');
+
+    var activeLoras = state.loras.filter(function (x) { return x.file; });
+    if (isLihuaFive()) {
+      pLora.textContent = '🎭 梨花五槽 (5)';
+      headBadge.textContent = '梨花五槽';
+    } else if (activeLoras.length) {
+      pLora.textContent = '🎭 LoRA (' + activeLoras.length + ')';
+      headBadge.textContent = 'LoRA ×' + activeLoras.length;
+    } else {
+      pLora.textContent = '🎭 不用 LoRA';
+      headBadge.textContent = '原生 K2';
+    }
+    pLora.classList.toggle('active', activeLoras.length > 0);
+
+    var st = state.styleId && styleMap[String(state.styleId)];
+    pStyle.textContent = st ? ('🎨 ' + st.name) : '🎨 画风：默认';
+    pStyle.classList.toggle('active', !!st);
+
+    pQual.textContent = state.quality === 'hd' ? '📐 高清 1440×1984' : '📐 标准 832×1216';
+    pQual.classList.toggle('active', state.quality === 'hd');
+
+    pCnt.textContent = state.count > 1 ? (state.count + ' 张 · 独立抽词') : '1 张';
+    var srcLabel = state.promptSource === 'gemini' ? '✨ Gemini' : (state.promptSource === 'cli' ? '✨ CLI' : '🎲 本地词库');
+    pSrc.textContent = srcLabel;
+
+    // 同步抽屉内状态
+    document.querySelectorAll('#srcChips [data-src]').forEach(function (b) { b.classList.toggle('on', b.dataset.src === state.promptSource); });
+    document.querySelectorAll('#qualChips [data-q]').forEach(function (b) { b.classList.toggle('on', b.dataset.q === state.quality); });
+    document.querySelectorAll('#cntChips [data-c]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.c) === state.count); });
+    document.getElementById('chkStylePrefix').checked = !!state.stylePrefix;
+    document.getElementById('rngStrength').value = state.strength;
+    document.getElementById('strVal').textContent = Number(state.strength).toFixed(2);
+    var sh = document.getElementById('stylePickedHint');
+    if (sh) sh.textContent = st ? ('已选画风：' + st.name + '（出图时自动置于提示词最前）') : '当前未指定画风（由梨花五槽 LoRA 自然控制风格）';
+  }
+
+  // —— 抽屉控制 ——
+  var sheetMask = document.getElementById('sheetMask');
+  function openSheet(tab) {
+    sheetMask.classList.add('on');
+    switchTab(tab || 'basic');
+  }
+  function closeSheet() { sheetMask.classList.remove('on'); }
+  function switchTab(name) {
+    document.querySelectorAll('.st-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === name); });
+    document.querySelectorAll('.st-pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + name); });
+  }
+  document.querySelectorAll('.st-tab').forEach(function (t) { t.onclick = function () { switchTab(t.dataset.tab); }; });
+  document.getElementById('btnSettings').onclick = function () { openSheet('basic'); };
+  document.getElementById('sheetClose').onclick = closeSheet;
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) closeSheet(); });
+
+  // 胶囊点击快捷操作
+  document.getElementById('pillLora').onclick = function () { openSheet('lora'); };
+  document.getElementById('pillStyle').onclick = function () { openSheet('style'); };
+  document.getElementById('pillSource').onclick = function () { openSheet('basic'); };
+  document.getElementById('pillQuality').onclick = function () {
+    state.quality = state.quality === 'hd' ? 'std' : 'hd';
+    saveState(); syncPills();
+  };
+  document.getElementById('pillCount').onclick = function () {
+    state.count = state.count === 1 ? 2 : (state.count === 2 ? 4 : 1);
+    saveState(); syncPills();
+  };
+
+  // 基础 tab 绑定
+  document.querySelectorAll('#srcChips [data-src]').forEach(function (b) {
+    b.onclick = function () { state.promptSource = b.dataset.src; saveState(); syncPills(); };
+  });
+  document.querySelectorAll('#qualChips [data-q]').forEach(function (b) {
+    b.onclick = function () { state.quality = b.dataset.q; saveState(); syncPills(); };
+  });
+  document.querySelectorAll('#cntChips [data-c]').forEach(function (b) {
+    b.onclick = function () { state.count = Number(b.dataset.c); saveState(); syncPills(); };
+  });
+  document.getElementById('chkStylePrefix').onchange = function (e) { state.stylePrefix = !!e.target.checked; saveState(); syncPills(); };
+  document.getElementById('selBase').onchange = function (e) { state.unet = e.target.value; saveState(); };
+  document.getElementById('btnBasePick').onclick = function () {
+    if (!baseModels.length || !window.LibraryPicker) return;
+    LibraryPicker.open({
+      title: '选择底模', kind: 'basemodels', items: baseModels, selected: state.unet,
+      onPick: function (m) {
+        state.unet = m.file;
+        document.getElementById('selBase').value = m.file;
+        saveState();
+      }
+    });
+  };
+  document.getElementById('btnReset').onclick = function () {
+    state = defaultState();
+    saveState(); renderLoraSlots(); renderStyleGrid(''); syncPills();
+    document.getElementById('selBase').value = '';
+    statText.textContent = '已恢复梨花五槽默认配置';
+    closeSheet();
+  };
+
+  // —— 画风库渲染 ——
+  function renderStyleGrid(q) {
+    var box = document.getElementById('styleGrid');
+    var ql = String(q || '').trim().toLowerCase();
+    var items = styleList.filter(function (it) {
+      if (!ql) return true;
+      return (it.name + ' ' + (it.prompt || '')).toLowerCase().indexOf(ql) >= 0;
+    });
+    if (!items.length) { box.innerHTML = '<div class="hint" style="grid-column:1/-1">没有匹配的画风</div>'; return; }
+    box.innerHTML = items.map(function (it) {
+      var on = String(state.styleId) === String(it.id);
+      var img = it.thumb ? '<img src="' + withToken(it.thumb) + '" loading="lazy">' : '<div class="st-style-ph"></div>';
+      return '<div class="st-style-item' + (on ? ' on' : '') + '" data-sid="' + it.id + '">' + img +
+        '<div class="st-style-name">' + it.name + '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-sid]').forEach(function (el) {
+      el.onclick = function () {
+        state.styleId = String(state.styleId) === el.dataset.sid ? '' : el.dataset.sid;
+        if (state.styleId) state.stylePrefix = false;
+        saveState(); renderStyleGrid(document.getElementById('styleSearch').value); syncPills();
+      };
+    });
+  }
+  document.getElementById('styleSearch').addEventListener('input', function (e) { renderStyleGrid(e.target.value); });
+  document.getElementById('btnStyleClear').onclick = function () {
+    state.styleId = ''; saveState(); renderStyleGrid(document.getElementById('styleSearch').value); syncPills();
+  };
+
+  // —— LoRA 管理 ——
+  var pickSlotIdx = -1;
+  function renderLoraSlots() {
+    var box = document.getElementById('loraSlotsBox');
+    var st = document.getElementById('loraStat');
+    if (!state.loras.length) {
+      box.innerHTML = '<p class="hint">当前未加载 LoRA（原生 Krea2 输出）</p>';
+      if (st) st.textContent = '';
+      syncPills();
+      return;
+    }
+    box.innerHTML = state.loras.map(function (slot, i) {
+      var meta = loraList.find(function (l) { return l.file === slot.file; });
+      var label = (meta && (meta.zh || meta.name)) || (slot.file ? slot.file.split('\\').pop().replace(/\.safetensors$/i, '') : '点击选择 LoRA');
+      var thumb = (meta && meta.thumb)
+        ? '<img src="' + withToken(meta.thumb) + '" style="width:40px;height:52px;object-fit:cover;border-radius:8px;flex:none">'
+        : '<span style="width:40px;height:52px;border-radius:8px;background:var(--card2);border:1px solid var(--line);flex:none;display:block"></span>';
+      return '<div class="st-row" style="flex-wrap:nowrap;margin-bottom:8px">' + thumb +
+        '<button type="button" class="chip" data-lpick="' + i + '" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 12px">' + label + '</button>' +
+        '<input type="range" data-lw="' + i + '" min="0" max="1.2" step="0.05" value="' + Number(slot.weight).toFixed(2) + '" style="width:68px;flex:none">' +
+        '<b style="font-size:12px;color:var(--accent-text);width:32px;text-align:right;flex:none">' + Number(slot.weight).toFixed(2) + '</b>' +
+        '<button type="button" class="chip" data-ldel="' + i + '" style="padding:0 10px;flex:none">✕</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-lpick]').forEach(function (b) { b.onclick = function () { openLoraPicker(Number(b.dataset.lpick)); }; });
+    box.querySelectorAll('[data-lw]').forEach(function (rg) {
+      rg.oninput = function () {
+        var i = Number(rg.dataset.lw);
+        state.loras[i].weight = Number(rg.value);
+        rg.nextElementSibling.textContent = Number(rg.value).toFixed(2);
+        saveState();
+      };
+    });
+    box.querySelectorAll('[data-ldel]').forEach(function (b) {
+      b.onclick = function () { state.loras.splice(Number(b.dataset.ldel), 1); saveState(); renderLoraSlots(); };
+    });
+    if (st) st.textContent = '已启用 ' + state.loras.filter(function (x) { return x.file; }).length + ' 条';
+    syncPills();
+  }
+
+  document.getElementById('btnLoraFive').onclick = function () {
+    state.loras = K2_FIVE.map(function (x) { return { file: x.file, weight: x.weight }; });
+    saveState(); renderLoraSlots();
+  };
+  document.getElementById('btnLoraMaster').onclick = function () {
+    state.loras = [{ file: K2_FIVE[0].file, weight: K2_FIVE[0].weight }];
+    saveState(); renderLoraSlots();
+  };
+  document.getElementById('btnLoraClear').onclick = function () { state.loras = []; saveState(); renderLoraSlots(); };
+  document.getElementById('btnLoraAdd').onclick = function () {
+    if (state.loras.length >= 6) return;
+    state.loras.push({ file: '', weight: 0.7 });
+    renderLoraSlots();
+    openLoraPicker(state.loras.length - 1);
+  };
+  document.getElementById('rngStrength').oninput = function (e) {
+    state.strength = Number(e.target.value);
+    document.getElementById('strVal').textContent = state.strength.toFixed(2);
+    saveState();
+  };
+
+  // LoRA 图库选择
+  var loraPickMask = document.getElementById('loraPickMask');
+  function openLoraPicker(idx) {
+    pickSlotIdx = idx;
+    loraPickMask.classList.add('on');
+    document.getElementById('lpSearch').value = '';
+    renderLoraPickGrid('');
+  }
+  function closeLoraPicker() { loraPickMask.classList.remove('on'); pickSlotIdx = -1; }
+  document.getElementById('lpClose').onclick = closeLoraPicker;
+  loraPickMask.addEventListener('click', function (e) { if (e.target === loraPickMask) closeLoraPicker(); });
+  document.getElementById('lpSearch').addEventListener('input', function (e) { renderLoraPickGrid(e.target.value); });
+  function renderLoraPickGrid(q) {
+    var grid = document.getElementById('lpGrid');
+    var ql = String(q || '').trim().toLowerCase();
+    var items = loraList.filter(function (l) {
+      if (!ql) return true;
+      return (l.name + ' ' + (l.zh || '') + ' ' + (l.triggers || []).join(' ')).toLowerCase().indexOf(ql) >= 0;
+    });
+    grid.innerHTML = items.map(function (l) {
+      var img = l.thumb ? '<img src="' + withToken(l.thumb) + '" loading="lazy">' : '<div class="st-style-ph"></div>';
+      return '<div class="st-style-item" data-lf="' + l.file.replace(/"/g, '&quot;') + '">' + img +
+        '<div class="st-style-name">' + (l.zh || l.name) + '</div></div>';
+    }).join('');
+    grid.querySelectorAll('[data-lf]').forEach(function (el) {
+      el.onclick = function () {
+        if (pickSlotIdx >= 0 && state.loras[pickSlotIdx]) {
+          state.loras[pickSlotIdx].file = el.dataset.lf;
+          saveState(); renderLoraSlots();
+        }
+        closeLoraPicker();
+      };
+    });
+  }
+
+  // 自定义预设
+  function readPresets() { try { return JSON.parse(localStorage.getItem(LORA_PRESET_KEY) || '[]') || []; } catch (e) { return []; } }
+  function renderPresets() {
+    var box = document.getElementById('savedPresetsBox');
+    var list = readPresets();
+    if (!list.length) { box.innerHTML = '<span class="hint">暂无自定义预设</span>'; return; }
+    box.innerHTML = list.map(function (it, i) {
+      return '<span class="chip" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px">' +
+        '<button type="button" data-usep="' + i + '" style="all:unset;cursor:pointer">' + it.name + '</button>' +
+        '<button type="button" data-delp="' + i + '" style="all:unset;cursor:pointer;opacity:.6;padding:0 3px">✕</button></span>';
+    }).join('');
+    box.querySelectorAll('[data-usep]').forEach(function (b) {
+      b.onclick = function () {
+        var it = readPresets()[Number(b.dataset.usep)];
+        if (it && it.loras) { state.loras = it.loras.slice(); saveState(); renderLoraSlots(); }
+      };
+    });
+    box.querySelectorAll('[data-delp]').forEach(function (b) {
+      b.onclick = function () {
+        var list2 = readPresets(); list2.splice(Number(b.dataset.delp), 1);
+        try { localStorage.setItem(LORA_PRESET_KEY, JSON.stringify(list2)); } catch (e) {}
+        renderPresets();
+      };
+    });
+  }
+  document.getElementById('btnSavePreset').onclick = function () {
+    var active = state.loras.filter(function (x) { return x.file; });
+    if (!active.length) return;
+    var inp = document.getElementById('inpPresetName');
+    var name = (inp.value || '').trim() || ('组合 ' + (readPresets().length + 1));
+    var list = readPresets();
+    var idx = list.findIndex(function (x) { return x.name === name; });
+    var item = { name: name, loras: active };
+    if (idx >= 0) list[idx] = item; else list.push(item);
+    try { localStorage.setItem(LORA_PRESET_KEY, JSON.stringify(list)); } catch (e) {}
+    inp.value = ''; renderPresets();
+  };
+  renderPresets();
+
+  // —— 作品流加载与渲染 ——
+  var galleryItems = [], galleryOffset = 0, galleryHasMore = false, galleryTotal = 0;
+
+  function makeCard(item, idx) {
+    var div = document.createElement('div');
+    div.className = 'st-card';
+    div.innerHTML = '<img src="' + withToken(item.thumb || item.url) + '" loading="lazy" decoding="async" alt="">' +
+      '<div class="st-card-meta"><b>' + (item.label || item.time || 'Krea2 动漫') + '</b></div>';
+    div.onclick = function () { openLightbox(idx); };
+    return div;
+  }
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < galleryItems.length; i++) {
+      frag.appendChild(makeCard(galleryItems[i], i));
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (galleryItems.length || pendingNodes.length) ? 'none' : '';
+    moreWrap.style.display = galleryHasMore ? '' : 'none';
+    countText.textContent = galleryTotal ? ('共 ' + galleryTotal + ' 张作品') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : galleryOffset;
+    var startIdx = reset ? 0 : galleryItems.length;
+    return api('/api/recent?kinds=mj&albums=' + encodeURIComponent('Krea2 动漫') + '&limit=36&offset=' + off)
+      .then(function (d) {
+        var list = (d && d.items) || [];
+        galleryItems = reset ? list : galleryItems.concat(list);
+        galleryOffset = galleryItems.length;
+        galleryHasMore = !!(d && d.has_more);
+        galleryTotal = (d && d.total) || galleryItems.length;
+        renderGallery(startIdx);
+      }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); statText.textContent = '已刷新作品流'; };
+  if (window.AnimaStudio && window.AnimaStudio.bindAutoLoad) {
+    window.AnimaStudio.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+  }
+
+  // —— Lightbox 大图查看（接入两指捏合缩放 + 双击放大 + 下拉关闭 + 返回键拦截 + 衍生创意图） ——
+  var lbEl = document.getElementById('lightbox'), lbCur = -1, lbPushed = false, lbDerivedSeq = 0;
+  var lbImgEl = document.getElementById('lbImg');
+  var lbDerivedEl = document.getElementById('lbDerived');
+  var lbAiBtn = document.getElementById('lbAi');
+  var pendingVariantRef = null;
+  function applyVariantFill(info) {
+    if (!info || !info.prompt) return;
+    promptInput.value = info.prompt;
+    autoResize();
+    saveState(); syncPills();
+    pendingVariantRef = (info.variant_id && info.item_id)
+      ? { variant_id: info.variant_id, item_id: info.item_id } : null;
+    statText.textContent = '✨ 已载入创意变体（' + (info.direction || 'Krea2') + '），点「生成」即可出图并关联原图';
+    promptInput.focus();
+  }
+  function renderLbDerived(d) {
+    var imgs = (d && d.derived_images) || [];
+    var pCnt = Number((d && d.prompt_count) || 0);
+    var pend = Number((d && d.pending_count) || 0);
+    if (lbAiBtn) {
+      lbAiBtn.textContent = (pCnt > 0 || imgs.length > 0)
+        ? (imgs.length ? ('✨ 创意(' + pCnt + '词·' + imgs.length + '图)') : ('✨ 创意词(' + pCnt + ')'))
+        : '✨ AI 反推变体';
+    }
+    if (!lbDerivedEl) return;
+    if (!imgs.length && !pend) { lbDerivedEl.classList.remove('on'); lbDerivedEl.innerHTML = ''; return; }
+    var h = '<button type="button" class="st-lb-derived-hd" data-open-ai>✨ 衍生创意图 ' + imgs.length + (pend ? (' (+' + pend + '生成中)') : '') + '</button>';
+    imgs.slice(0, 12).forEach(function (im, i) {
+      h += '<div class="st-lb-derived-thumb" data-d-idx="' + i + '"><img src="' + withToken(im.thumb) + '" loading="lazy" alt=""></div>';
+    });
+    lbDerivedEl.innerHTML = h;
+    lbDerivedEl.classList.add('on');
+    var hd = lbDerivedEl.querySelector('[data-open-ai]');
+    if (hd && lbAiBtn) hd.onclick = function () { lbAiBtn.click(); };
+    lbDerivedEl.querySelectorAll('[data-d-idx]').forEach(function (th) {
+      th.onclick = function () {
+        if (window.AnimaStudio && window.AnimaStudio.openQuickPreview) {
+          window.AnimaStudio.openQuickPreview(imgs, Number(th.dataset.dIdx) || 0);
+        }
+      };
+    });
+  }
+  var lbZoom = (window.AnimaStudio && window.AnimaStudio.attachPinchZoom)
+    ? window.AnimaStudio.attachPinchZoom(lbEl.querySelector('.st-lb-img-wrap'), lbImgEl, {
+        onSwipe: function (dir) { openLightbox(lbCur + dir); },
+        onDismiss: function () { closeLightbox(false); },
+        onTap: function () { lbEl.classList.toggle('pure'); }
+      })
+    : { reset: function () {} };
+  function openLightbox(idx) {
+    if (idx < 0 || idx >= galleryItems.length) return;
+    var wasOpen = lbEl.classList.contains('on');
+    lbCur = idx;
+    var it = galleryItems[idx];
+    lbZoom.reset(false);
+    lbImgEl.src = withToken(it.view ? (it.view + '?w=2000') : (it.url || it.img));
+    if (window.AnimaStudio && window.AnimaStudio.preloadAround) window.AnimaStudio.preloadAround(galleryItems, idx);
+    document.getElementById('lbPos').textContent = (idx + 1) + ' / ' + galleryItems.length;
+    document.getElementById('lbTime').textContent = it.time || '';
+    document.getElementById('lbPrompt').textContent = it.prompt || it.label || '';
+    lbEl.classList.remove('pure');
+    document.getElementById('lbPrompt').classList.remove('expanded');
+    lbEl.classList.add('on');
+    if (lbDerivedEl) { lbDerivedEl.classList.remove('on'); lbDerivedEl.innerHTML = ''; }
+    if (lbAiBtn) { lbAiBtn.style.display = it.job_id ? '' : 'none'; lbAiBtn.textContent = '✨ AI 反推变体'; }
+    if (it.job_id) {
+      var seq = ++lbDerivedSeq;
+      api('/api/variants/by-source?job_id=' + encodeURIComponent(it.job_id) + '&index=' + encodeURIComponent(it.index != null ? it.index : 1))
+        .then(function (d) { if (seq === lbDerivedSeq && lbEl.classList.contains('on')) renderLbDerived(d); })
+        .catch(function () {});
+    }
+    if (!wasOpen) {
+      try { history.pushState({ __animeLb: 1 }, ''); lbPushed = true; } catch (e) {}
+    }
+  }
+  function closeLightbox(fromPop) {
+    if (!lbEl.classList.contains('on')) return;
+    lbZoom.reset(false);
+    lbEl.classList.remove('on');
+    lbEl.classList.remove('pure');
+    if (!fromPop && lbPushed) {
+      lbPushed = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      lbPushed = false;
+    }
+  }
+  window.addEventListener('popstate', function () {
+    if (lbEl.classList.contains('on')) { closeLightbox(true); return; }
+    if (loraPickMask.classList.contains('on')) { closeLoraPicker(); return; }
+    if (sheetMask.classList.contains('on')) { closeSheet(); return; }
+  });
+  document.getElementById('lbPrompt').onclick = function () { this.classList.toggle('expanded'); };
+  document.getElementById('lbClose').onclick = function () { closeLightbox(false); };
+  document.getElementById('lbPrev').onclick = function () { openLightbox(lbCur - 1); };
+  document.getElementById('lbNext').onclick = function () { openLightbox(lbCur + 1); };
+  document.getElementById('lbSave').onclick = function () {
+    var it = galleryItems[lbCur];
+    if (!it) return;
+    if (window.AnimaStudio && window.AnimaStudio.saveMedia) {
+      window.AnimaStudio.saveMedia(it);
+      return;
+    }
+    var raw = it.img || it.url || '';
+    if (raw.indexOf('/view/') >= 0) raw = raw.replace('/view/', '/img/');
+    if (raw && raw.indexOf('dl=1') < 0) raw += (raw.indexOf('?') >= 0 ? '&' : '?') + 'dl=1';
+    var a0 = document.createElement('a');
+    a0.href = withToken(raw);
+    a0.rel = 'noopener';
+    document.body.appendChild(a0);
+    a0.click();
+    setTimeout(function () { a0.remove(); }, 2000);
+  };
+  document.getElementById('lbReuse').onclick = function () {
+    var it = galleryItems[lbCur];
+    var txt = (it && (it.prompt || it.label)) || '';
+    if (txt) { promptInput.value = txt; autoResize(); }
+    closeLightbox();
+    promptInput.focus();
+  };
+  function relayTo(path) {
+    var it = galleryItems[lbCur];
+    if (!it || !it.job_id) { statText.textContent = '请先刷新画布后再接力该图'; return; }
+    var u = path + '?job=' + encodeURIComponent(it.job_id)
+      + '&idx=' + encodeURIComponent(it.index != null ? it.index : 1)
+      + (it.filename ? '&fn=' + encodeURIComponent(it.filename) : '')
+      + (it.subfolder ? '&sub=' + encodeURIComponent(it.subfolder) : '')
+      + '&type=output' + (TOKEN ? '&k=' + encodeURIComponent(TOKEN) : '');
+    location.href = u;
+  }
+  document.getElementById('lbToK2').onclick = function () { relayTo('/k2'); };
+  document.getElementById('lbToMoss').onclick = function () {
+    var it = galleryItems[lbCur];
+    if (!it || !it.job_id) { statText.textContent = '请先刷新画布后再接力该图'; return; }
+    var u = '/moss-final?mode=anime2real&job=' + encodeURIComponent(it.job_id)
+      + '&idx=' + encodeURIComponent(it.index != null ? it.index : 1)
+      + (it.filename ? '&fn=' + encodeURIComponent(it.filename) : '')
+      + (it.subfolder ? '&sub=' + encodeURIComponent(it.subfolder) : '')
+      + '&type=output' + (TOKEN ? '&k=' + encodeURIComponent(TOKEN) : '');
+    location.href = u;
+  };
+  document.getElementById('lbToCs').onclick = function () { relayTo('/charsheet'); };
+  document.getElementById('lbToH3').onclick = function () { relayTo('/h3'); };
+  if (lbAiBtn) {
+    lbAiBtn.onclick = function () {
+      var it = galleryItems[lbCur];
+      if (!it || !it.job_id || !(window.AnimaStudio && window.AnimaStudio.openAiVariantsSheet)) return;
+      window.AnimaStudio.openAiVariantsSheet(it, {
+        aiMode: 'anime',
+        onFillVariant: applyVariantFill,
+        onCloseLightbox: function () { closeLightbox(false); },
+        onUpdated: renderLbDerived
+      });
+    };
+  }
+  document.getElementById('lbCopy').onclick = function () {
+    var it = galleryItems[lbCur];
+    var txt = (it && (it.prompt || it.label)) || '';
+    if (txt && window.AnimaStudio && window.AnimaStudio.copyText) {
+      window.AnimaStudio.copyText(txt).then(function (ok) { if (ok) statText.textContent = '已复制提示词'; });
+    }
+  };
+  document.addEventListener('keydown', function (e) {
+    if (lbEl.classList.contains('on')) {
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') openLightbox(lbCur - 1);
+      else if (e.key === 'ArrowRight') openLightbox(lbCur + 1);
+    } else if (loraPickMask.classList.contains('on') && e.key === 'Escape') {
+      closeLoraPicker();
+    } else if (sheetMask.classList.contains('on') && e.key === 'Escape') {
+      closeSheet();
+    }
+  });
+
+  // —— 抽词与生图核心逻辑 ——
+  function applySelectedStyle(text) {
+    var st = state.styleId && styleMap[String(state.styleId)];
+    if (!st || !st.prompt) return text;
+    if (text.indexOf(st.prompt) >= 0) return text;
+    return st.prompt + (text ? ' ' + text : '');
+  }
+
+  function rollOne(adult) {
+    btnRoll.disabled = true;
+    statText.textContent = adult ? '18+ 本地词库抽词中…' : 'AI 抽词中…';
+    var idea = promptInput.value.trim();
+    var p;
+    if (adult || state.promptSource === 'lib') {
+      p = api('/api/mj/random' + (adult ? '?adult=1' : '')).then(function (j) { return { text: j.prompt || '', tag: '本地词库' }; });
+    } else {
+      var ep = (state.promptSource === 'cli' ? '/api/krea2/random-cli' : '/api/krea2/random-ai') + '?n=1';
+      if (idea && idea.length <= 40) ep += '&theme=' + encodeURIComponent(idea);
+      p = api(ep).then(function (j) {
+        if (j.refused) throw new Error(j.message || '被 SFW 安全规则拦下');
+        return { text: (j.prompts && j.prompts[0]) || '', tag: j.model || state.promptSource };
+      });
+    }
+    p.then(function (res) {
+      if (!res.text) throw new Error('未返回提示词');
+      promptInput.value = applySelectedStyle(res.text);
+      autoResize();
+      statText.textContent = '已抽出提示词（' + res.tag + '）';
+    }).catch(function (e) {
+      statText.textContent = '抽词失败：' + e.message;
+    }).then(function () { btnRoll.disabled = false; });
+  }
+  btnRoll.onclick = function () { rollOne(false); };
+
+  // 🪄 AI 润色 / 语义改词
+  var btnPolish = document.getElementById('btnPolish');
+  if (btnPolish) {
+    btnPolish.onclick = function () {
+      var cur = promptInput.value.trim();
+      if (!cur) { statText.textContent = '先在输入框写一句中文想法或英文草稿，再点「润色」'; promptInput.focus(); return; }
+      btnPolish.disabled = true;
+      statText.textContent = '🪄 AI 正在按 Krea2 引擎规则润色提示词…';
+      api('/api/ai/polish', { method: 'POST', body: JSON.stringify({ prompt: cur }) })
+        .then(function (r) {
+          if (r.refused) { statText.textContent = r.message || '内容超出 SFW 边界'; return; }
+          if (r.prompt) {
+            promptInput.value = r.prompt;
+            autoResize();
+            statText.textContent = '润色完成（' + (r.model || 'AI') + ' · ' + ((r.took_ms || 0) / 1000).toFixed(1) + 's）';
+          }
+        })
+        .catch(function (e) { statText.textContent = '润色失败：' + e.message; })
+        .then(function () { btnPolish.disabled = false; });
+    };
+  }
+
+  // 💡 AI 灵感胶囊
+  var pillInspire = document.getElementById('pillInspire');
+  var inspireBar = document.getElementById('inspireBar');
+  if (pillInspire && inspireBar) {
+    pillInspire.onclick = function () {
+      pillInspire.disabled = true;
+      statText.textContent = '💡 AI 正在生成 6 条画面灵感…';
+      var topic = promptInput.value.trim();
+      api('/api/ai/inspire' + (topic && topic.length <= 24 ? ('?topic=' + encodeURIComponent(topic)) : ''))
+        .then(function (r) {
+          var ideas = (r && r.ideas) || [];
+          if (!ideas.length) return;
+          inspireBar.style.display = 'flex';
+          inspireBar.innerHTML = ideas.map(function (it) {
+            return '<button type="button" class="st-pill active" data-idea="' + it.replace(/"/g, '&quot;') + '">💡 ' + it + '</button>';
+          }).join('');
+          inspireBar.querySelectorAll('[data-idea]').forEach(function (b) {
+            b.onclick = function () {
+              promptInput.value = b.dataset.idea;
+              autoResize();
+              statText.textContent = '已填入灵感：' + b.dataset.idea + '（可直接点「生成」或「润色」）';
+            };
+          });
+          statText.textContent = '已生成 6 条 AI 灵感，点任意一条即可填入';
+        })
+        .catch(function (e) { statText.textContent = '灵感获取失败：' + e.message; })
+        .then(function () { pillInspire.disabled = false; });
+    };
+  }
+
+  // 接收来自画廊 Lightbox / 创意词库送来的提示词与变体溯源 ID
+  (function checkRelayPrompt() {
+    var rObj = (window.AnimaStudio && window.AnimaStudio.consumeRelay) ? window.AnimaStudio.consumeRelay('anime') : null;
+    if (rObj && rObj.prompt) {
+      applyVariantFill(rObj);
+      try { sessionStorage.removeItem('k2_relay_prompt'); } catch (e) {}
+      return;
+    }
+    if (new URLSearchParams(location.search).get('relay') !== '1') return;
+    try {
+      var rp = sessionStorage.getItem('k2_relay_prompt');
+      if (rp) {
+        sessionStorage.removeItem('k2_relay_prompt');
+        promptInput.value = rp;
+        autoResize();
+        saveState(); syncPills();
+        statText.textContent = '已载入 AI 反推/变体提示词，点击「生成」即可出图';
+      }
+    } catch (e) {}
+  })();
+
+  function createPendingCard(label) {
+    emptyEl.style.display = 'none';
+    var card = document.createElement('div');
+    card.className = 'st-card pending';
+    card.innerHTML = '<div class="st-spin"></div><span>' + label + '</span>';
+    gridEl.insertBefore(card, gridEl.firstChild);
+    return card;
+  }
+
+  var PENDING_KEY = 'anima_k2_pending_v1';
+  function readPending() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]') || [];
+      var now = Date.now();
+      return arr.filter(function (x) { return x && x.pid && (now - (x.ts || 0) < 15 * 60 * 1000); });
+    } catch (e) { return []; }
+  }
+  function savePending(arr) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(arr.slice(0, 12))); } catch (e) {}
+  }
+  function addPending(pid, prompt) {
+    var arr = readPending().filter(function (x) { return x.pid !== pid; });
+    arr.unshift({ pid: pid, prompt: prompt || '', ts: Date.now() });
+    savePending(arr);
+  }
+  function removePending(pid) {
+    savePending(readPending().filter(function (x) { return x.pid !== pid; }));
+  }
+
+  function pollCard(pid, card, usedPrompt) {
+    addPending(pid, usedPrompt);
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      if (Date.now() - t0 > 8 * 60 * 1000) {
+        clearInterval(timer);
+        removePending(pid);
+        card.classList.add('failed');
+        card.innerHTML = '<span>等待超时</span>';
+        return;
+      }
+      api('/api/k2/poll?pid=' + encodeURIComponent(pid)).then(function (j) {
+        if (j.status === 'done' && j.images && j.images.length) {
+          clearInterval(timer);
+          removePending(pid);
+          var im = j.images[0];
+          var newItem = {
+            thumb: im.url,
+            view: im.url,
+            url: im.url,
+            img: im.url,
+            label: usedPrompt ? usedPrompt.slice(0, 48) : '刚刚生成',
+            prompt: usedPrompt || '',
+            time: '刚刚'
+          };
+          card.remove();
+          if (!galleryItems.some(function (x) { return x.url === newItem.url || x.filename === im.filename; })) {
+            galleryItems.unshift(newItem);
+            galleryTotal++;
+          }
+          renderGallery();
+          statText.textContent = '出图完成！已加入画布顶部';
+        } else if (j.status === 'error') {
+          clearInterval(timer);
+          removePending(pid);
+          card.classList.remove('pending');
+          card.classList.add('failed');
+          card.innerHTML = '<span>生成失败：' + String(j.error || '').slice(0, 60) + '</span>';
+        } else {
+          if (j.has_preview) {
+            var pvImg = card.querySelector('.st-live-prev');
+            if (!pvImg) {
+              pvImg = document.createElement('img');
+              pvImg.className = 'st-live-prev';
+              card.appendChild(pvImg);
+            }
+            pvImg.src = withToken('/api/live/preview?pid=' + encodeURIComponent(pid) + '&t=' + Math.floor((j.preview_ts || Date.now()) * 10));
+          }
+          if (j.max_steps > 0) {
+            var pct = Math.round((j.step / j.max_steps) * 100);
+            var sp = card.querySelector('span');
+            if (sp) {
+              sp.className = 'st-live-badge';
+              sp.textContent = '采样 ' + j.step + '/' + j.max_steps + ' 步（' + pct + '%）';
+            }
+          }
+        }
+      }).catch(function () {});
+    }, 2200);
+  }
+
+  function restorePending() {
+    var list = readPending();
+    if (!list.length) return;
+    statText.textContent = '检测到 ' + list.length + ' 张进行中/刚提交的任务，正在同步进度…';
+    list.forEach(function (item, idx) {
+      var card = createPendingCard('恢复进度 #' + (idx + 1) + '…');
+      pollCard(item.pid, card, item.prompt || '');
+    });
+  }
+
+  function submitOne(promptText, raw) {
+    var activeLoras = state.loras.filter(function (x) { return x.file; });
+    var finalText = applySelectedStyle(promptText);
+    var body = {
+      prompt: finalText,
+      theme: '',
+      preset: activeLoras.length ? 'lihua5' : 'none',
+      count: 1,
+      width: state.quality === 'hd' ? 1440 : 832,
+      height: state.quality === 'hd' ? 1984 : 1216,
+      quality: state.quality,
+      unet: state.unet || '',
+      strength: state.strength,
+      loras: activeLoras,
+      style_prefix: raw ? false : !!state.stylePrefix
+    };
+    return api('/api/krea2/anime/start', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  function startGenerate() {
+    var text = promptInput.value.trim();
+    var n = state.count;
+    btnGo.disabled = true;
+
+    // 模式 A：多图始终每张独立抽词（不同词不同图）；单张在留空或短想法时也走抽词扩写
+    var looksLikeShortIdea = text.length <= 45;
+    if (n > 1 || looksLikeShortIdea || !text) {
+      var cards = [];
+      for (var i = 0; i < n; i++) cards.push(createPendingCard('准备抽词 #' + (i + 1) + '…'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (state.promptSource === 'gemini') {
+        statText.textContent = 'Gemini 一次批量抽 ' + n + ' 组提示词中…';
+        var ep = '/api/krea2/random-ai?n=' + n + (text ? ('&theme=' + encodeURIComponent(text)) : '');
+        api(ep).then(function (j) {
+          if (j.refused && (!j.prompts || !j.prompts.length)) throw new Error(j.message || '请求被安全规则拦下');
+          var list = (j.prompts || []).slice(0, n);
+          if (!list.length) throw new Error('引擎未返回提示词');
+          statText.textContent = '已抽出 ' + list.length + ' 组（' + (j.model || 'Gemini') + '），正在排队生图…';
+          return Promise.all(cards.map(function (card, idx) {
+            var ptxt = list[idx] || list[0];
+            card.querySelector('span').textContent = 'Krea2 渲染中 #' + (idx + 1) + '…';
+            return submitOne(ptxt, true).then(function (r) {
+              if (r.pids && r.pids[0]) pollCard(r.pids[0], card, ptxt);
+            });
+          }));
+        }).catch(function (e) {
+          statText.textContent = 'Gemini 暂忙（' + e.message + '），自动切换本地词库抽齐 ' + n + ' 组…';
+          var fb = Promise.resolve();
+          cards.forEach(function (card, idx) {
+            fb = fb.then(function () {
+              return api('/api/mj/random' + (text ? ('?theme=' + encodeURIComponent(text)) : '')).then(function (j) {
+                var ptxt = j.prompt || '';
+                if (!ptxt) throw new Error('本地词库为空');
+                card.querySelector('span').textContent = 'Krea2 渲染中 #' + (idx + 1) + '（词库兜底）…';
+                return submitOne(ptxt, false).then(function (r) {
+                  if (r.pids && r.pids[0]) pollCard(r.pids[0], card, ptxt);
+                });
+              }).catch(function (err) {
+                card.classList.add('failed');
+                card.innerHTML = '<span>' + err.message + '</span>';
+              });
+            });
+          });
+          return fb;
+        }).then(function () { btnGo.disabled = false; });
+        return;
+      }
+
+      // 本地词库或 CLI 逐张
+      var chain = Promise.resolve();
+      cards.forEach(function (card, idx) {
+        chain = chain.then(function () {
+          var q = state.promptSource === 'cli'
+            ? ('/api/krea2/random-cli?n=1' + (text ? '&theme=' + encodeURIComponent(text) : ''))
+            : ('/api/mj/random' + (text ? '?theme=' + encodeURIComponent(text) : ''));
+          return api(q).then(function (j) {
+            var ptxt = (j.prompts && j.prompts[0]) || j.prompt || '';
+            if (!ptxt) throw new Error('抽词为空');
+            card.querySelector('span').textContent = 'Krea2 渲染中 #' + (idx + 1) + '…';
+            return submitOne(ptxt, state.promptSource === 'cli').then(function (r) {
+              if (r.pids && r.pids[0]) pollCard(r.pids[0], card, ptxt);
+            });
+          }).catch(function (e) {
+            card.classList.add('failed');
+            card.innerHTML = '<span>' + e.message + '</span>';
+          });
+        });
+      });
+      chain.then(function () { btnGo.disabled = false; statText.textContent = '已提交 ' + n + ' 张任务到 ComfyUI'; });
+      return;
+    }
+
+    // 模式 B：按输入框里的完整提示词生成 n 张
+    if (!text) {
+      statText.textContent = '请输入提示词，或开启「每张单独抽词」直接随机出图';
+      btnGo.disabled = false;
+      return;
+    }
+    var activeLoras = state.loras.filter(function (x) { return x.file; });
+    var finalText = applySelectedStyle(text);
+    var cards2 = [];
+    for (var k = 0; k < n; k++) cards2.push(createPendingCard('Krea2 渲染中 #' + (k + 1) + '…'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    statText.textContent = '正在提交 ' + n + ' 张生成任务…';
+
+    api('/api/krea2/anime/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        prompt: finalText, theme: '',
+        preset: activeLoras.length ? 'lihua5' : 'none',
+        count: n,
+        width: state.quality === 'hd' ? 1440 : 832,
+        height: state.quality === 'hd' ? 1984 : 1216,
+        quality: state.quality,
+        unet: state.unet || '',
+        strength: state.strength,
+        loras: activeLoras,
+        style_prefix: !!state.stylePrefix,
+        variant_id: pendingVariantRef ? pendingVariantRef.variant_id : '',
+        variant_item_id: pendingVariantRef ? pendingVariantRef.item_id : ''
+      })
+    }).then(function (j) {
+      pendingVariantRef = null;
+      var pids = j.pids || [];
+      statText.textContent = '已提交 ' + pids.length + ' 张到 ComfyUI，请稍候…';
+      pids.forEach(function (pid, idx) { if (cards2[idx]) pollCard(pid, cards2[idx], finalText); });
+    }).catch(function (e) {
+      statText.textContent = '提交失败：' + e.message;
+      cards2.forEach(function (c) { c.classList.add('failed'); c.innerHTML = '<span>' + e.message + '</span>'; });
+    }).then(function () { btnGo.disabled = false; });
+  }
+  btnGo.onclick = startGenerate;
+
+  // 初始化
+  renderLoraSlots();
+  syncPills();
+  loadGallery(true).then(restorePending);
+})();
+</script>
+</body>
+</html>

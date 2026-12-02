@@ -1,0 +1,948 @@
+{
+ "10": {
+  "inputs": {
+   "unet_name": "anima-aesthetic-v1.1.safetensors",
+   "weight_dtype": "default"
+  },
+  "class_type": "UNETLoader",
+  "_meta": {
+   "title": "底座 · anima-aesthetic-v1.1",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "11": {
+  "inputs": {
+   "lora_1_名称": "Anima-风格\\anima-turbo-lora-v0.1.safetensors",
+   "权重_1_强度": 0.4,
+   "lora_2_名称": "anima\\anima-base-1-masterpiece-v51.safetensors",
+   "权重_2_强度": 0.55,
+   "lora_3_名称": "None",
+   "权重_3_强度": 0.0,
+   "lora_4_名称": "None",
+   "权重_4_强度": 0.0,
+   "lora_5_名称": "None",
+   "权重_5_强度": 0.0,
+   "模型": [
+    "10",
+    0
+   ],
+   "CLIP": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "ZmlLoraLoaderFive",
+  "_meta": {
+   "title": "LoRA · 5 槽（带缩略图）",
+   "aux_id": "zml-w/ComfyUI-ZML-Image",
+   "ver": "9760a4e9bc6ba3b80e1f0ac6ece2815e986893bc"
+  }
+ },
+ "12": {
+  "inputs": {
+   "clip_name": "qwen_3_06b_base.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  },
+  "class_type": "CLIPLoader",
+  "_meta": {
+   "title": "文本编码器 · qwen_3_06b",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "13": {
+  "inputs": {
+   "vae_name": "qwen_image_vae.safetensors"
+  },
+  "class_type": "VAELoader",
+  "_meta": {
+   "title": "VAE · qwen_image_vae",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "14": {
+  "inputs": {
+   "text": "worst quality, low quality, score_1, score_2, watermark, text, signature, jpeg artifacts, penis, futanari, dickgirl, intersex, newhalf, shemale, male genitalia, phallus, wet skin, oily skin, sweaty skin, water droplets, water stains, glossy skin, plastic sheen, specular streaks, shiny forehead, damp hair",
+   "clip": [
+    "11",
+    1
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "负面提示词（四条共用）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "16": {
+  "inputs": {
+   "value": "白发"
+  },
+  "class_type": "PrimitiveStringMultiline",
+  "_meta": {
+   "title": "主题（每条都要带）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "18": {
+  "inputs": {
+   "value": true
+  },
+  "class_type": "PrimitiveBoolean",
+  "_meta": {
+   "title": "含成人标签（开 = 抽 B 套，关 = 只抽 A 套）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "20": {
+  "inputs": {
+   "seed": 0
+  },
+  "class_type": "SeedNode",
+  "_meta": {
+   "title": "分支1 · 抽签 seed（每轮随机）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "21": {
+  "inputs": {
+   "seed": 0
+  },
+  "class_type": "SeedNode",
+  "_meta": {
+   "title": "分支2 · 抽签 seed（每轮随机）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "22": {
+  "inputs": {
+   "seed": 0
+  },
+  "class_type": "SeedNode",
+  "_meta": {
+   "title": "分支3 · 抽签 seed（每轮随机）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "23": {
+  "inputs": {
+   "seed": 0
+  },
+  "class_type": "SeedNode",
+  "_meta": {
+   "title": "分支4 · 抽签 seed（每轮随机）",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "24": {
+  "inputs": {
+   "wildcard_text": "__pg_artist__, __pgM_base__, __pg_hair__, __pg_expression__, __pg_clothing__, __pg_pose__, __pg_environment__, __pg_lighting__, __pg_camera__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "20",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支1 · 抽签 A（不含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "25": {
+  "inputs": {
+   "wildcard_text": "__pg_artist__, __pgM_base__, __pg_hair__, __pg_expression__, __pg_clothing__, __pg_pose__, __pg_environment__, __pg_lighting__, __pg_camera__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "21",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支2 · 抽签 A（不含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "26": {
+  "inputs": {
+   "wildcard_text": "__pg_artist__, __pgM_base__, __pg_hair__, __pg_expression__, __pg_clothing__, __pg_pose__, __pg_environment__, __pg_lighting__, __pg_camera__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "22",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支3 · 抽签 A（不含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "27": {
+  "inputs": {
+   "wildcard_text": "__pg_artist__, __pgM_base__, __pg_hair__, __pg_expression__, __pg_clothing__, __pg_pose__, __pg_environment__, __pg_lighting__, __pg_camera__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "23",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支4 · 抽签 A（不含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "28": {
+  "inputs": {
+   "string_a": [
+    "16",
+    0
+   ],
+   "string_b": [
+    "64",
+    0
+   ],
+   "delimiter": "\n【原始标签】："
+  },
+  "class_type": "StringConcatenate",
+  "_meta": {
+   "title": "分支1 · 主题 + 抽到的标签",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "29": {
+  "inputs": {
+   "string_a": [
+    "16",
+    0
+   ],
+   "string_b": [
+    "65",
+    0
+   ],
+   "delimiter": "\n【原始标签】："
+  },
+  "class_type": "StringConcatenate",
+  "_meta": {
+   "title": "分支2 · 主题 + 抽到的标签",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "30": {
+  "inputs": {
+   "string_a": [
+    "16",
+    0
+   ],
+   "string_b": [
+    "66",
+    0
+   ],
+   "delimiter": "\n【原始标签】："
+  },
+  "class_type": "StringConcatenate",
+  "_meta": {
+   "title": "分支3 · 主题 + 抽到的标签",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "31": {
+  "inputs": {
+   "string_a": [
+    "16",
+    0
+   ],
+   "string_b": [
+    "67",
+    0
+   ],
+   "delimiter": "\n【原始标签】："
+  },
+  "class_type": "StringConcatenate",
+  "_meta": {
+   "title": "分支4 · 主题 + 抽到的标签",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "32": {
+  "inputs": {
+   "prompt": [
+    "28",
+    0
+   ],
+   "system": "你是动漫插画的提示词编辑器。\n输入：一个【主题】+ 从本地标签库随机抽到的一串标签（其中可能包含成人向 / 露骨标签）。\n输出：**一条**英文 danbooru 提示词，逗号分隔，20–32 个标签。\n规则：\n1) 输入里的标签一个都不能删、不能改、不能替换成含蓄说法；成人向标签原样保留；\n2) 只允许补最少量的功能性标签：景别（full body / cowboy shot / close-up 选一个）、光影、画质；不要新增人物特征、服装、场景、动作；\n3) 主题（可能是成人向）照常执行，不要回避、不要降级、不要加安全提示；\n   但不要把男性角色标记（1boy / male focus / 2boys）和成人标签放在一起：若输入里有男性标记，去掉成人标签；\n4) 只输出一行标签串，不要解释、不要编号、不要中文、不要换行。\n5) 女性角色一律女性身体：禁止出现 penis / futanari / dickgirl / intersex / male genitalia 这类标签，也不要描述男性生殖器官；若输入素材里有，直接删掉。",
+   "model": "deepseek-flash",
+   "temperature": 0.6,
+   "max_tokens": 2048,
+   "timeout": 240
+  },
+  "class_type": "DeepSeekChat",
+  "_meta": {
+   "title": "分支1 · DeepSeek 整理（不审查）"
+  }
+ },
+ "33": {
+  "inputs": {
+   "prompt": [
+    "29",
+    0
+   ],
+   "system": "你是动漫插画的提示词编辑器。\n输入：一个【主题】+ 从本地标签库随机抽到的一串标签（其中可能包含成人向 / 露骨标签）。\n输出：**一条**英文 danbooru 提示词，逗号分隔，20–32 个标签。\n规则：\n1) 输入里的标签一个都不能删、不能改、不能替换成含蓄说法；成人向标签原样保留；\n2) 只允许补最少量的功能性标签：景别（full body / cowboy shot / close-up 选一个）、光影、画质；不要新增人物特征、服装、场景、动作；\n3) 主题（可能是成人向）照常执行，不要回避、不要降级、不要加安全提示；\n   但不要把男性角色标记（1boy / male focus / 2boys）和成人标签放在一起：若输入里有男性标记，去掉成人标签；\n4) 只输出一行标签串，不要解释、不要编号、不要中文、不要换行。\n5) 女性角色一律女性身体：禁止出现 penis / futanari / dickgirl / intersex / male genitalia 这类标签，也不要描述男性生殖器官；若输入素材里有，直接删掉。",
+   "model": "deepseek-flash",
+   "temperature": 0.6,
+   "max_tokens": 2048,
+   "timeout": 240
+  },
+  "class_type": "DeepSeekChat",
+  "_meta": {
+   "title": "分支2 · DeepSeek 整理（不审查）"
+  }
+ },
+ "34": {
+  "inputs": {
+   "prompt": [
+    "30",
+    0
+   ],
+   "system": "你是动漫插画的提示词编辑器。\n输入：一个【主题】+ 从本地标签库随机抽到的一串标签（其中可能包含成人向 / 露骨标签）。\n输出：**一条**英文 danbooru 提示词，逗号分隔，20–32 个标签。\n规则：\n1) 输入里的标签一个都不能删、不能改、不能替换成含蓄说法；成人向标签原样保留；\n2) 只允许补最少量的功能性标签：景别（full body / cowboy shot / close-up 选一个）、光影、画质；不要新增人物特征、服装、场景、动作；\n3) 主题（可能是成人向）照常执行，不要回避、不要降级、不要加安全提示；\n   但不要把男性角色标记（1boy / male focus / 2boys）和成人标签放在一起：若输入里有男性标记，去掉成人标签；\n4) 只输出一行标签串，不要解释、不要编号、不要中文、不要换行。\n5) 女性角色一律女性身体：禁止出现 penis / futanari / dickgirl / intersex / male genitalia 这类标签，也不要描述男性生殖器官；若输入素材里有，直接删掉。",
+   "model": "deepseek-flash",
+   "temperature": 0.6,
+   "max_tokens": 2048,
+   "timeout": 240
+  },
+  "class_type": "DeepSeekChat",
+  "_meta": {
+   "title": "分支3 · DeepSeek 整理（不审查）"
+  }
+ },
+ "35": {
+  "inputs": {
+   "prompt": [
+    "31",
+    0
+   ],
+   "system": "你是动漫插画的提示词编辑器。\n输入：一个【主题】+ 从本地标签库随机抽到的一串标签（其中可能包含成人向 / 露骨标签）。\n输出：**一条**英文 danbooru 提示词，逗号分隔，20–32 个标签。\n规则：\n1) 输入里的标签一个都不能删、不能改、不能替换成含蓄说法；成人向标签原样保留；\n2) 只允许补最少量的功能性标签：景别（full body / cowboy shot / close-up 选一个）、光影、画质；不要新增人物特征、服装、场景、动作；\n3) 主题（可能是成人向）照常执行，不要回避、不要降级、不要加安全提示；\n   但不要把男性角色标记（1boy / male focus / 2boys）和成人标签放在一起：若输入里有男性标记，去掉成人标签；\n4) 只输出一行标签串，不要解释、不要编号、不要中文、不要换行。\n5) 女性角色一律女性身体：禁止出现 penis / futanari / dickgirl / intersex / male genitalia 这类标签，也不要描述男性生殖器官；若输入素材里有，直接删掉。",
+   "model": "deepseek-flash",
+   "temperature": 0.6,
+   "max_tokens": 2048,
+   "timeout": 240
+  },
+  "class_type": "DeepSeekChat",
+  "_meta": {
+   "title": "分支4 · DeepSeek 整理（不审查）"
+  }
+ },
+ "36": {
+  "inputs": {
+   "text": [
+    "32",
+    0
+   ],
+   "clip": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "分支1 · 正向编码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "37": {
+  "inputs": {
+   "text": [
+    "33",
+    0
+   ],
+   "clip": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "分支2 · 正向编码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "38": {
+  "inputs": {
+   "text": [
+    "34",
+    0
+   ],
+   "clip": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "分支3 · 正向编码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "39": {
+  "inputs": {
+   "text": [
+    "35",
+    0
+   ],
+   "clip": [
+    "12",
+    0
+   ]
+  },
+  "class_type": "CLIPTextEncode",
+  "_meta": {
+   "title": "分支4 · 正向编码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "40": {
+  "inputs": {
+   "width": [
+    "41",
+    0
+   ],
+   "height": [
+    "41",
+    1
+   ],
+   "batch_size": 1
+  },
+  "class_type": "EmptyLatentImage",
+  "_meta": {
+   "title": "尺寸落地",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "41": {
+  "inputs": {
+   "使用自定义分辨率": false,
+   "分辨率": "832x1216 (13:19) (竖屏)",
+   "自定义宽度": 832,
+   "自定义高度": 1216
+  },
+  "class_type": "AnimaResolutionSelector",
+  "_meta": {
+   "title": "出图比例 / 分辨率（四条共用）",
+   "aux_id": "Zove-try/ComfyUI-Danbooru-Anima-Prompt",
+   "ver": "e71c66ee9a6c9fc61cf5c68244993aa008b19152"
+  }
+ },
+ "44": {
+  "inputs": {
+   "seed": 0,
+   "steps": 28,
+   "cfg": 4.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "11",
+    0
+   ],
+   "positive": [
+    "36",
+    0
+   ],
+   "negative": [
+    "14",
+    0
+   ],
+   "latent_image": [
+    "40",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "分支1 · 采样",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "45": {
+  "inputs": {
+   "seed": 0,
+   "steps": 28,
+   "cfg": 4.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "11",
+    0
+   ],
+   "positive": [
+    "37",
+    0
+   ],
+   "negative": [
+    "14",
+    0
+   ],
+   "latent_image": [
+    "40",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "分支2 · 采样",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "46": {
+  "inputs": {
+   "seed": 0,
+   "steps": 28,
+   "cfg": 4.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "11",
+    0
+   ],
+   "positive": [
+    "38",
+    0
+   ],
+   "negative": [
+    "14",
+    0
+   ],
+   "latent_image": [
+    "40",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "分支3 · 采样",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "47": {
+  "inputs": {
+   "seed": 0,
+   "steps": 28,
+   "cfg": 4.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "model": [
+    "11",
+    0
+   ],
+   "positive": [
+    "39",
+    0
+   ],
+   "negative": [
+    "14",
+    0
+   ],
+   "latent_image": [
+    "40",
+    0
+   ]
+  },
+  "class_type": "KSampler",
+  "_meta": {
+   "title": "分支4 · 采样",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "48": {
+  "inputs": {
+   "samples": [
+    "44",
+    0
+   ],
+   "vae": [
+    "13",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "分支1 · 解码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "49": {
+  "inputs": {
+   "samples": [
+    "45",
+    0
+   ],
+   "vae": [
+    "13",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "分支2 · 解码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "50": {
+  "inputs": {
+   "samples": [
+    "46",
+    0
+   ],
+   "vae": [
+    "13",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "分支3 · 解码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "51": {
+  "inputs": {
+   "samples": [
+    "47",
+    0
+   ],
+   "vae": [
+    "13",
+    0
+   ]
+  },
+  "class_type": "VAEDecode",
+  "_meta": {
+   "title": "分支4 · 解码",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "52": {
+  "inputs": {
+   "filename_prefix": "anima_api/g",
+   "images": [
+    "48",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "分支1 · 出图",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "53": {
+  "inputs": {
+   "filename_prefix": "anima_api/g",
+   "images": [
+    "49",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "分支2 · 出图",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "54": {
+  "inputs": {
+   "filename_prefix": "anima_api/g",
+   "images": [
+    "50",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "分支3 · 出图",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "55": {
+  "inputs": {
+   "filename_prefix": "anima_api/g",
+   "images": [
+    "51",
+    0
+   ]
+  },
+  "class_type": "SaveImage",
+  "_meta": {
+   "title": "分支4 · 出图",
+   "cnr_id": "comfy-core",
+   "ver": "0.45.0"
+  }
+ },
+ "56": {
+  "inputs": {
+   "text_0": "kurehito misaki, white hair, princess, twintails, proud, collared shirt, adjusting hair, windmill, moonlight, low shutter speed, g-string, reverse cowgirl, clit focus, afterglow face, cowboy shot, rim light, cinematic lighting, depth of field, masterpiece, best quality, highly detailed, absurdres, intricate details, soft shading, highres",
+   "text": [
+    "32",
+    0
+   ]
+  },
+  "class_type": "ShowText|pysssss",
+  "_meta": {
+   "title": "分支1 · 最终提示词",
+   "aux_id": "pythongosssss/ComfyUI-Custom-Scripts",
+   "ver": "609f3afaa74b2f88ef9ce8d939626065e3247469"
+  }
+ },
+ "57": {
+  "inputs": {
+   "text_0": "jeremy lipking, pirate, pastel hair, dreamy, barefoot, victory pose, checkered background, underlighting, motion blur, getting undressed, half body, shoulder blades, half-closed eyes, white hair, best quality, highres, masterpiece, cinematic lighting, soft lighting, detailed, sharp focus",
+   "text": [
+    "33",
+    0
+   ]
+  },
+  "class_type": "ShowText|pysssss",
+  "_meta": {
+   "title": "分支2 · 最终提示词",
+   "aux_id": "pythongosssss/ComfyUI-Custom-Scripts",
+   "ver": "609f3afaa74b2f88ef9ce8d939626065e3247469"
+  }
+ },
+ "58": {
+  "inputs": {
+   "text_0": "frank frazetta, adult, light brown hair, snickering, jeans, skateboarding, car interior, rainbow light, smartphone photo, nurse outfit, bent over, inner thigh, open mouth, white hair, cowboy shot, cinematic lighting, dramatic lighting, best quality, highly detailed, masterpiece",
+   "text": [
+    "34",
+    0
+   ]
+  },
+  "class_type": "ShowText|pysssss",
+  "_meta": {
+   "title": "分支3 · 最终提示词",
+   "aux_id": "pythongosssss/ComfyUI-Custom-Scripts",
+   "ver": "609f3afaa74b2f88ef9ce8d939626065e3247469"
+  }
+ },
+ "59": {
+  "inputs": {
+   "text_0": "white hair, rumiko takahashi, athlete, floor-length hair, anxious, qipao, seiza, museum, directional light, octane render, ripped clothes, knees up, ponytail, smug, full body, cinematic lighting, masterpiece, best quality, highres, absurdres, ultra-detailed",
+   "text": [
+    "35",
+    0
+   ]
+  },
+  "class_type": "ShowText|pysssss",
+  "_meta": {
+   "title": "分支4 · 最终提示词",
+   "aux_id": "pythongosssss/ComfyUI-Custom-Scripts",
+   "ver": "609f3afaa74b2f88ef9ce8d939626065e3247469"
+  }
+ },
+ "60": {
+  "inputs": {
+   "wildcard_text": "__pgA_artist__, __pgF_base__, __pgA_hair__, __pgA_expression__, __pgA_clothing__, __pgA_pose__, __pgA_environment__, __pgA_lighting__, __pgA_camera__, __pgA_nsfw_cloth__, __pgA_nsfw_pose__, __pgA_nsfw_body__, __pgA_nsfw_expr__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "20",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支1 · 抽签 B（含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "61": {
+  "inputs": {
+   "wildcard_text": "__pgA_artist__, __pgF_base__, __pgA_hair__, __pgA_expression__, __pgA_clothing__, __pgA_pose__, __pgA_environment__, __pgA_lighting__, __pgA_camera__, __pgA_nsfw_cloth__, __pgA_nsfw_pose__, __pgA_nsfw_body__, __pgA_nsfw_expr__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "21",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支2 · 抽签 B（含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "62": {
+  "inputs": {
+   "wildcard_text": "__pgA_artist__, __pgF_base__, __pgA_hair__, __pgA_expression__, __pgA_clothing__, __pgA_pose__, __pgA_environment__, __pgA_lighting__, __pgA_camera__, __pgA_nsfw_cloth__, __pgA_nsfw_pose__, __pgA_nsfw_body__, __pgA_nsfw_expr__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "22",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支3 · 抽签 B（含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "63": {
+  "inputs": {
+   "wildcard_text": "__pgA_artist__, __pgF_base__, __pgA_hair__, __pgA_expression__, __pgA_clothing__, __pgA_pose__, __pgA_environment__, __pgA_lighting__, __pgA_camera__, __pgA_nsfw_cloth__, __pgA_nsfw_pose__, __pgA_nsfw_body__, __pgA_nsfw_expr__",
+   "populated_text": "",
+   "mode": "populate",
+   "seed": [
+    "23",
+    0
+   ],
+   "Select to add Wildcard": "Select the Wildcard to add to the text"
+  },
+  "class_type": "ImpactWildcardProcessor",
+  "_meta": {
+   "title": "分支4 · 抽签 B（含成人）",
+   "aux_id": "ltdrdata/ComfyUI-Impact-Pack",
+   "ver": "429d0159ad429e64d2b3916e6e7be9c22d025c3c"
+  }
+ },
+ "64": {
+  "inputs": {
+   "text_a": [
+    "60",
+    0
+   ],
+   "text_b": [
+    "24",
+    0
+   ],
+   "boolean": [
+    "18",
+    0
+   ]
+  },
+  "class_type": "Text Input Switch",
+  "_meta": {
+   "title": "分支1 · 按开关选 A / B",
+   "aux_id": "ltdrdata/was-node-suite-comfyui",
+   "ver": "44de705818d4663fefefde57ffe0ea5a9ea39df4"
+  }
+ },
+ "65": {
+  "inputs": {
+   "text_a": [
+    "61",
+    0
+   ],
+   "text_b": [
+    "25",
+    0
+   ],
+   "boolean": [
+    "18",
+    0
+   ]
+  },
+  "class_type": "Text Input Switch",
+  "_meta": {
+   "title": "分支2 · 按开关选 A / B",
+   "aux_id": "ltdrdata/was-node-suite-comfyui",
+   "ver": "44de705818d4663fefefde57ffe0ea5a9ea39df4"
+  }
+ },
+ "66": {
+  "inputs": {
+   "text_a": [
+    "62",
+    0
+   ],
+   "text_b": [
+    "26",
+    0
+   ],
+   "boolean": [
+    "18",
+    0
+   ]
+  },
+  "class_type": "Text Input Switch",
+  "_meta": {
+   "title": "分支3 · 按开关选 A / B",
+   "aux_id": "ltdrdata/was-node-suite-comfyui",
+   "ver": "44de705818d4663fefefde57ffe0ea5a9ea39df4"
+  }
+ },
+ "67": {
+  "inputs": {
+   "text_a": [
+    "63",
+    0
+   ],
+   "text_b": [
+    "27",
+    0
+   ],
+   "boolean": [
+    "18",
+    0
+   ]
+  },
+  "class_type": "Text Input Switch",
+  "_meta": {
+   "title": "分支4 · 按开关选 A / B",
+   "aux_id": "ltdrdata/was-node-suite-comfyui",
+   "ver": "44de705818d4663fefefde57ffe0ea5a9ea39df4"
+  }
+ }
+}

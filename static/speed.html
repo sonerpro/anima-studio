@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外网速度测试 · Anima</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 40px;
+    background: #0b0f14; color: #e6edf3;
+    font: 15px/1.55 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1 { font-size:var(--fs-xl); font-weight: 650; margin: 0 0 4px; letter-spacing: .01em; }
+  .sub { color: #7d8b99; font-size:var(--fs-sm); margin: 0 0 18px; word-break: break-all; }
+  .card {
+    background: #121820; border: 1px solid #1e2733; border-radius: 14px;
+    padding: 16px; margin-bottom: 12px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
+  .row + .row { border-top: 1px solid #1a2330; }
+  .k { color: #8b98a6; font-size:var(--fs-sm); }
+  .v { font-variant-numeric: tabular-nums; font-weight: 600; font-size:var(--fs-lg); }
+  .v small { font-weight: 400; color: #7d8b99; font-size:var(--fs-xs); }
+  .big { font-size:var(--fs-display); font-weight: 700; letter-spacing: -.02em; color: #5ee0a0; }
+  .big.warn { color: #ffc857; }
+  button {
+    width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #2a6cf0;
+    background: #2a6cf0; color: #fff; font-size:var(--fs-base); font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  button[disabled] { background: #1b2532; border-color: #263241; color: #6d7c8b; }
+  button.ghost { background: #141b25; border-color: #263241; color: #cfd8e3; margin-top: 8px; }
+  .bar { height: 6px; background: #1a2330; border-radius: 3px; overflow: hidden; margin: 12px 0 4px; }
+  .bar > i { display: block; height: 100%; width: 0; background: #2a6cf0; transition: width .15s linear; }
+  .note { color: #7d8b99; font-size:var(--fs-sm); margin: 10px 0 0; }
+  .note b { color: #cfd8e3; font-weight: 600; }
+  code { background: #18202b; padding: 1px 5px; border-radius: 5px; font-size:var(--fs-xs); }
+</style>
+  <link rel="stylesheet" href="/static/theme.css">
+</head>
+<body>
+<h1>外网速度测试</h1>
+<p class="sub" id="sub">正在探测…</p>
+
+<div class="card">
+  <div class="row"><span class="k">往返延迟</span><span class="v" id="rtt">—</span></div>
+  <div class="row"><span class="k">下载</span><span class="v big" id="mbps">—</span></div>
+  <div class="row"><span class="k">本次样本</span><span class="v" id="detail"><small>还没测</small></span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="note">测的是 <b>家里往外发</b> 的速度（家宽上行），也就是手机看图和下结果时的上限。</p>
+</div>
+
+<button id="go">开始测速</button>
+<button class="ghost" id="go2">加大样本（60 MB 左右）</button>
+
+<p class="note" style="margin-top:18px">
+  参考：一张缩略图约 24 KB、看图约 195 KB、原图约 4.9 MB。
+  上行 12 Mbps 时，原图大约 3 秒；一个 50 MB 的结果视频大约 33 秒。
+</p>
+
+<script>
+(function () {
+  var K = new URLSearchParams(location.search).get('k') || localStorage.getItem('anima_token') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  var files = [];          // 候选样本：{url, size}
+  var lastMbps = 0;
+
+  function fmtBytes(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(0) + ' KB';
+    return n + ' B';
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ 'X-Token': K }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      if (!r.ok) throw new Error(path + ' -> HTTP ' + r.status);
+      return r.json();
+    });
+  }
+
+  // 延迟：连打 3 次小请求取中位数
+  function measureRtt() {
+    var taps = [];
+    var one = function () {
+      var t0 = performance.now();
+      return fetch('/api/health?r=' + Math.random(), { headers: { 'X-Token': K } })
+        .then(function (r) { r.json(); taps.push(performance.now() - t0); });
+    };
+    return one().then(one).then(one).then(function () {
+      taps.sort(function (a, b) { return a - b; });
+      return Math.round(taps[1]);
+    });
+  }
+
+  // 找最新的几个任务，拿它们的原图当样本（字段是 full，不是 img）
+  function loadSamples() {
+    return api('/api/jobs?limit=6&k=' + encodeURIComponent(K)).then(function (d) {
+      var jobs = (d.jobs || []).filter(function (j) { return j.images && j.images.length; });
+      if (!jobs.length) throw new Error('还没有生成过图，没有样本可测');
+      jobs.slice(0, 2).forEach(function (j) {
+        var im = j.images[0];
+        if (im && im.full) files.push({ url: im.full, size: 0 });
+      });
+      if (!files.length) throw new Error('任务里没有可下载的原图');
+    });
+  }
+
+  // 下载一个文件，量出速度（含首字节延迟，所以样本越大越准）
+  function grab(f, onProgress) {
+    var url = f.url + (f.url.indexOf('?') < 0 ? '?' : '&') + 'k=' +
+      encodeURIComponent(K) + '&nocache=' + Math.random();
+    var t0 = performance.now();
+    return fetch(url, { cache: 'no-store', headers: { 'X-Token': K } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('图片 HTTP ' + r.status);
+        var total = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+        if (!f.size && total) f.size = total;
+        var reader = r.body.getReader();
+        var got = 0;
+        return (function pump() {
+          return reader.read().then(function (res) {
+            if (res.done) return got;
+            got += res.value.length;
+            if (onProgress) onProgress(got, f.size || total || got);
+            return pump();
+          });
+        })();
+      })
+      .then(function (got) {
+        var secs = (performance.now() - t0) / 1000;
+        return { secs: secs, bytes: got };
+      });
+  }
+
+  function run(rounds, cb) {
+    var totalBytes = 0, totalSecs = 0, done = 0, plan = [];
+    for (var i = 0; i < rounds; i++) plan = plan.concat(files);
+    var idx = 0;
+    $('go').disabled = true; $('go2').disabled = true;
+
+    return (function step() {
+      if (idx >= plan.length) return Promise.resolve();
+      var f = plan[idx];
+      return grab(f, function (got) {
+        $('prog').style.width = Math.min(100, (got / Math.max(f.size, got)) * 100) + '%';
+        $('detail').innerHTML = '<small>' + fmtBytes(got) + ' / ' + fmtBytes(f.size) + '</small>';
+      }).then(function (r) {
+        totalBytes += r.bytes; totalSecs += r.secs; done++;
+        idx++;
+        lastMbps = (totalBytes * 8) / totalSecs / 1e6;
+        $('mbps').textContent = lastMbps.toFixed(1) + ' Mbps';
+        $('mbps').className = 'v big' + (lastMbps < 8 ? ' warn' : '');
+        $('detail').innerHTML = '<small>' + fmtBytes(totalBytes) + ' · ' + totalSecs.toFixed(1) +
+          's · ' + (totalBytes / totalSecs / 1048576).toFixed(2) + ' MB/s</small>';
+        $('prog').style.width = '0%';
+        return step();
+      });
+    })().then(function () {
+      $('go').disabled = false; $('go2').disabled = false;
+      $('prog').style.width = '100%';
+      if (cb) cb();
+    });
+  }
+
+  function ready() {
+    return loadSamples().then(function () {
+      return measureRtt();
+    }).then(function (rtt) {
+      $('rtt').textContent = rtt + ' ms';
+      $('sub').textContent = files.length + ' 个原图样本 · 口令已带上 · ' + location.host;
+      $('go').disabled = false; $('go2').disabled = false;
+    }).catch(function (e) {
+      $('sub').textContent = '出错：' + e.message + '（地址要带 ?k=口令）';
+      $('go').disabled = true; $('go2').disabled = true;
+    });
+  }
+
+  $('go').addEventListener('click', function () { run(2); });
+  $('go2').addEventListener('click', function () { run(6); });
+  $('go').disabled = true; $('go2').disabled = true;
+  ready();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>H3 视频 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .ref-strip {
+    display: flex; align-items: center; gap: 7px; overflow-x: auto; scrollbar-width: none;
+    padding: 0 0 8px;
+  }
+  .ref-strip::-webkit-scrollbar { display: none; }
+  .ref-thumb {
+    position: relative; width: 48px; height: 60px; flex: none; border-radius: 11px; overflow: hidden;
+    border: 1.5px solid var(--accent-line); background: var(--card2);
+  }
+  .ref-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ref-thumb .ref-idx {
+    position: absolute; left: 3px; bottom: 3px;
+    padding: 1px 5px; border-radius: 999px;
+    background: rgba(10, 12, 20, .78); color: #fff; font-size: 9.5px; font-weight: 700;
+  }
+  .ref-thumb .ref-del {
+    position: absolute; right: 2px; top: 2px;
+    width: 18px; height: 18px; min-width: 18px !important; min-height: 18px !important;
+    padding: 0 !important; border-radius: 999px !important; border: 0;
+    background: rgba(10, 12, 20, .78); color: #fff; font-size: 11px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ref-slot {
+    width: 48px; height: 60px; flex: none; border-radius: 11px; overflow: hidden;
+    border: 1.5px dashed var(--line-strong); background: var(--card2);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 18px; color: var(--muted); gap: 1px;
+  }
+  .ref-slot span.sub { font-size: 9.5px; }
+  .ref-slot:hover { border-color: var(--accent-line); color: var(--accent-text); }
+  .st-card video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+  .st-title-wrap h1 { white-space: nowrap; }
+  .st-title-wrap h1 .st-badge { overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+  /* 画廊选图底部抽屉 */
+  .gp-mask {
+    position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, .58);
+    opacity: 0; pointer-events: none; transition: opacity .18s;
+  }
+  .gp-mask.on { opacity: 1; pointer-events: auto; }
+  .gp-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 121;
+    max-height: 84vh; display: flex; flex-direction: column;
+    background: var(--card); border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0; box-shadow: 0 -16px 46px rgba(0, 0, 0, .45);
+    transform: translateY(102%); transition: transform .22s cubic-bezier(.32, .72, .24, 1);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .gp-sheet.on { transform: none; }
+  .gp-head {
+    display: flex; align-items: center; gap: 8px; padding: 13px 14px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .gp-head b { font-size: 15px; flex: 1; white-space: nowrap; }
+  .gp-tabs {
+    display: flex; gap: 6px; padding: 8px 14px; overflow-x: auto; scrollbar-width: none;
+    flex: none;
+  }
+  .gp-tabs::-webkit-scrollbar { display: none; }
+  .gp-tab {
+    flex: none; padding: 5px 11px; border-radius: 999px; font-size: 12px;
+    border: 1px solid var(--line); background: var(--card2); color: var(--muted); cursor: pointer;
+  }
+  .gp-tab.on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
+  .gp-body { flex: 1; overflow-y: auto; padding: 4px 12px 12px; -webkit-overflow-scrolling: touch; }
+  .gp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  @media (min-width: 560px) { .gp-grid { grid-template-columns: repeat(5, 1fr); } }
+  .gp-card {
+    position: relative; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden;
+    border: 2px solid transparent; background: var(--card2); cursor: pointer;
+  }
+  .gp-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gp-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 92, 138, .28); }
+  .gp-card .gp-num {
+    position: absolute; right: 5px; top: 5px; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+  }
+  .gp-card.on .gp-num { display: inline-flex; }
+  .gp-card .gp-lbl {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px;
+    font-size: 10px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .78) 60%);
+  }
+  .gp-more { width: 100%; margin-top: 10px; padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--muted); font-size: 12px; cursor: pointer; }
+  .gp-foot {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+    border-top: 1px solid var(--line); background: var(--card);
+  }
+  .gp-foot .gp-info { flex: 1; font-size: 12px; color: var(--muted); }
+  .gp-ok {
+    padding: 8px 16px; border-radius: 999px; border: 0;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 650; cursor: pointer;
+  }
+  .gp-ok:disabled { opacity: .45; cursor: not-allowed; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>H3 视频 <span class="st-badge" id="headBadge">吃猪侠二采 8+8</span></h1>
+    <p class="st-sub" id="headSub">Hybrid 融合底模 · 二采 8+8 / 天阶仿生 15步 / 融合单采 10步 · 吃猪侠 v1.3.6 导演</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新视频流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有 H3 视频作品</h3>
+    <p>点击下方「+」从画廊选择 1–6 张参考图（支持角色图/多宫格分镜图），再点「✨ 导演」自动写分镜</p>
+  </div>
+</main>
+
+<!-- 底部悬浮工作栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillEngine">🔥 吃猪侠二采 8+8</button>
+      <button type="button" class="st-pill" id="pillRefSize">📐 size: match</button>
+      <button type="button" class="st-pill" id="pillCinema">🎞️ 去油 关</button>
+      <button type="button" class="st-pill" id="pillGrid">🧩 多宫格分镜</button>
+      <button type="button" class="st-pill active" id="pillRatio">📐 9:16</button>
+      <button type="button" class="st-pill active" id="pillRes">🖥️ 高清 768×1344</button>
+      <button type="button" class="st-pill active" id="pillSec">⏱ 5 秒</button>
+      <button type="button" class="st-pill active" id="pillShots">🎬 自动多分镜</button>
+      <button type="button" class="st-pill active" id="pillDirBg">🧠 自动导演</button>
+      <button type="button" class="st-pill" id="pillDlg">🔇 无对白</button>
+    </div>
+    <div class="ref-strip" id="refStrip"></div>
+    <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+    <div class="st-compose">
+      <textarea id="promptInput" class="st-input" rows="1" placeholder="写想法或留空，点 ✨ 按吃猪侠 v1.3.6 写分镜…"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnDirector" title="用吃猪侠 v1.3.6 导演技能看图写 H3 分镜">✨<span>导演</span></button>
+        <button type="button" class="st-act-btn" id="btnSettings" title="展开工作流 / 参考图尺寸 / 导演设置">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">生成</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">就绪 · 点「+」从画廊选择 1–6 张参考图（支持角色图 / 多图 / 多宫格）</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <b style="font-size:15px;flex:1">吃猪侠 H3 Hybrid 工作流 & 导演参数</b>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <div class="st-field">
+        <span class="st-field-label">吃猪侠工作流（Hybrid FL2VA+Ref2VA 融合底模）</span>
+        <div class="st-row" id="engChips">
+          <button type="button" class="chip on" data-eng="czx_twopass">🔥 吃猪侠二采 8+8（虚空折叠 · 3D放大）</button>
+          <button type="button" class="chip" data-eng="czx_bionic">🎬 天阶仿生流 15步（0 LoRA · 高遵循）</button>
+          <button type="button" class="chip" data-eng="czx_single">⚡ 吃猪侠融合单采 10步（最快）</button>
+        </div>
+        <p class="hint" id="engHint" style="margin:6px 0 0"></p>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">参考图尺寸（ref_image_size · 多宫格分镜建议选 max）</span>
+        <div class="st-row" id="refSizeChips">
+          <button type="button" class="chip on" data-rs="match">标准 (match · 推荐)</button>
+          <button type="button" class="chip" data-rs="max">高清大图 (max · 多宫格)</button>
+        </div>
+        <label class="st-row" style="cursor:pointer;color:var(--text);margin-top:8px">
+          <input type="checkbox" id="chkGrid">
+          <span>这是四宫格 / 多宫格分镜图（自动切 size=max + 导演按格读分镜）</span>
+        </label>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">电影感去油 LoRA（H3电影感去油V0.3 · 可选）</span>
+        <div class="st-row" id="cinemaChips">
+          <button type="button" class="chip on" data-cn="0">关闭（原版默认）</button>
+          <button type="button" class="chip" data-cn="0.3">0.3</button>
+          <button type="button" class="chip" data-cn="0.5">0.5</button>
+          <button type="button" class="chip" data-cn="0.7">0.7</button>
+          <button type="button" class="chip" data-cn="1">1.0</button>
+        </div>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">画幅比例</span>
+        <div class="st-row" id="ratioChips">
+          <button type="button" class="chip on" data-r="9:16">9:16 竖屏</button>
+          <button type="button" class="chip" data-r="3:4">3:4</button>
+          <button type="button" class="chip" data-r="1:1">1:1</button>
+          <button type="button" class="chip" data-r="16:9">16:9 横屏</button>
+        </div>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">输出分辨率（32 像素对齐 · 16G 显存推荐标准高清）</span>
+        <div class="st-row" id="resChips">
+          <button type="button" class="chip" data-res="sd">⚡ 标清省显存</button>
+          <button type="button" class="chip on" data-res="hd">📐 标准高清（推荐）</button>
+          <button type="button" class="chip" data-res="uhd">✨ 超清 1.5MP</button>
+        </div>
+        <p class="hint" id="resHint" style="margin:6px 0 0"></p>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">视频时长</span>
+        <div class="st-row" id="secChips">
+          <button type="button" class="chip" data-s="3">3 秒</button>
+          <button type="button" class="chip on" data-s="5">5 秒</button>
+          <button type="button" class="chip" data-s="8">8 秒</button>
+          <button type="button" class="chip" data-s="12">12 秒</button>
+          <button type="button" class="chip" data-s="15">15 秒</button>
+        </div>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">导演技能（吃猪侠 v1.3.6）· 推理模型</span>
+        <div class="st-row" id="dirBgChips">
+          <button type="button" class="chip on" data-db="auto">🧠 自动（云端→本地兜底）</button>
+          <button type="button" class="chip" data-db="local">🔓 本地无审查 9B（快）</button>
+          <button type="button" class="chip" data-db="local27b">🔥 本地无审查 27B（精写）</button>
+          <button type="button" class="chip" data-db="gemini">☁️ 仅云端 Gemini</button>
+        </div>
+        <p class="hint" id="dirBgHint" style="margin:6px 0 0">优先云端快速写词，被拒或波动时自动切换本地无审查 9B（用完自动释放显存）</p>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">动作幅度</span>
+        <div class="st-row" id="motChips">
+          <button type="button" class="chip" data-m="subtle">轻柔微动</button>
+          <button type="button" class="chip on" data-m="normal">标准自然</button>
+          <button type="button" class="chip" data-m="dynamic">高动态</button>
+        </div>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">镜头结构</span>
+        <div class="st-row" id="shotChips">
+          <button type="button" class="chip on" data-sh="auto">🎬 自动多分镜（按时长自动拆 2–5 镜 · 推荐）</button>
+          <button type="button" class="chip" data-sh="one_take">🎥 一镜到底（全程单镜头）</button>
+        </div>
+      </div>
+      <div class="st-field">
+        <span class="st-field-label">对白控制（零歧义规则）</span>
+        <div class="st-row" id="dlgChips">
+          <button type="button" class="chip on" data-dl="none">无对白（纯环境音）</button>
+          <button type="button" class="chip" data-dl="auto">AI 编一句台词</button>
+          <button type="button" class="chip" data-dl="custom">自定义台词</button>
+        </div>
+        <input id="inpDialogue" type="text" placeholder="输入精确台词（逐字写入 <d> 标签）…" style="width:100%;margin-top:8px;display:none">
+      </div>
+      <div class="st-field">
+        <label class="st-row" style="cursor:pointer;color:var(--text)">
+          <input type="checkbox" id="chkMusic">
+          <span>允许背景配乐（默认关闭，遵循 v1.3.6「配乐：无」）</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 画廊选图抽屉 -->
+<div class="gp-mask" id="gpMask"></div>
+<div class="gp-sheet" id="gpSheet">
+  <div class="gp-head">
+    <b>从画廊选择参考图</b>
+    <button type="button" class="chip" id="gpLocalBtn" style="padding:5px 10px;font-size:12px">📁 本地传图</button>
+    <button type="button" class="st-icon-btn" id="gpClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="gp-tabs" id="gpTabs">
+    <button type="button" class="gp-tab on" data-alb="">全部</button>
+    <button type="button" class="gp-tab" data-alb="角色图">角色图</button>
+    <button type="button" class="gp-tab" data-alb="Krea2 动漫">Krea2 动漫</button>
+    <button type="button" class="gp-tab" data-alb="V6">V6</button>
+    <button type="button" class="gp-tab" data-alb="放大">放大</button>
+    <button type="button" class="gp-tab" data-alb="漫转真">漫转真</button>
+  </div>
+  <div class="gp-body">
+    <div class="gp-grid" id="gpGrid"></div>
+    <button type="button" class="gp-more" id="gpMore" style="display:none">加载更多</button>
+  </div>
+  <div class="gp-foot">
+    <span class="gp-info" id="gpInfo">可再选 6 张参考图</span>
+    <button type="button" class="gp-ok" id="gpConfirm" disabled>确认加入</button>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var ENGINE_META = {
+    czx_twopass: {
+      pill: '🔥 吃猪侠二采 8+8',
+      badge: '吃猪侠二采 8+8',
+      hint: '虚空折叠流：Hybrid 融合底模 + 8步Turbo(1.0) + SageAttention → 一采8步 → 3D潜空间1.5x放大 → 二采8步 (er_sde)'
+    },
+    czx_bionic: {
+      pill: '🎬 天阶仿生 15步',
+      badge: '天阶仿生 15步',
+      hint: '终章天阶仿生流：Hybrid 融合底模 + 0加速LoRA + fp16 VAE + sol-attn + 15步高密度 ManualSigmas (er_sde，遵循度最高)'
+    },
+    czx_single: {
+      pill: '⚡ 融合单采 10步',
+      badge: '融合单采 10步',
+      hint: '无损融合流：Hybrid 融合底模 + 8步Turbo(0.75) + sol-attn + 10步高密度 ManualSigmas (er_sde，速度最快)'
+    }
+  };
+  var RES_TABLE = {
+    sd:  { label: '标清', hint: '约 0.52 MP · 出片最快、最省显存（12–15 秒长视频推荐）',
+           dims: { '9:16': [544, 960], '3:4': [640, 864], '1:1': [736, 736], '16:9': [960, 544] } },
+    hd:  { label: '高清', hint: '约 1.03 MP · H3 官方原生甜蜜点，画质与速度最均衡（5070 Ti 16G 首选）',
+           dims: { '9:16': [768, 1344], '3:4': [960, 1280], '1:1': [1024, 1024], '16:9': [1344, 768] } },
+    uhd: { label: '超清', hint: '约 1.50 MP · 吃猪侠原版高画质档（显存占用较高，建议 3–8 秒使用）',
+           dims: { '9:16': [928, 1632], '3:4': [1056, 1408], '1:1': [1216, 1216], '16:9': [1632, 928] } }
+  };
+  function currentDims() {
+    var tier = RES_TABLE[state.resolution] || RES_TABLE.hd;
+    return tier.dims[state.ratio] || tier.dims['9:16'];
+  }
+  var STORE_KEY = 'anima_h3_studio_v5';
+  var state = {
+    engine: 'czx_twopass', ref_size: 'match', is_grid: false,
+    cinema_lora: 0,
+    director_backend: 'auto',
+    ratio: '9:16', resolution: 'hd', seconds: 5,
+    motion: 'normal', shots: 'auto', dialogue_mode: 'none', dialogue: '', music: false
+  };
+  try {
+    var sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (sv && typeof sv === 'object') state = Object.assign(state, sv);
+  } catch (e) {}
+  if (!ENGINE_META[state.engine]) state.engine = 'czx_twopass';
+  if (!RES_TABLE[state.resolution]) state.resolution = 'hd';
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var refs = [];
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var promptInput = document.getElementById('promptInput');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var refStrip = document.getElementById('refStrip');
+  var fileInput = document.getElementById('fileInput');
+  var btnGo = document.getElementById('btnGo');
+  var btnDirector = document.getElementById('btnDirector');
+  var inpDialogue = document.getElementById('inpDialogue');
+  var chkMusic = document.getElementById('chkMusic');
+  var chkGrid = document.getElementById('chkGrid');
+
+  function autoResize() {
+    promptInput.style.height = 'auto';
+    promptInput.style.height = Math.min(132, Math.max(44, promptInput.scrollHeight)) + 'px';
+  }
+  promptInput.addEventListener('input', autoResize);
+
+  function renderRefs() {
+    var html = refs.map(function (r, idx) {
+      return '<div class="ref-thumb">'
+        + '<img src="' + r.url + '" alt="">'
+        + '<span class="ref-idx">图' + (idx + 1) + '</span>'
+        + '<button type="button" class="ref-del" data-rdel="' + idx + '" title="移除">✕</button>'
+        + '</div>';
+    }).join('');
+    if (refs.length < 6) {
+      html += '<button type="button" class="ref-slot" id="btnAddRef" title="从画廊选择参考图（可多选，最多6张）">'
+        + '<span>+</span><span class="sub">' + (refs.length ? (refs.length + '/6') : '画廊') + '</span></button>';
+    }
+    refStrip.innerHTML = html;
+    refStrip.querySelectorAll('[data-rdel]').forEach(function (b) {
+      b.onclick = function () {
+        refs.splice(Number(b.dataset.rdel), 1);
+        renderRefs(); syncPills();
+      };
+    });
+    var addBtn = document.getElementById('btnAddRef');
+    if (addBtn) addBtn.onclick = function () { openGalleryPicker(); };
+  }
+
+  // ===== 画廊选图底部抽屉 =====
+  var gpMask = document.getElementById('gpMask');
+  var gpSheet = document.getElementById('gpSheet');
+  var gpGrid = document.getElementById('gpGrid');
+  var gpMore = document.getElementById('gpMore');
+  var gpInfo = document.getElementById('gpInfo');
+  var gpConfirm = document.getElementById('gpConfirm');
+  var gpState = { open: false, album: '', offset: 0, hasMore: false, loading: false, items: [], picked: [], pushedHist: false };
+
+  function gpKey(it) { return String(it.job_id || '') + ':' + String(it.index != null ? it.index : 1); }
+  function updateGpFoot() {
+    var remain = Math.max(0, 6 - refs.length);
+    var n = gpState.picked.length;
+    gpInfo.textContent = n ? ('已选 ' + n + ' 张（最多再加 ' + remain + ' 张）') : ('点击图片选择（最多再加 ' + remain + ' 张）');
+    gpConfirm.disabled = !n;
+    gpConfirm.textContent = n ? ('确认加入 (' + n + ')') : '确认加入';
+  }
+  function renderGpGrid() {
+    if (!gpState.items.length) {
+      gpGrid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px 0;font-size:13px">' + (gpState.loading ? '加载中…' : '该分类暂无图片') + '</div>';
+      gpMore.style.display = 'none';
+      return;
+    }
+    var pickIdx = {};
+    gpState.picked.forEach(function (p, i) { pickIdx[gpKey(p)] = i + 1; });
+    gpGrid.innerHTML = gpState.items.map(function (it, idx) {
+      var k = gpKey(it);
+      var num = pickIdx[k] || 0;
+      return '<div class="gp-card' + (num ? ' on' : '') + '" data-gpi="' + idx + '">'
+        + '<img src="' + S.withToken(it.thumb || it.view || it.img) + '" loading="lazy" decoding="async" alt="">'
+        + '<span class="gp-num">' + (num || '') + '</span>'
+        + '<div class="gp-lbl">' + S.escHtml(it.label || it.album || '作品') + '</div>'
+        + '</div>';
+    }).join('');
+    gpGrid.querySelectorAll('[data-gpi]').forEach(function (card) {
+      card.onclick = function () {
+        var it = gpState.items[Number(card.dataset.gpi)];
+        if (!it) return;
+        var k = gpKey(it);
+        var pos = gpState.picked.findIndex(function (p) { return gpKey(p) === k; });
+        if (pos >= 0) {
+          gpState.picked.splice(pos, 1);
+        } else {
+          var remain = Math.max(0, 6 - refs.length);
+          if (gpState.picked.length >= remain) {
+            S.toast('最多只能再选 ' + remain + ' 张');
+            return;
+          }
+          gpState.picked.push(it);
+        }
+        renderGpGrid();
+        updateGpFoot();
+      };
+    });
+    gpMore.style.display = gpState.hasMore ? '' : 'none';
+  }
+  function fetchGpItems(reset) {
+    if (gpState.loading) return;
+    gpState.loading = true;
+    if (reset) {
+      gpState.offset = 0;
+      gpState.items = [];
+      renderGpGrid();
+    }
+    var u = '/api/recent?limit=36&offset=' + gpState.offset
+      + (gpState.album ? ('&albums=' + encodeURIComponent(gpState.album)) : '');
+    S.api(u).then(function (d) {
+      var raw = (d && d.items) || [];
+      var imgs = raw.filter(function (it) {
+        var fn = String(it.filename || it.img || '').toLowerCase();
+        return !it.is_video && !/\.(mp4|webm|mov|mkv|m4v)(\?|$)/.test(fn) && String(it.img || '').indexOf('/video/') < 0;
+      });
+      gpState.items = reset ? imgs : gpState.items.concat(imgs);
+      gpState.offset += raw.length;
+      gpState.hasMore = !!(d && d.has_more);
+      gpState.loading = false;
+      renderGpGrid();
+    }).catch(function () {
+      gpState.loading = false;
+      renderGpGrid();
+    });
+  }
+  function openGalleryPicker() {
+    if (refs.length >= 6) { S.toast('最多添加 6 张参考图'); return; }
+    gpState.open = true;
+    gpState.picked = [];
+    updateGpFoot();
+    gpMask.classList.add('on');
+    gpSheet.classList.add('on');
+    try { history.pushState({ gpPicker: 1 }, ''); gpState.pushedHist = true; } catch (e) {}
+    fetchGpItems(true);
+  }
+  function closeGalleryPicker(fromPop) {
+    if (!gpState.open) return;
+    gpState.open = false;
+    gpMask.classList.remove('on');
+    gpSheet.classList.remove('on');
+    if (!fromPop && gpState.pushedHist) {
+      gpState.pushedHist = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      gpState.pushedHist = false;
+    }
+  }
+  window.addEventListener('popstate', function () {
+    if (gpState.open) closeGalleryPicker(true);
+  });
+  gpMask.onclick = function () { closeGalleryPicker(false); };
+  document.getElementById('gpClose').onclick = function () { closeGalleryPicker(false); };
+  document.getElementById('gpLocalBtn').onclick = function () {
+    closeGalleryPicker(false);
+    fileInput.click();
+  };
+  gpMore.onclick = function () { fetchGpItems(false); };
+  document.querySelectorAll('#gpTabs [data-alb]').forEach(function (tab) {
+    tab.onclick = function () {
+      gpState.album = tab.dataset.alb || '';
+      document.querySelectorAll('#gpTabs [data-alb]').forEach(function (t) { t.classList.toggle('on', t === tab); });
+      fetchGpItems(true);
+    };
+  });
+  gpConfirm.onclick = function () {
+    var batch = gpState.picked.slice();
+    if (!batch.length) return;
+    closeGalleryPicker(false);
+    var okCnt = 0;
+    var chain = Promise.resolve();
+    batch.forEach(function (it, idx) {
+      chain = chain.then(function () {
+        statText.textContent = '正在从画廊载入第 ' + (idx + 1) + '/' + batch.length + ' 张参考图…';
+        var previewUrl = S.withToken(it.thumb || it.view || ('/api/job/' + encodeURIComponent(it.job_id) + '/view/' + encodeURIComponent(it.index != null ? it.index : 1) + '?w=800'));
+        return S.api('/api/k2/prepare', {
+          method: 'POST',
+          body: JSON.stringify({
+            job_id: it.job_id,
+            index: Number(it.index != null ? it.index : 1),
+            filename: it.filename || '',
+            subfolder: it.subfolder || '',
+            type: 'output'
+          })
+        }).then(function (j) {
+          var nm = j.image || j.name;
+          if (!nm) throw new Error('准备参考图失败');
+          refs.push({ name: nm, url: previewUrl });
+          okCnt++;
+          saveState(); renderRefs(); syncPills();
+        }).catch(function (err) {
+          statText.textContent = '载入失败：' + err.message;
+          S.toast('载入失败：' + err.message);
+        });
+      });
+    });
+    chain.then(function () {
+      if (okCnt > 0) {
+        statText.textContent = '已从画廊载入 ' + refs.length + ' 张参考图，可点「✨ 导演」写分镜或直接生成';
+        S.toast('已从画廊选入 ' + okCnt + ' 张 ✓');
+      }
+    });
+  };
+
+  function syncPills() {
+    if (!ENGINE_META[state.engine]) state.engine = 'czx_twopass';
+    if (state.is_grid) state.ref_size = 'max';
+    var em = ENGINE_META[state.engine];
+
+    document.getElementById('headBadge').textContent = em.badge;
+    document.getElementById('pillEngine').textContent = em.pill + (refs.length ? ('(' + refs.length + '图)') : '');
+    document.getElementById('engHint').textContent = em.hint;
+
+    var pillGrid = document.getElementById('pillGrid');
+    pillGrid.classList.toggle('active', !!state.is_grid);
+    pillGrid.textContent = state.is_grid ? '🧩 多宫格已开' : '🧩 多宫格分镜';
+
+    var cn = Number(state.cinema_lora);
+    if (isNaN(cn)) cn = 0;
+    var pillCinema = document.getElementById('pillCinema');
+    pillCinema.classList.toggle('active', cn > 0);
+    pillCinema.textContent = cn > 0 ? ('🎞️ 去油 ' + cn) : '🎞️ 去油 关';
+    document.querySelectorAll('#cinemaChips [data-cn]').forEach(function (b) {
+      b.classList.toggle('on', Number(b.dataset.cn) === cn);
+    });
+
+    var pillRefSize = document.getElementById('pillRefSize');
+    pillRefSize.classList.toggle('active', state.ref_size === 'max');
+    pillRefSize.textContent = state.ref_size === 'max' ? '🔍 size: max' : '📐 size: match';
+
+    document.getElementById('pillRatio').textContent = '📐 ' + state.ratio;
+    var rMeta = RES_TABLE[state.resolution] || RES_TABLE.hd;
+    var rDim = currentDims();
+    var pillRes = document.getElementById('pillRes');
+    pillRes.textContent = '🖥️ ' + rMeta.label + ' ' + rDim[0] + '×' + rDim[1];
+    pillRes.classList.toggle('active', state.resolution !== 'sd');
+    document.getElementById('resHint').textContent = '当前输出 ' + rDim[0] + '×' + rDim[1] + ' · ' + rMeta.hint;
+    document.querySelectorAll('#resChips [data-res]').forEach(function (b) {
+      var t = RES_TABLE[b.dataset.res];
+      var d = t && (t.dims[state.ratio] || t.dims['9:16']);
+      var prefix = b.dataset.res === 'sd' ? '⚡ 标清 ' : (b.dataset.res === 'uhd' ? '✨ 超清 ' : '📐 高清 ');
+      if (d) b.textContent = prefix + d[0] + '×' + d[1];
+      b.classList.toggle('on', b.dataset.res === state.resolution);
+    });
+    document.getElementById('pillSec').textContent = '⏱ ' + state.seconds + ' 秒';
+
+    var pillShots = document.getElementById('pillShots');
+    if (pillShots) {
+      var shotCnt = state.shots === 'one_take' ? 1 : (state.seconds <= 5 ? 2 : (state.seconds <= 8 ? 3 : (state.seconds <= 12 ? 4 : 5)));
+      pillShots.textContent = state.shots === 'one_take' ? '🎥 一镜到底' : ('🎬 ' + shotCnt + '分镜');
+      pillShots.classList.toggle('active', state.shots !== 'one_take');
+    }
+
+    var dlgLabel = state.dialogue_mode === 'auto' ? '💬 AI台词' : (state.dialogue_mode === 'custom' ? '💬 自定义台词' : '🔇 无对白');
+    var pillDlg = document.getElementById('pillDlg');
+    pillDlg.textContent = dlgLabel;
+    pillDlg.classList.toggle('active', state.dialogue_mode !== 'none');
+
+    var DIR_BG_META = {
+      auto:     { pill: '🧠 自动导演',     hint: '优先云端快速写词，被拒或波动时自动切换本地无审查 9B（用完即释放显存）' },
+      local:    { pill: '🔓 本地 9B',      hint: '直连本机 Qwen3.5-9B-Uncensored-Q8 看图写分镜，速度快、完全无审查（用完即停）' },
+      local27b: { pill: '🔥 本地 27B',     hint: '直连本机 Qwen3.8-27B-Abliterated 看图精写分镜（46层显存+64G内存混跑，约50–80秒，用完即停）' },
+      gemini:   { pill: '☁️ 云端导演',     hint: '仅走云端 Gemini 多模态（6–15 秒，不占本地显存）' }
+    };
+    var dbg = DIR_BG_META[state.director_backend] || DIR_BG_META.auto;
+    var pillDirBg = document.getElementById('pillDirBg');
+    pillDirBg.textContent = dbg.pill;
+    pillDirBg.classList.toggle('active', state.director_backend !== 'gemini');
+    document.getElementById('dirBgHint').textContent = dbg.hint;
+
+    inpDialogue.style.display = state.dialogue_mode === 'custom' ? '' : 'none';
+    inpDialogue.value = state.dialogue || '';
+    chkMusic.checked = !!state.music;
+    chkGrid.checked = !!state.is_grid;
+
+    document.querySelectorAll('#dirBgChips [data-db]').forEach(function (b) { b.classList.toggle('on', b.dataset.db === state.director_backend); });
+    document.querySelectorAll('#engChips [data-eng]').forEach(function (b) { b.classList.toggle('on', b.dataset.eng === state.engine); });
+    document.querySelectorAll('#refSizeChips [data-rs]').forEach(function (b) { b.classList.toggle('on', b.dataset.rs === state.ref_size); });
+    document.querySelectorAll('#ratioChips [data-r]').forEach(function (b) { b.classList.toggle('on', b.dataset.r === state.ratio); });
+    document.querySelectorAll('#secChips [data-s]').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.s) === state.seconds); });
+    document.querySelectorAll('#motChips [data-m]').forEach(function (b) { b.classList.toggle('on', b.dataset.m === state.motion); });
+    document.querySelectorAll('#shotChips [data-sh]').forEach(function (b) { b.classList.toggle('on', b.dataset.sh === state.shots); });
+    document.querySelectorAll('#dlgChips [data-dl]').forEach(function (b) { b.classList.toggle('on', b.dataset.dl === state.dialogue_mode); });
+  }
+
+  var sheetMask = document.getElementById('sheetMask');
+  document.getElementById('btnSettings').onclick = function () { sheetMask.classList.add('on'); };
+  document.getElementById('sheetClose').onclick = function () { sheetMask.classList.remove('on'); };
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) sheetMask.classList.remove('on'); });
+
+  document.getElementById('pillEngine').onclick = function () {
+    var order = ['czx_twopass', 'czx_bionic', 'czx_single'];
+    state.engine = order[(order.indexOf(state.engine) + 1) % order.length];
+    saveState(); syncPills();
+    S.toast('已切换：' + ENGINE_META[state.engine].badge);
+  };
+  document.getElementById('pillCinema').onclick = function () {
+    var order = [0, 0.5, 0.7, 0.3];
+    var cur = Number(state.cinema_lora);
+    var idx = order.indexOf(cur);
+    state.cinema_lora = order[(idx + 1) % order.length];
+    saveState(); syncPills();
+    S.toast(state.cinema_lora > 0 ? ('电影感去油 LoRA：' + state.cinema_lora) : '已关闭电影感去油 LoRA');
+  };
+  document.querySelectorAll('#cinemaChips [data-cn]').forEach(function (b) {
+    b.onclick = function () { state.cinema_lora = Number(b.dataset.cn); saveState(); syncPills(); };
+  });
+  document.getElementById('pillGrid').onclick = function () {
+    state.is_grid = !state.is_grid;
+    if (state.is_grid) {
+      state.ref_size = 'max';
+      state.shots = 'auto';
+      S.toast('已开多宫格模式：size=max + 自动多分镜 ✓');
+    } else {
+      S.toast('已关闭多宫格标记');
+    }
+    saveState(); renderRefs(); syncPills();
+  };
+  document.getElementById('pillRefSize').onclick = function () {
+    if (state.is_grid) {
+      S.toast('多宫格分镜图已锁定 size=max 保证清晰度');
+      return;
+    }
+    state.ref_size = state.ref_size === 'max' ? 'match' : 'max';
+    saveState(); syncPills();
+    S.toast('参考图尺寸：' + state.ref_size);
+  };
+  document.getElementById('pillRatio').onclick = function () { sheetMask.classList.add('on'); };
+  document.getElementById('pillRes').onclick = function () {
+    var order = ['sd', 'hd', 'uhd'];
+    state.resolution = order[(order.indexOf(state.resolution) + 1) % order.length];
+    saveState(); syncPills();
+    var d = currentDims();
+    S.toast('分辨率：' + RES_TABLE[state.resolution].label + ' ' + d[0] + '×' + d[1]);
+  };
+  document.getElementById('pillDlg').onclick = function () { sheetMask.classList.add('on'); };
+  document.getElementById('pillDirBg').onclick = function () {
+    var order = ['auto', 'local', 'local27b', 'gemini'];
+    state.director_backend = order[(order.indexOf(state.director_backend) + 1) % order.length];
+    saveState(); syncPills();
+    var lbMap = { auto: '自动（云端→本地无审查）', local: '本地无审查 9B（快）', local27b: '本地无审查 27B（精写）', gemini: '仅云端 Gemini' };
+    S.toast('导演模型：' + (lbMap[state.director_backend] || '自动'));
+  };
+  document.getElementById('pillSec').onclick = function () {
+    var secs = [3, 5, 8, 12, 15];
+    var i = secs.indexOf(state.seconds);
+    state.seconds = secs[(i + 1) % secs.length];
+    saveState(); syncPills();
+  };
+  document.getElementById('pillShots').onclick = function () {
+    state.shots = state.shots === 'one_take' ? 'auto' : 'one_take';
+    saveState(); syncPills();
+  };
+
+  document.querySelectorAll('#engChips [data-eng]').forEach(function (b) { b.onclick = function () { state.engine = b.dataset.eng; saveState(); syncPills(); }; });
+  document.querySelectorAll('#refSizeChips [data-rs]').forEach(function (b) { b.onclick = function () { state.ref_size = b.dataset.rs; saveState(); syncPills(); }; });
+  document.querySelectorAll('#ratioChips [data-r]').forEach(function (b) { b.onclick = function () { state.ratio = b.dataset.r; saveState(); syncPills(); }; });
+  document.querySelectorAll('#resChips [data-res]').forEach(function (b) { b.onclick = function () { state.resolution = b.dataset.res; saveState(); syncPills(); }; });
+  document.querySelectorAll('#secChips [data-s]').forEach(function (b) { b.onclick = function () { state.seconds = Number(b.dataset.s); saveState(); syncPills(); }; });
+  document.querySelectorAll('#dirBgChips [data-db]').forEach(function (b) { b.onclick = function () { state.director_backend = b.dataset.db; saveState(); syncPills(); }; });
+  document.querySelectorAll('#motChips [data-m]').forEach(function (b) { b.onclick = function () { state.motion = b.dataset.m; saveState(); syncPills(); }; });
+  document.querySelectorAll('#shotChips [data-sh]').forEach(function (b) { b.onclick = function () { state.shots = b.dataset.sh; saveState(); syncPills(); }; });
+  document.querySelectorAll('#dlgChips [data-dl]').forEach(function (b) { b.onclick = function () { state.dialogue_mode = b.dataset.dl; saveState(); syncPills(); }; });
+  inpDialogue.oninput = function () { state.dialogue = inpDialogue.value; saveState(); };
+  chkMusic.onchange = function () { state.music = !!chkMusic.checked; saveState(); };
+  chkGrid.onchange = function () {
+    state.is_grid = !!chkGrid.checked;
+    if (state.is_grid) { state.ref_size = 'max'; }
+    saveState(); renderRefs(); syncPills();
+  };
+
+  function uploadOneFile(f) {
+    var fd = new FormData();
+    fd.append('file', f);
+    return fetch('/api/k2/upload' + (S.token ? '?k=' + encodeURIComponent(S.token) : ''), {
+      method: 'POST',
+      headers: S.token ? { 'X-Token': S.token } : {},
+      body: fd
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        var nm = j.image || j.name;
+        if (!nm) throw new Error(j.detail || '服务器未返回文件名');
+        return { name: nm, url: URL.createObjectURL(f) };
+      });
+    });
+  }
+
+  fileInput.onchange = function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    fileInput.value = '';
+    if (!files.length) return;
+    var remain = Math.max(0, 6 - refs.length);
+    var batch = files.slice(0, remain);
+    if (!batch.length) { S.toast('最多添加 6 张参考图'); return; }
+    var okCnt = 0;
+    var chain = Promise.resolve();
+    batch.forEach(function (f, idx) {
+      chain = chain.then(function () {
+        statText.textContent = '正在上传第 ' + (idx + 1) + '/' + batch.length + ' 张参考图…';
+        return uploadOneFile(f).then(function (item) {
+          refs.push(item);
+          okCnt++;
+          saveState(); renderRefs(); syncPills();
+        }).catch(function (err) {
+          statText.textContent = '上传失败：' + err.message;
+          S.toast('上传失败：' + err.message);
+        });
+      });
+    });
+    chain.then(function () {
+      if (okCnt > 0) {
+        statText.textContent = '已就绪 ' + refs.length + ' 张参考图，可点「✨ 导演」写分镜或直接生成';
+        S.toast('已上传 ' + okCnt + ' 张 ✓');
+      }
+    });
+  };
+
+  (function autoRelay() {
+    var q = new URLSearchParams(location.search);
+    var job = q.get('job'), idx = q.get('idx');
+    if (!job || idx == null) return;
+    statText.textContent = '正在接力载入参考图…';
+    var previewUrl = S.withToken('/api/job/' + encodeURIComponent(job) + '/view/' + encodeURIComponent(idx) + '?w=800');
+    S.api('/api/k2/prepare', {
+      method: 'POST',
+      body: JSON.stringify({
+        job_id: job, index: Number(idx),
+        filename: q.get('fn') || '', subfolder: q.get('sub') || '', type: q.get('type') || 'output'
+      })
+    }).then(function (j) {
+      var nm = j.image || j.name;
+      if (!nm) throw new Error('准备失败');
+      refs.push({ name: nm, url: previewUrl });
+      renderRefs(); syncPills();
+      statText.textContent = '接力参考图已就绪，点「✨ 导演」可自动写分镜';
+    }).catch(function (e) { statText.textContent = '接力失败：' + e.message; });
+  })();
+
+  // 吃猪侠 v1.3.6 导演技能看图写分镜（异步提交 + 轮询，彻底解决 27B 耗时 2-4 分钟手机端断连）
+  var _dirPollTimer = null;
+  function pollDirectorTask(tid, backendLabel) {
+    clearInterval(_dirPollTimer);
+    var failStreak = 0;
+    _dirPollTimer = setInterval(function () {
+      S.api('/api/h3/director/poll/' + encodeURIComponent(tid)).then(function (st) {
+        failStreak = 0;
+        if (!st) return;
+        if (st.status === 'running') {
+          statText.textContent = backendLabel + '（已耗时 ' + Math.round(st.elapsed || 0) + ' 秒，后台运行中，切屏/息屏不会中断）…';
+          return;
+        }
+        clearInterval(_dirPollTimer); _dirPollTimer = null;
+        try { sessionStorage.removeItem('h3_dir_tid'); } catch (e) {}
+        btnDirector.disabled = false;
+        if (st.status === 'error') {
+          statText.textContent = '导演写词失败：' + (st.error || '未知错误');
+          S.toast('导演写词失败：' + (st.error || '未知错误'));
+          return;
+        }
+        var r = st.result;
+        if (r && r.refused) {
+          statText.textContent = r.message || '内容超出 SFW 边界';
+          return;
+        }
+        if (r && r.prompt) {
+          promptInput.value = r.prompt;
+          autoResize();
+          var secStr = ((r.took_ms || 0) / 1000).toFixed(1) + 's';
+          statText.textContent = '✨ 吃猪侠 v1.3.6 分镜已成稿（' + (r.model || 'AI') + ' · ' + secStr + ' · ' + r.prompt.length + '字）';
+          S.toast('吃猪侠 v1.3.6 导演分镜已填入 ✓');
+        }
+      }).catch(function (err) {
+        failStreak += 1;
+        if (failStreak >= 8) {
+          clearInterval(_dirPollTimer); _dirPollTimer = null;
+          btnDirector.disabled = false;
+          statText.textContent = '导演写词轮询中断：' + err.message;
+        }
+      });
+    }, 2500);
+  }
+
+  btnDirector.onclick = function () {
+    if (!refs.length && !promptInput.value.trim()) { statText.textContent = '请先点「+」上传参考图或写一句想法'; return; }
+    btnDirector.disabled = true;
+    var backendLabel = state.director_backend === 'local27b'
+      ? ('🔥 本地无审查 27B 正在看 ' + (refs.length || 0) + ' 张图精写分镜')
+      : (state.director_backend === 'local'
+        ? ('🔓 本地无审查 9B 正在看 ' + (refs.length || 0) + ' 张图写分镜')
+        : ('✨ 吃猪侠 v1.3.6 导演正在看 ' + (refs.length || 0) + ' 张图规划分镜'));
+    statText.textContent = backendLabel + '（已提交后台队列）…';
+    S.api('/api/h3/director/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        images: refs.map(function (r) { return r.name; }),
+        image: refs[0] ? refs[0].name : '',
+        mode: 'ref2va',
+        is_grid: !!state.is_grid,
+        director_backend: state.director_backend || 'auto',
+        intent: promptInput.value.trim(),
+        seconds: state.seconds,
+        ratio: state.ratio,
+        motion: state.motion,
+        shots: state.shots,
+        dialogue_mode: state.dialogue_mode,
+        dialogue: state.dialogue || '',
+        music: !!state.music
+      })
+    }).then(function (j) {
+      if (j && j.task_id) {
+        try { sessionStorage.setItem('h3_dir_tid', j.task_id); } catch (e) {}
+        pollDirectorTask(j.task_id, backendLabel);
+      } else {
+        btnDirector.disabled = false;
+        statText.textContent = '提交导演任务失败';
+      }
+    }).catch(function (e) {
+      btnDirector.disabled = false;
+      statText.textContent = '导演写词失败：' + e.message;
+      S.toast('导演写词失败：' + e.message);
+    });
+  };
+  // 页面意外刷新时自动续接后台仍在跑的 27B/9B 导演写词任务
+  (function resumeDirectorIfPending() {
+    var savedTid = '';
+    try { savedTid = sessionStorage.getItem('h3_dir_tid') || ''; } catch (e) {}
+    if (!savedTid) return;
+    S.api('/api/h3/director/poll/' + encodeURIComponent(savedTid)).then(function (st) {
+      if (st && st.status === 'running') {
+        btnDirector.disabled = true;
+        pollDirectorTask(savedTid, '🔥 正在续接后台导演写词');
+      } else {
+        try { sessionStorage.removeItem('h3_dir_tid'); } catch (e) {}
+      }
+    }).catch(function () {
+      try { sessionStorage.removeItem('h3_dir_tid'); } catch (e) {}
+    });
+  })();
+
+  var videoItems = [];
+  var lb = S.createLightbox({
+    getItems: function () { return videoItems; },
+    onReuse: function (txt) { if (txt) { promptInput.value = txt; autoResize(); promptInput.focus(); } },
+    onNotify: function (m) { statText.textContent = m; }
+  });
+
+  function loadVideos() {
+    return S.api('/api/jobs?limit=120').then(function (d) {
+      var vids = [];
+      (d.jobs || []).forEach(function (j) {
+        var album = String(j.album || j.model_label || '');
+        if (album.indexOf('H3') < 0 && j.kind !== 'video') return;
+        (j.images || []).forEach(function (im) {
+          if (im.kind === 'video' || /\.(mp4|webm|mov|mkv)$/i.test(im.filename || '')) {
+            var idx = im.index != null ? im.index : 1;
+            var baseVid = im.view || im.full || ('/api/job/' + j.id + '/video/' + idx);
+            var dlUrl = baseVid + (baseVid.indexOf('?') >= 0 ? '&' : '?') + 'filename=1';
+            vids.push({
+              is_video: true,
+              kind: 'video',
+              job_id: j.id,
+              index: idx,
+              filename: im.filename || '',
+              subfolder: im.subfolder || '',
+              thumb: im.thumb || ('/api/job/' + j.id + '/poster/' + idx),
+              view: baseVid,
+              img: dlUrl,
+              dl: dlUrl,
+              url: baseVid,
+              prompt: j.prompt || '',
+              label: j.model_label || (j.prompt ? j.prompt.slice(0, 36) : 'H3 视频'),
+              time: j.elapsed ? (j.elapsed + 's') : ''
+            });
+          }
+        });
+      });
+      videoItems = vids;
+      var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { gridEl.appendChild(n); });
+      vids.forEach(function (v, idx) {
+        var card = document.createElement('div');
+        card.className = 'st-card';
+        card.innerHTML = '<img src="' + S.withToken(v.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-vid-play">▶</div>'
+          + '<div class="st-card-meta" style="opacity:1;transform:none"><b>' + S.escHtml(v.label) + (v.time ? (' · ' + S.escHtml(v.time)) : '') + '</b></div>';
+        card.onclick = function () { lb.open(idx); };
+        gridEl.appendChild(card);
+      });
+      emptyEl.style.display = (vids.length || pendingNodes.length) ? 'none' : '';
+      countText.textContent = vids.length ? ('共 ' + vids.length + ' 条视频 · 点击全屏播放') : '';
+    }).catch(function () {});
+  }
+  document.getElementById('btnRefresh').onclick = loadVideos;
+
+  var H3_PEND_KEY = 'anima_h3_pending_v1';
+  function readPend() {
+    try { return (JSON.parse(localStorage.getItem(H3_PEND_KEY) || '[]') || []).filter(function (x) { return Date.now() - (x.ts || 0) < 25 * 60 * 1000; }); } catch (e) { return []; }
+  }
+  function savePend(a) { try { localStorage.setItem(H3_PEND_KEY, JSON.stringify(a)); } catch (e) {} }
+
+  function pollH3(pid, card) {
+    savePend(readPend().filter(function (x) { return x.pid !== pid; }).concat([{ pid: pid, ts: Date.now() }]));
+    var t0 = Date.now();
+    var timer = setInterval(function () {
+      if (Date.now() - t0 > 20 * 60 * 1000) {
+        clearInterval(timer);
+        savePend(readPend().filter(function (x) { return x.pid !== pid; }));
+        card.classList.add('failed'); card.innerHTML = '<span>等待超时</span>';
+        return;
+      }
+      S.api('/api/h3/poll?pid=' + encodeURIComponent(pid)).then(function (j) {
+        if (j.status === 'done') {
+          clearInterval(timer);
+          savePend(readPend().filter(function (x) { return x.pid !== pid; }));
+          card.remove(); btnGo.disabled = false;
+          statText.textContent = 'H3 视频生成完成！';
+          S.toast('H3 视频已生成 ✓');
+          loadVideos();
+        } else if (j.status === 'error') {
+          clearInterval(timer);
+          savePend(readPend().filter(function (x) { return x.pid !== pid; }));
+          card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + String(j.error || '生成失败').slice(0, 60) + '</span>';
+          btnGo.disabled = false;
+        }
+      }).catch(function () {});
+    }, 3000);
+  }
+
+  btnGo.onclick = function () {
+    if (!refs.length) { statText.textContent = '请先点「+」上传参考图'; fileInput.click(); return; }
+    var text = promptInput.value.trim();
+    if (!text) { statText.textContent = '请先输入提示词，或点「✨ 导演」自动生成'; return; }
+    var em = ENGINE_META[state.engine] || ENGINE_META.czx_twopass;
+    btnGo.disabled = true;
+    statText.textContent = '提交 ' + em.badge + ' 中…';
+    var card = document.createElement('div');
+    card.className = 'st-card pending';
+    card.innerHTML = '<div class="st-spin"></div><span>' + em.badge + ' 渲染中…</span>';
+    emptyEl.style.display = 'none';
+    gridEl.insertBefore(card, gridEl.firstChild);
+
+    var dims = currentDims();
+    S.api('/api/h3/ref/start', {
+      method: 'POST',
+      body: JSON.stringify({
+        images: refs.map(function (r) { return r.name; }),
+        prompt: text,
+        engine: state.engine,
+        ref_size: state.is_grid ? 'max' : state.ref_size,
+        is_grid: !!state.is_grid,
+        cinema_lora: Number(state.cinema_lora || 0),
+        ratio: state.ratio,
+        width: dims[0],
+        height: dims[1],
+        seconds: state.seconds
+      })
+    }).then(function (j) {
+      var sz = j.ref_size ? (' · size=' + j.ref_size) : '';
+      statText.textContent = '已排队（' + em.badge + sz + '）：' + (j.width || '') + '×' + (j.height || '') + ' · ' + state.seconds + 's';
+      pollH3(j.pid, card);
+    }).catch(function (e) {
+      card.remove(); btnGo.disabled = false;
+      statText.textContent = '提交失败：' + e.message;
+    });
+  };
+
+  renderRefs();
+  syncPills();
+  loadVideos().then(function () {
+    readPend().forEach(function (it) {
+      var card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.innerHTML = '<div class="st-spin"></div><span>恢复 H3 视频渲染进度…</span>';
+      emptyEl.style.display = 'none';
+      gridEl.insertBefore(card, gridEl.firstChild);
+      pollH3(it.pid, card);
+    });
+  });
+})();
+</script>
+</body>
+</html>

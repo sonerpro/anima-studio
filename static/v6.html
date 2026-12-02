@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-canvas="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anima V6 · Anima Studio</title>
+<link rel="stylesheet" href="/static/theme.css">
+<link rel="stylesheet" href="/static/studio.css">
+<style>
+  .v6-prog-bar { width: 80%; height: 5px; border-radius: 999px; background: var(--line-strong); overflow: hidden; margin-top: 4px; position: relative; z-index: 3; }
+  .v6-prog-fill { height: 100%; width: 12%; background: var(--grad); transition: width .35s ease; }
+  .v6-cancel-btn {
+    min-height: 28px !important; padding: 0 12px !important; border-radius: 999px !important;
+    border: 1px solid rgba(255,107,107,.5); background: rgba(255,107,107,.16);
+    color: #ff9494; font-size: 11px; font-weight: 600; margin-top: 6px; position: relative; z-index: 3;
+  }
+  .v6-desc { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+  .v6-lib-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 0 4px; }
+  .v6-lib-bar::-webkit-scrollbar { display: none; }
+  .v6-lib-bar .chip { flex: 0 0 auto; min-height: 34px !important; padding: 0 12px !important; font-size: 12px !important; }
+  .v6-item-wrap { position: relative; }
+  .v6-fav-btn {
+    position: absolute; top: 6px; right: 6px; z-index: 3;
+    width: 28px; height: 28px; min-width: 28px !important; min-height: 28px !important;
+    padding: 0 !important; border-radius: 999px !important;
+    border: 1px solid rgba(255,255,255,.22); background: rgba(10,12,20,.65);
+    color: #cbd2e0; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .v6-fav-btn.fav { color: #ffd166; border-color: rgba(255,209,102,.65); background: rgba(34,26,10,.78); }
+  .v6-sub-name { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .82; }
+  .v6-more-row { text-align: center; margin-top: 14px; }
+</style>
+</head>
+<body class="st-body">
+
+<header class="st-head">
+  <div class="st-title-wrap">
+    <h1>Anima V6 <span class="st-badge" id="headBadge">加载中…</span></h1>
+    <p class="st-sub" id="headSub">2432 位角色库 + 782 套场景配方 · 点击作品可一键接力漫转真 / H3 视频 / 放大</p>
+  </div>
+  <button type="button" class="st-icon-btn" id="btnRefresh" title="刷新作品流">↻</button>
+  <button type="button" class="st-icon-btn" id="btnTheme" title="切换深/浅色">☀️</button>
+</header>
+
+<main class="st-canvas">
+  <div class="st-grid" id="canvasGrid"></div>
+  <div class="st-empty" id="emptyState" style="display:none">
+    <h3>还没有 Anima V6 作品</h3>
+    <p>点下方「角色」「场景」「档位」挑选组合，输入补充描述后点「生成」</p>
+  </div>
+  <div class="st-more-wrap" id="moreWrap" style="display:none">
+    <button type="button" class="st-more-btn" id="btnMore">加载更多作品</button>
+  </div>
+</main>
+
+<!-- 底部悬浮磨砂工作栏 -->
+<div class="st-dock-wrap">
+  <div class="st-dock">
+    <div class="st-pills">
+      <button type="button" class="st-pill active" id="pillProj">⚙️ 加载中</button>
+      <button type="button" class="st-pill active" id="pillLevel">🔥 安全</button>
+      <button type="button" class="st-pill" id="pillRole">👤 角色：随机</button>
+      <button type="button" class="st-pill" id="pillScene">🏞️ 场景：随机</button>
+      <button type="button" class="st-pill active" id="pillRatio">📐 9:16</button>
+      <button type="button" class="st-pill active" id="pillCnt">1 张</button>
+    </div>
+    <div class="st-compose">
+      <textarea id="extraInput" class="st-input" rows="1" placeholder="补充描述（可选，例如：微笑、逆光、樱花飘落）…"></textarea>
+      <div class="st-actions">
+        <button type="button" class="st-act-btn" id="btnSettings" title="展开项目 / 档位 / 角色 / 场景">⚙️</button>
+        <button type="button" class="st-go-btn" id="btnGo">生成</button>
+      </div>
+    </div>
+    <div class="st-dock-foot">
+      <span id="statText">正在加载 V6 配置…</span>
+      <span id="countText"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 三标签设置抽屉 -->
+<div class="st-sheet-mask" id="sheetMask">
+  <div class="st-sheet">
+    <div class="st-sheet-head">
+      <div class="st-tabs">
+        <button type="button" class="st-tab on" data-tab="basic">基础参数</button>
+        <button type="button" class="st-tab" data-tab="role">角色库</button>
+        <button type="button" class="st-tab" data-tab="scene">场景库</button>
+      </div>
+      <button type="button" class="st-icon-btn" id="sheetClose">✕</button>
+    </div>
+    <div class="st-sheet-body">
+      <!-- Tab 1: 基础 -->
+      <div class="st-pane on" id="pane-basic">
+        <div class="st-field">
+          <span class="st-field-label">工作流项目</span>
+          <div class="st-row" id="projChips"></div>
+          <p class="v6-desc" id="projDesc"></p>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">尺度档位</span>
+          <div class="st-row" id="levelChips"></div>
+          <p class="v6-desc" id="levelDesc"></p>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">画幅比例</span>
+          <div class="st-row" id="ratioChips"></div>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">生成张数</span>
+          <div class="st-row" id="cntChips">
+            <button type="button" class="chip on" data-c="1">1 张</button>
+            <button type="button" class="chip" data-c="2">2 张</button>
+            <button type="button" class="chip" data-c="4">4 张</button>
+          </div>
+        </div>
+        <div class="st-field" id="secondPassField" style="display:none">
+          <label class="st-row" style="cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkSecondPass" checked>
+            <span>启用 1.5× 二采精修（仅 29B 艺术构图支持，画质更细腻）</span>
+          </label>
+        </div>
+        <div class="st-field">
+          <span class="st-field-label">固定种子（留空随机）</span>
+          <input id="inpSeed" type="number" min="0" placeholder="留空表示每次随机" style="width:100%">
+        </div>
+      </div>
+
+      <!-- Tab 2: 角色库 -->
+      <div class="st-pane" id="pane-role">
+        <div class="st-row">
+          <input id="roleSearch" type="search" placeholder="搜索角色名 / 作品名…" style="flex:1;min-width:140px">
+          <button type="button" class="chip" id="btnRoleFav">★ 收藏</button>
+          <button type="button" class="chip" id="btnRoleClear">随机</button>
+        </div>
+        <div class="v6-lib-bar" id="workBar"></div>
+        <div class="st-style-grid" id="roleGrid"></div>
+        <div class="v6-more-row" id="roleMoreWrap" style="display:none">
+          <button type="button" class="chip" id="btnRoleMore">加载更多角色</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: 场景库 -->
+      <div class="st-pane" id="pane-scene">
+        <div class="st-row">
+          <input id="sceneSearch" type="search" placeholder="搜索场景名 / 主题…" style="flex:1;min-width:140px">
+          <button type="button" class="chip" id="btnSceneFav">★ 收藏</button>
+          <button type="button" class="chip" id="btnSceneClear">随机</button>
+        </div>
+        <div class="v6-lib-bar" id="groupBar"></div>
+        <div class="st-style-grid" id="sceneGrid"></div>
+        <div class="v6-more-row" id="sceneMoreWrap" style="display:none">
+          <button type="button" class="chip" id="btnSceneMore">加载更多场景</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/nav.js"></script>
+<script src="/static/studio.js"></script>
+<script>
+(function () {
+  var S = window.AnimaStudio;
+  S.initThemeBtn(document.getElementById('btnTheme'));
+
+  var STORE_KEY = 'anima_v6_studio_v2';
+  var meta = { projects: [], levels: [] };
+  var state = {
+    project: 'miao',
+    level: 'sfw',
+    ratio: '9:16',
+    count: 1,
+    second_pass: true,
+    role: '',
+    roleLabel: '',
+    scene: '',
+    sceneLabel: '',
+    extra: ''
+  };
+  try {
+    var sv = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (sv && typeof sv === 'object') state = Object.assign(state, sv);
+  } catch (e) {}
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  var gridEl = document.getElementById('canvasGrid');
+  var emptyEl = document.getElementById('emptyState');
+  var moreWrap = document.getElementById('moreWrap');
+  var extraInput = document.getElementById('extraInput');
+  var statText = document.getElementById('statText');
+  var countText = document.getElementById('countText');
+  var btnGo = document.getElementById('btnGo');
+  var headBadge = document.getElementById('headBadge');
+  var chkSecondPass = document.getElementById('chkSecondPass');
+  var secondPassField = document.getElementById('secondPassField');
+
+  extraInput.value = state.extra || '';
+  function autoResize() {
+    extraInput.style.height = 'auto';
+    extraInput.style.height = Math.min(132, Math.max(44, extraInput.scrollHeight)) + 'px';
+  }
+  extraInput.addEventListener('input', function () {
+    state.extra = extraInput.value;
+    saveState();
+    autoResize();
+  });
+  extraInput.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); startGenerate(); }
+  });
+  autoResize();
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function findProject(key) {
+    var list = meta.projects || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return list[0] || null;
+  }
+  function findLevel(key) {
+    var list = meta.levels || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return list[0] || null;
+  }
+
+  function renderRatiosForProject(proj) {
+    var sizes = (proj && proj.sizes && proj.sizes.length) ? proj.sizes : ['9:16', '16:9', '1:1', '3:4', '4:3'];
+    if (sizes.indexOf(state.ratio) < 0) {
+      state.ratio = (proj && proj.default_ratio) || sizes[0];
+      saveState();
+    }
+    var rb = document.getElementById('ratioChips');
+    rb.innerHTML = sizes.map(function (r) {
+      return '<button type="button" class="chip' + (r === state.ratio ? ' on' : '') + '" data-ra="' + escHtml(r) + '">' + escHtml(r) + '</button>';
+    }).join('');
+    rb.onclick = function (e) {
+      var b = e.target.closest('[data-ra]');
+      if (!b) return;
+      state.ratio = b.dataset.ra;
+      saveState();
+      rb.querySelectorAll('[data-ra]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      syncPills();
+    };
+  }
+
+  function syncPills() {
+    var proj = findProject(state.project);
+    var lv = findLevel(state.level);
+    var projLabel = (proj && proj.label) || state.project || 'V6';
+    var lvLabel = (lv && lv.zh) || state.level || '安全';
+
+    headBadge.textContent = projLabel;
+    document.getElementById('pillProj').textContent = '⚙️ ' + projLabel;
+    document.getElementById('pillLevel').textContent = '🔥 ' + lvLabel;
+    var pRole = document.getElementById('pillRole');
+    pRole.textContent = '👤 ' + (state.roleLabel || '角色：随机');
+    pRole.classList.toggle('active', !!state.role);
+    var pScene = document.getElementById('pillScene');
+    pScene.textContent = '🏞️ ' + (state.sceneLabel || '场景：随机');
+    pScene.classList.toggle('active', !!state.scene);
+    document.getElementById('pillRatio').textContent = '📐 ' + (state.ratio || '9:16');
+    document.getElementById('pillCnt').textContent = state.count + ' 张';
+
+    document.getElementById('projDesc').textContent = (proj && proj.desc) || '';
+    document.getElementById('levelDesc').textContent = (lv && lv.desc) || '';
+    secondPassField.style.display = (proj && proj.second) ? '' : 'none';
+    chkSecondPass.checked = !!state.second_pass;
+    document.querySelectorAll('#cntChips [data-c]').forEach(function (b) {
+      b.classList.toggle('on', Number(b.dataset.c) === state.count);
+    });
+  }
+
+  // —— 设置抽屉（支持返回键关闭） ——
+  var sheetMask = document.getElementById('sheetMask');
+  var sheetPushed = false;
+  function openSheet(tab) {
+    var wasOpen = sheetMask.classList.contains('on');
+    sheetMask.classList.add('on');
+    switchTab(tab || 'basic');
+    if (!wasOpen) {
+      try { history.pushState({ __v6Sheet: 1 }, ''); sheetPushed = true; } catch (e) {}
+    }
+  }
+  function closeSheet(fromPop) {
+    if (!sheetMask.classList.contains('on')) return;
+    sheetMask.classList.remove('on');
+    if (!fromPop && sheetPushed) {
+      sheetPushed = false;
+      try { history.back(); } catch (e) {}
+    } else {
+      sheetPushed = false;
+    }
+  }
+  window.addEventListener('popstate', function () {
+    if (sheetMask.classList.contains('on')) closeSheet(true);
+  });
+  function switchTab(name) {
+    document.querySelectorAll('.st-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === name); });
+    document.querySelectorAll('.st-pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + name); });
+    if (name === 'role' && !roleState.loaded) searchRoles(true);
+    if (name === 'scene' && !sceneState.loaded) searchScenes(true);
+  }
+  document.querySelectorAll('.st-tab').forEach(function (t) { t.onclick = function () { switchTab(t.dataset.tab); }; });
+  document.getElementById('btnSettings').onclick = function () { openSheet('basic'); };
+  document.getElementById('sheetClose').onclick = function () { closeSheet(false); };
+  sheetMask.addEventListener('click', function (e) { if (e.target === sheetMask) closeSheet(false); });
+  document.getElementById('pillProj').onclick = function () { openSheet('basic'); };
+  document.getElementById('pillLevel').onclick = function () { openSheet('basic'); };
+  document.getElementById('pillRatio').onclick = function () { openSheet('basic'); };
+  document.getElementById('pillRole').onclick = function () { openSheet('role'); };
+  document.getElementById('pillScene').onclick = function () { openSheet('scene'); };
+  document.getElementById('pillCnt').onclick = function () {
+    state.count = state.count === 1 ? 2 : (state.count === 2 ? 4 : 1);
+    saveState(); syncPills();
+  };
+  document.querySelectorAll('#cntChips [data-c]').forEach(function (b) {
+    b.onclick = function () { state.count = Number(b.dataset.c); saveState(); syncPills(); };
+  });
+  chkSecondPass.onchange = function () { state.second_pass = !!chkSecondPass.checked; saveState(); };
+
+  // —— 加载 V6 后端配置（对齐 key / zh / sizes / default_ratio） ——
+  S.api('/api/v6/options').then(function (m) {
+    meta = m || { projects: [], levels: [] };
+    var projs = meta.projects || [];
+    var levels = meta.levels || [];
+
+    if (!projs.some(function (p) { return p.key === state.project; })) {
+      state.project = (projs[0] && projs[0].key) || 'miao';
+    }
+    if (!levels.some(function (lv) { return lv.key === state.level; })) {
+      state.level = (levels[0] && levels[0].key) || 'sfw';
+    }
+    saveState();
+
+    var pb = document.getElementById('projChips');
+    pb.innerHTML = projs.map(function (p) {
+      return '<button type="button" class="chip' + (p.key === state.project ? ' on' : '') + '" data-pr="' + escHtml(p.key) + '">' + escHtml(p.label || p.key) + '</button>';
+    }).join('');
+    pb.onclick = function (e) {
+      var b = e.target.closest('[data-pr]');
+      if (!b) return;
+      state.project = b.dataset.pr;
+      saveState();
+      pb.querySelectorAll('[data-pr]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      renderRatiosForProject(findProject(state.project));
+      syncPills();
+    };
+
+    var lb2 = document.getElementById('levelChips');
+    lb2.innerHTML = levels.map(function (lv) {
+      return '<button type="button" class="chip' + (lv.key === state.level ? ' on' : '') + '" data-lv="' + escHtml(lv.key) + '">' + escHtml(lv.zh || lv.key) + '</button>';
+    }).join('');
+    lb2.onclick = function (e) {
+      var b = e.target.closest('[data-lv]');
+      if (!b) return;
+      state.level = b.dataset.lv;
+      saveState();
+      lb2.querySelectorAll('[data-lv]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      syncPills();
+    };
+
+    renderRatiosForProject(findProject(state.project));
+    syncPills();
+    if (meta.wardrobe && meta.wardrobe.ok) {
+      statText.textContent = '就绪 · 衣橱引擎 v' + (meta.wardrobe.version || '6') + ' · 选好参数点「生成」';
+    } else {
+      statText.textContent = '就绪 · 选好角色与场景后点「生成」';
+    }
+  }).catch(function (e) {
+    statText.textContent = '加载 V6 配置失败：' + e.message;
+  });
+
+  // —— 角色库（作品筛选 + 收藏 + 分页） ——
+  var roleState = { loaded: false, q: '', work: '', favOnly: false, offset: 0, hasMore: false, items: [], works: [] };
+  function renderRoleGrid(startIdx) {
+    var box = document.getElementById('roleGrid');
+    var frag = document.createDocumentFragment();
+    if (!startIdx) box.innerHTML = '';
+    for (var i = startIdx || 0; i < roleState.items.length; i++) {
+      (function (c) {
+        var wrap = document.createElement('div');
+        wrap.className = 'st-style-item v6-item-wrap' + (state.role === c.tag ? ' on' : '');
+        var title = c.zh || c.name || c.tag;
+        wrap.innerHTML = '<button type="button" class="v6-fav-btn' + (c.fav ? ' fav' : '') + '" title="收藏/取消">★</button>'
+          + '<img src="' + S.withToken(c.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-style-name">' + escHtml(title) + '</div>'
+          + (c.work ? '<div class="v6-sub-name">' + escHtml(c.work) + '</div>' : '');
+        var favBtn = wrap.querySelector('.v6-fav-btn');
+        favBtn.onclick = function (e) {
+          e.stopPropagation();
+          S.api('/api/v6/favorites/toggle', { method: 'POST', body: JSON.stringify({ kind: 'char', id: c.tag }) })
+            .then(function () {
+              c.fav = !c.fav;
+              favBtn.classList.toggle('fav', c.fav);
+              S.toast(c.fav ? '已收藏角色 ★' : '已取消收藏');
+            }).catch(function () {});
+        };
+        wrap.onclick = function () {
+          state.role = c.tag;
+          state.roleLabel = title;
+          saveState();
+          syncPills();
+          closeSheet(false);
+          S.toast('已选角色：' + title);
+        };
+        frag.appendChild(wrap);
+      })(roleState.items[i]);
+    }
+    box.appendChild(frag);
+    if (!roleState.items.length) box.innerHTML = '<p class="hint" style="grid-column:1/-1;text-align:center;padding:24px 0">没有匹配的角色</p>';
+    document.getElementById('roleMoreWrap').style.display = roleState.hasMore ? '' : 'none';
+  }
+  function renderWorkBar() {
+    var wb = document.getElementById('workBar');
+    if (wb.children.length || !roleState.works.length) return;
+    var html = '<button type="button" class="chip on" data-wk="">全部作品</button>'
+      + roleState.works.slice(0, 30).map(function (w) {
+          return '<button type="button" class="chip" data-wk="' + escHtml(w.id) + '">' + escHtml(w.zh || w.en || w.id) + ' (' + w.count + ')</button>';
+        }).join('');
+    wb.innerHTML = html;
+    wb.onclick = function (e) {
+      var b = e.target.closest('[data-wk]');
+      if (!b) return;
+      roleState.work = b.dataset.wk;
+      wb.querySelectorAll('[data-wk]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      searchRoles(true);
+    };
+  }
+  function searchRoles(reset) {
+    roleState.loaded = true;
+    var off = reset ? 0 : roleState.offset;
+    var startIdx = reset ? 0 : roleState.items.length;
+    var url = '/api/v6/characters?limit=60&offset=' + off
+      + '&q=' + encodeURIComponent(roleState.q || '')
+      + (roleState.work ? '&work=' + encodeURIComponent(roleState.work) : '')
+      + (roleState.favOnly ? '&fav_only=1' : '');
+    S.api(url).then(function (d) {
+      var list = (d && d.characters) || [];
+      if (d && d.works && d.works.length) { roleState.works = d.works; renderWorkBar(); }
+      roleState.items = reset ? list : roleState.items.concat(list);
+      roleState.offset = roleState.items.length;
+      roleState.hasMore = !!(d && d.has_more);
+      renderRoleGrid(startIdx);
+    }).catch(function (e) {
+      document.getElementById('roleGrid').innerHTML = '<p class="hint" style="grid-column:1/-1;color:var(--bad)">加载角色库失败：' + escHtml(e.message) + '</p>';
+    });
+  }
+
+  // —— 场景库（6 大分类 + 收藏 + 分页） ——
+  var sceneState = { loaded: false, q: '', group: '', favOnly: false, offset: 0, hasMore: false, items: [], groups: [] };
+  function renderSceneGrid(startIdx) {
+    var box = document.getElementById('sceneGrid');
+    var frag = document.createDocumentFragment();
+    if (!startIdx) box.innerHTML = '';
+    for (var i = startIdx || 0; i < sceneState.items.length; i++) {
+      (function (sc) {
+        var wrap = document.createElement('div');
+        wrap.className = 'st-style-item v6-item-wrap' + (state.scene === sc.id ? ' on' : '');
+        var title = sc.zh || sc.id;
+        wrap.innerHTML = '<button type="button" class="v6-fav-btn' + (sc.fav ? ' fav' : '') + '" title="收藏/取消">★</button>'
+          + '<img src="' + S.withToken(sc.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-style-name">' + escHtml(title) + '</div>'
+          + (sc.theme ? '<div class="v6-sub-name">' + escHtml(sc.theme) + '</div>' : '');
+        var favBtn = wrap.querySelector('.v6-fav-btn');
+        favBtn.onclick = function (e) {
+          e.stopPropagation();
+          S.api('/api/v6/favorites/toggle', { method: 'POST', body: JSON.stringify({ kind: 'scene', id: sc.id }) })
+            .then(function () {
+              sc.fav = !sc.fav;
+              favBtn.classList.toggle('fav', sc.fav);
+              S.toast(sc.fav ? '已收藏场景 ★' : '已取消收藏');
+            }).catch(function () {});
+        };
+        wrap.onclick = function () {
+          state.scene = sc.id;
+          state.sceneLabel = title;
+          saveState();
+          syncPills();
+          closeSheet(false);
+          S.toast('已选场景：' + title);
+        };
+        frag.appendChild(wrap);
+      })(sceneState.items[i]);
+    }
+    box.appendChild(frag);
+    if (!sceneState.items.length) box.innerHTML = '<p class="hint" style="grid-column:1/-1;text-align:center;padding:24px 0">没有匹配的场景</p>';
+    document.getElementById('sceneMoreWrap').style.display = sceneState.hasMore ? '' : 'none';
+  }
+  function renderGroupBar() {
+    var gb = document.getElementById('groupBar');
+    if (gb.children.length || !sceneState.groups.length) return;
+    var html = '<button type="button" class="chip on" data-gp="">全部分类</button>'
+      + sceneState.groups.map(function (g) {
+          return '<button type="button" class="chip" data-gp="' + escHtml(g.id) + '">' + escHtml(g.title || g.id) + '</button>';
+        }).join('');
+    gb.innerHTML = html;
+    gb.onclick = function (e) {
+      var b = e.target.closest('[data-gp]');
+      if (!b) return;
+      sceneState.group = b.dataset.gp;
+      gb.querySelectorAll('[data-gp]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      searchScenes(true);
+    };
+  }
+  function searchScenes(reset) {
+    sceneState.loaded = true;
+    var off = reset ? 0 : sceneState.offset;
+    var startIdx = reset ? 0 : sceneState.items.length;
+    var url = '/api/v6/scenes?limit=60&offset=' + off
+      + '&q=' + encodeURIComponent(sceneState.q || '')
+      + (sceneState.group ? '&group=' + encodeURIComponent(sceneState.group) : '')
+      + (sceneState.favOnly ? '&fav_only=1' : '');
+    S.api(url).then(function (d) {
+      var list = (d && d.scenes) || [];
+      if (d && d.groups && d.groups.length) { sceneState.groups = d.groups; renderGroupBar(); }
+      sceneState.items = reset ? list : sceneState.items.concat(list);
+      sceneState.offset = sceneState.items.length;
+      sceneState.hasMore = !!(d && d.has_more);
+      renderSceneGrid(startIdx);
+    }).catch(function (e) {
+      document.getElementById('sceneGrid').innerHTML = '<p class="hint" style="grid-column:1/-1;color:var(--bad)">加载场景库失败：' + escHtml(e.message) + '</p>';
+    });
+  }
+
+  var rTimer = null, sTimer = null;
+  document.getElementById('roleSearch').addEventListener('input', function (e) {
+    roleState.q = e.target.value;
+    clearTimeout(rTimer); rTimer = setTimeout(function () { searchRoles(true); }, 240);
+  });
+  document.getElementById('sceneSearch').addEventListener('input', function (e) {
+    sceneState.q = e.target.value;
+    clearTimeout(sTimer); sTimer = setTimeout(function () { searchScenes(true); }, 240);
+  });
+  document.getElementById('btnRoleFav').onclick = function () {
+    roleState.favOnly = !roleState.favOnly;
+    this.classList.toggle('on', roleState.favOnly);
+    searchRoles(true);
+  };
+  document.getElementById('btnSceneFav').onclick = function () {
+    sceneState.favOnly = !sceneState.favOnly;
+    this.classList.toggle('on', sceneState.favOnly);
+    searchScenes(true);
+  };
+  document.getElementById('btnRoleMore').onclick = function () { searchRoles(false); };
+  document.getElementById('btnSceneMore').onclick = function () { searchScenes(false); };
+  document.getElementById('btnRoleClear').onclick = function () {
+    state.role = ''; state.roleLabel = ''; saveState(); syncPills(); closeSheet(false);
+  };
+  document.getElementById('btnSceneClear').onclick = function () {
+    state.scene = ''; state.sceneLabel = ''; saveState(); syncPills(); closeSheet(false);
+  };
+
+  // —— 作品流（增量渲染 + 异步解码 + 无限滚动 + Lightbox） ——
+  var galleryItems = [], galleryOffset = 0, galleryHasMore = false, galleryTotal = 0;
+  var pendingVariantRef = null;
+  function applyVariantFill(info) {
+    if (!info || !info.prompt) return;
+    extraInput.value = info.prompt;
+    state.extra = info.prompt;
+    if (info.source && info.source.role && !state.role) {
+      state.role = info.source.role;
+      state.roleLabel = info.source.role;
+    }
+    saveState(); syncPills(); autoResize();
+    pendingVariantRef = (info.variant_id && info.item_id)
+      ? { variant_id: info.variant_id, item_id: info.item_id } : null;
+    statText.textContent = '✨ 已载入创意变体（' + (info.direction || 'V6') + '），点「生成」即可出图并关联原图';
+    extraInput.focus();
+  }
+  var lb = S.createLightbox({
+    aiMode: 'v6',
+    getItems: function () { return galleryItems; },
+    onReuse: function (txt) { if (txt) { extraInput.value = txt; state.extra = txt; saveState(); autoResize(); } },
+    onFillVariant: applyVariantFill,
+    onNotify: function (m) { statText.textContent = m; }
+  });
+  var _relayV6 = S.consumeRelay ? S.consumeRelay('v6') : null;
+  if (_relayV6) applyVariantFill(_relayV6);
+
+  function renderGallery(startIdx) {
+    var frag = document.createDocumentFragment();
+    var pendingNodes = Array.prototype.slice.call(gridEl.querySelectorAll('.st-card.pending'));
+    if (!startIdx) {
+      gridEl.innerHTML = '';
+      pendingNodes.forEach(function (n) { frag.appendChild(n); });
+    }
+    for (var i = startIdx || 0; i < galleryItems.length; i++) {
+      (function (it, idx) {
+        var div = document.createElement('div');
+        div.className = 'st-card';
+        div.innerHTML = '<img src="' + S.withToken(it.thumb) + '" loading="lazy" decoding="async" alt="">'
+          + '<div class="st-card-meta"><b>' + escHtml(it.label || 'V6') + ' · ' + escHtml(it.time || '') + '</b></div>';
+        div.onclick = function () { lb.open(idx); };
+        frag.appendChild(div);
+      })(galleryItems[i], i);
+    }
+    gridEl.appendChild(frag);
+    emptyEl.style.display = (galleryItems.length || pendingNodes.length) ? 'none' : '';
+    moreWrap.style.display = galleryHasMore ? '' : 'none';
+    countText.textContent = galleryTotal ? ('共 ' + galleryTotal + ' 张作品') : '';
+  }
+
+  function loadGallery(reset) {
+    var off = reset ? 0 : galleryOffset;
+    var startIdx = reset ? 0 : galleryItems.length;
+    return S.api('/api/recent?kinds=v6&limit=36&offset=' + off).then(function (d) {
+      var list = (d && d.items) || [];
+      galleryItems = reset ? list : galleryItems.concat(list);
+      galleryOffset = galleryItems.length;
+      galleryHasMore = !!(d && d.has_more);
+      galleryTotal = (d && d.total) || galleryItems.length;
+      renderGallery(startIdx);
+    }).catch(function () {});
+  }
+  document.getElementById('btnMore').onclick = function () { loadGallery(false); };
+  document.getElementById('btnRefresh').onclick = function () { loadGallery(true); statText.textContent = '已刷新作品流'; };
+  if (S.bindAutoLoad) S.bindAutoLoad(moreWrap, function () { return loadGallery(false); });
+
+  // —— 任务追踪 + 实时预览 + 取消 + 切页自动恢复 ——
+  var activeTimer = null;
+  function trackJob(jobId) {
+    if (activeTimer) clearInterval(activeTimer);
+    emptyEl.style.display = 'none';
+    var card = gridEl.querySelector('.st-card.pending[data-jid="' + jobId + '"]');
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'st-card pending';
+      card.dataset.jid = jobId;
+      card.innerHTML = '<div class="st-spin"></div><span data-st>V6 排队中…</span>'
+        + '<div class="v6-prog-bar"><div class="v6-prog-fill" data-pf></div></div>'
+        + '<button type="button" class="v6-cancel-btn" data-can>取消</button>';
+      card.querySelector('[data-can]').onclick = function (e) {
+        e.stopPropagation();
+        S.api('/api/job/' + jobId + '/cancel', { method: 'POST' })
+          .then(function () { statText.textContent = '已请求取消任务'; })
+          .catch(function () {});
+      };
+      gridEl.insertBefore(card, gridEl.firstChild);
+    }
+
+    function tick() {
+      S.api('/api/job/' + jobId).then(function (j) {
+        var doneCnt = (j.images && j.images.length) || 0;
+        var totalCnt = j.count || 1;
+        var pct = Math.max(10, Math.min(96, Math.round(((doneCnt + 0.35) / totalCnt) * 100)));
+        var stSpan = card.querySelector('[data-st]');
+        var pf = card.querySelector('[data-pf]');
+        if (stSpan) stSpan.textContent = (j.stage || 'V6 渲染中') + (doneCnt ? (' · 已出 ' + doneCnt + '/' + totalCnt) : '');
+        if (pf) pf.style.width = pct + '%';
+        statText.textContent = (j.stage || 'V6 渲染中') + '…';
+
+        S.api('/api/live/progress').then(function (lv) {
+          if (lv && lv.has_preview) {
+            var pv = card.querySelector('.st-live-prev');
+            if (!pv) { pv = document.createElement('img'); pv.className = 'st-live-prev'; card.appendChild(pv); }
+            pv.src = S.withToken('/api/live/preview?t=' + Math.floor((lv.preview_ts || Date.now()) * 10));
+          }
+          if (lv && lv.max_steps > 0 && lv.step > 0 && pf) {
+            var spct = Math.max(10, Math.min(98, Math.round((lv.step / lv.max_steps) * 100)));
+            pf.style.width = spct + '%';
+            if (stSpan) stSpan.textContent = (j.stage || 'V6 渲染中') + ' · ' + lv.step + '/' + lv.max_steps + ' 步';
+          }
+        }).catch(function () {});
+
+        if (j.status === 'done') {
+          clearInterval(activeTimer); activeTimer = null;
+          card.remove(); btnGo.disabled = false;
+          statText.textContent = 'Anima V6 出图完成！';
+          S.toast('Anima V6 出图完成 ✓');
+          loadGallery(true);
+        } else if (j.status === 'error' || j.status === 'cancelled') {
+          clearInterval(activeTimer); activeTimer = null;
+          card.classList.remove('pending'); card.classList.add('failed');
+          card.innerHTML = '<span>' + escHtml(j.error || '任务已取消') + '</span>';
+          btnGo.disabled = false;
+          statText.textContent = 'V6 失败：' + (j.error || '已取消');
+        }
+      }).catch(function () {});
+    }
+    tick();
+    activeTimer = setInterval(tick, 2200);
+  }
+
+  function startGenerate() {
+    var proj = findProject(state.project);
+    if (!proj) { statText.textContent = 'V6 配置尚未加载完成，请稍等片刻'; return; }
+    btnGo.disabled = true;
+    statText.textContent = '提交 Anima V6 任务中…';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    var seedVal = document.getElementById('inpSeed').value.trim();
+    var payload = {
+      project: proj.key,
+      level: state.level || 'sfw',
+      ratio: state.ratio || proj.default_ratio || '9:16',
+      count: state.count || 1,
+      role: state.role || '',
+      scene: state.scene || '',
+      extra: extraInput.value.trim(),
+      second_pass: !!(proj.second && state.second_pass)
+    };
+    if (seedVal !== '') payload.seed = parseInt(seedVal, 10);
+    if (pendingVariantRef) {
+      payload.variant_id = pendingVariantRef.variant_id;
+      payload.variant_item_id = pendingVariantRef.item_id;
+    }
+
+    S.api('/api/v6/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }).then(function (job) {
+      pendingVariantRef = null;
+      trackJob(job.id);
+    }).catch(function (e) {
+      btnGo.disabled = false;
+      statText.textContent = '提交失败：' + e.message;
+      S.toast('提交失败：' + e.message);
+    });
+  }
+  btnGo.onclick = startGenerate;
+
+  loadGallery(true).then(function () {
+    S.api('/api/jobs?limit=1&kind=v6').then(function (r) {
+      var j = (r && r.jobs && r.jobs[0]) || null;
+      if (j && (j.status === 'running' || j.status === 'queued')) {
+        btnGo.disabled = true;
+        trackJob(j.id);
+      }
+    }).catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>
